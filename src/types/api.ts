@@ -1,0 +1,223 @@
+export interface PaginatedResponse<T> {
+  count: number
+  next: string | null
+  previous: string | null
+  results: T[]
+  total_pages: number
+  current_page: number
+  page_size: number
+}
+
+export interface User {
+  id: number
+  email: string
+  first_name: string
+  last_name: string
+  phone: string
+  designation: string
+  designation_display: string
+  roles: Role[]
+  permissions: string[]
+  is_staff: boolean
+  is_superuser: boolean
+  is_active: boolean
+  date_joined: string
+  last_login: string
+}
+export interface ProductCatalog {
+  id: number
+  name: string
+  category: 'fertilizer' | 'medicine' | 'seeds'
+  unit: 'kg' | 'liter' | 'packet' | 'piece'
+  price: number
+  // Status
+  is_active: boolean
+  // Timestamps
+  created_at: string
+  updated_at: string
+  clearFormData?: () => void
+}
+export interface InventoryLedger {
+  id: number
+  product_id: number
+  product_name: string
+  transaction_type: 'purchase' | 'sale' | 'adjustment'  // +, -, +/-
+  quantity: number
+  transaction_date: string  // ISO date string
+  current_stock: number
+  remarks?: string
+  // Status (optional, if needed)
+  is_active?: boolean
+  // Timestamps
+  created_at: string
+  updated_at: string
+  clearFormData?: () => void
+}
+export interface Customer {
+  id: number
+  customer_id: number
+  customer_name: string
+  transaction_type: 'debit' | 'credit' | 'adjustment' 
+  amount: number
+  transaction_date: string // ISO date string
+
+  current_balance: number
+  remarks?: string
+  is_active?: boolean
+  created_at: string
+  updated_at: string
+  clearFormData?: () => void
+}
+
+export interface Supplier {
+  id: number
+  name: string
+  contact: string
+  address: string
+  historicalPurchases: number
+  is_active: boolean
+  created_at: string
+  updated_at: string
+  clearFormData?: () => void
+}
+export interface SupplierPurchaseHistory {
+  supplier_id: number
+  purchase_id: number
+  amount: number
+  created_at: string
+}
+
+
+
+export interface Client {
+  id: number;
+  created_at: string;
+  updated_at: string;
+  name: string;
+  contact_email: string;
+  contact_phone: string;
+  company_name: string;
+}
+
+
+export interface Permission {
+  id: number
+  name: string
+  codename: string
+  content_type: number
+}
+
+
+export interface TableColumn {
+  key: string
+  label: string
+  sortable?: boolean
+  width?: string
+  align?: 'left' | 'center' | 'right'
+  render?: (value: any, row: any) => string | { component: string; props: any }
+}
+
+export interface TableAction {
+  label: string
+  icon?: string
+  variant?: 'primary' | 'secondary' | 'danger'
+  onClick: (row: any) => void
+  show?: (row: any) => boolean
+  permission?: string
+}
+
+export interface DataTableProps {
+  columns: TableColumn[]
+  data: any[]
+  loading?: boolean
+  pagination?: {
+    currentPage: number
+    totalPages: number
+    pageSize: number
+    total: number
+    onPageChange: (page: number) => void
+  }
+  actions?: TableAction[]
+  searchable?: boolean
+  onSearch?: (query: string) => void
+}
+
+export interface SortState {
+  field: string | null
+  direction: 'asc' | 'desc' | null
+}
+
+export interface DjangoValidationError {
+  [key: string]: string[] | string | undefined
+  non_field_errors?: string[]
+}
+
+export interface ApiError {
+  response?: {
+    status: number
+    data: DjangoValidationError | any
+  }
+  message?: string
+}
+
+export interface Role {
+  id: number
+  name: string
+  display_name: string
+  description?: string
+  permissions: Permission[]
+  permission_ids?: number[]
+  is_system_role: boolean
+  users_count: number
+  is_active: boolean
+  created_at: string
+  updated_at: string
+  created_by_name?: string
+  clearFormData?: () => void
+}
+export interface UserRole {
+  id: number
+  name: string
+  description: string
+  permissions_detail: RolePermission[]
+  employee_count: number
+  created_at: string
+  updated_at: string
+}
+export interface RolePermission {
+  id: number
+  name: string
+  codename: string
+  content_type: number
+}
+
+export interface Permission {
+  id: number
+  name: string
+  codename: string
+  full_permission_code: {
+    permission_label: string
+    permission_code: string
+  }
+  module_name: string
+  app_label: string
+  model: string
+}
+
+export interface GroupedPermissions {
+  [app: string]: {
+    [model: string]: {
+      model_name: string
+      permissions: Permission[]
+    }
+  }
+}
+
+
+
+
+
+
+
+
+

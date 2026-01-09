@@ -1,0 +1,34 @@
+import BoxCubeIcon from './BoxCubeIcon.vue'
+import CalenderIcon from './CalenderIcon.vue'
+import PageIcon from './PageIcon.vue'
+import ChevronDownIcon from './ChevronDownIcon.vue'
+import GridIcon from './GridIcon.vue'
+import HorizontalDots from './HorizontalDots.vue'
+import TableIcon from './TableIcon.vue'
+import InfoCircleIcon from './InfoCircleIcon.vue'
+import LogoutIcon from './LogoutIcon.vue'
+import SettingsIcon from './SettingsIcon.vue'
+import UserCircleIcon from './UserCircleIcon.vue'
+import TeamsIcon from './TeamsIcon.vue'
+import UsersIcon from './UsersIcon.vue'
+import RolesIcon from './RoleIcon.vue'
+import PasswordChangeIcon from './PasswordChangeIcon.vue'
+import ProjectsIcon from './projectsIcon.vue'
+export {
+  BoxCubeIcon,
+  CalenderIcon,
+  ProjectsIcon,
+  PageIcon,
+  ChevronDownIcon,
+  GridIcon,
+  HorizontalDots,
+  TableIcon,
+  InfoCircleIcon,
+  LogoutIcon,
+  SettingsIcon,
+  UserCircleIcon,
+  TeamsIcon,
+  UsersIcon,
+  RolesIcon,
+  PasswordChangeIcon,
+}
