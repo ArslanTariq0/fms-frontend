@@ -80,13 +80,25 @@ export interface Supplier {
   updated_at: string
   clearFormData?: () => void
 }
-export interface SupplierPurchaseHistory {
-  supplier_id: number
-  purchase_id: number
-  amount: number
+export interface Sales {
+  sale_id: number
+  sale_code: string // SAL-YYYY-###
+  customer_id: number | null
+  total_amount: number
+  paid_amount: number
+  remaining_balance: number
+  sale_type: 'cash' | 'credit'
   created_at: string
 }
 
+export interface Payment {
+  payment_id: number           // Unique payment ID
+  sale_id: number              // Related sale
+  customer_id: number | null   // Customer
+  amount: number               // Payment amount
+  payment_date: string         // ISO date
+  created_at: string           // Record creation date
+}
 
 
 export interface Client {

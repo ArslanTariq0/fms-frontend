@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+# VSCode workspace files (except extensions.json)
+.vscode/*
+!.vscode/extensions.json

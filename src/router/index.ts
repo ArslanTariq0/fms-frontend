@@ -117,6 +117,24 @@ const router = createRouter({
   }
 },
     {
+  path: '/sales',
+  name: 'Sales',
+  component: () => import('@/views/sales-order-managment/List.vue'),
+  meta: {
+    title: 'Sales',
+    // requiresAuth: true
+  }
+},
+    {
+  path: '/payments',
+  name: 'Payments',
+  component: () => import('@/views/payment-collection/List.vue'),
+  meta: {
+    title: 'Payments',
+    // requiresAuth: true
+  }
+},
+    {
       path: '/:pathMatch(.*)*',
       name: 'NotFound',
       component: () => import('@/views/errors/notFound.vue'),
