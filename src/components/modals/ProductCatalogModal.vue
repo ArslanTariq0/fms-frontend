@@ -17,7 +17,7 @@
         >
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-              {{ isEdit ? 'Edit Team' : 'Create Team' }}
+              {{ isEdit ? 'Edit Product' : 'Create Product' }}
             </h3>
             <button
               @click="$emit('close')"
@@ -38,7 +38,7 @@
         <div
           v-if="
             form.errors.any() &&
-            !form.errors.has('name') &&
+            !form.errors.has('product_name') &&
             !form.errors.has('description') &&
             !form.errors.has('type')
           "
@@ -49,20 +49,22 @@
 
         <!-- Form -->
         <form @submit.prevent="handleSubmit" class="p-4 sm:p-6 space-y-6">
-          <!-- Team Name -->
-          <!-- Product Name -->
+          <!-- Product name -->
           <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Product Name *
+              Product name *
             </label>
             <input
-              v-model="form.name"
+              v-model="form.product_name"
               type="text"
               :disabled="form.processing"
-              :class="inputClasses('name')"
+              :class="inputClasses('product_name')"
             />
-            <p v-if="form.hasError('name')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('name') }}
+            <p
+              v-if="form.hasError('product_name')"
+              class="mt-1 text-xs text-red-600 dark:text-red-400"
+            >
+              {{ form.getError('product_name') }}
             </p>
           </div>
 
@@ -72,17 +74,20 @@
               Category *
             </label>
             <select
-              v-model="form.category"
+              v-model="form.product_category"
               :disabled="form.processing"
-              :class="inputClasses('category')"
+              :class="inputClasses('product_category')"
             >
               <option value="">Select Category</option>
               <option value="fertilizer">Fertilizer</option>
               <option value="medicine">Medicine</option>
               <option value="seeds">Seeds</option>
             </select>
-            <p v-if="form.hasError('category')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('category') }}
+            <p
+              v-if="form.hasError('product_category')"
+              class="mt-1 text-xs text-red-600 dark:text-red-400"
+            >
+              {{ form.getError('product_category') }}
             </p>
           </div>
 
@@ -92,14 +97,17 @@
               Unit *
             </label>
             <input
-              v-model="form.unit"
+              v-model="form.unit_of_measure"
               type="text"
               placeholder="kg, litre, packet"
               :disabled="form.processing"
-              :class="inputClasses('unit')"
+              :class="inputClasses('unit_of_measure')"
             />
-            <p v-if="form.hasError('unit')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('unit') }}
+            <p
+              v-if="form.hasError('unit_of_measure')"
+              class="mt-1 text-xs text-red-600 dark:text-red-400"
+            >
+              {{ form.getError('unit_of_measure') }}
             </p>
           </div>
 
@@ -109,34 +117,23 @@
               Price *
             </label>
             <input
-              v-model="form.price"
+              v-model="form.product_price"
               type="number"
               :disabled="form.processing"
-              :class="inputClasses('price')"
+              :class="inputClasses('product_price')"
             />
-            <p v-if="form.hasError('price')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('price') }}
-            </p>
-          </div>
-
-          <!-- Status -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Status
-            </label>
-            <select
-              v-model="form.status"
-              :disabled="form.processing"
-              :class="inputClasses('status')"
+            <p
+              v-if="form.hasError('product_price')"
+              class="mt-1 text-xs text-red-600 dark:text-red-400"
             >
-              <option :value="true">Active</option>
-              <option :value="false">Inactive</option>
-            </select>
-            <p v-if="form.hasError('status')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('status') }}
+              {{ form.getError('product_price') }}
             </p>
           </div>
-
+          <!-- Status -->
+          <div class="flex items-center gap-2">
+            <input type="checkbox" v-model="form.is_active" :disabled="form.processing" />
+            <label class="text-sm">Active</label>
+          </div>
           <!-- Actions -->
 
           <div
@@ -210,11 +207,11 @@ const emit = defineEmits<{
 const form = reactive(
   new Form(
     {
-      name: '', // Product Name
-      category: '', // Fertilizer / Medicine / Seeds
-      unit: '', // Unit of measure (kg, litre, packet)
-      price: 0, // Price
-      status: true, // Active by default
+      product_name: '', // Product product_name
+      product_category: '', // Category
+      unit_of_measure: '', // Unit
+      product_price: 0, // Price
+      is_active: true, // Active by default
     },
     {
       resetOnSuccess: false,
@@ -236,7 +233,7 @@ const inputClasses = (fieldName: string) => [
 
 const getButtonText = (): string => {
   if (form.processing) return isEdit.value ? 'Updating...' : 'Creating...'
-  return isEdit.value ? 'Update Team' : 'Create Team'
+  return isEdit.value ? 'Update Product' : 'Create Product'
 }
 
 // Watch for edit / populate form
@@ -245,19 +242,19 @@ watch(
   (productCatalog) => {
     if (productCatalog) {
       form.populate({
-        name: productCatalog.name,
-        category: productCatalog.category || '',
-        unit: productCatalog.unit || '',
-        price: productCatalog.price || 0,
-        status: productCatalog.status !== undefined ? productCatalog.status : true,
+          product_name: productCatalog.product_name || '',
+        product_category: productCatalog.product_category || '',
+        unit_of_measure: productCatalog.unit_of_measure || '',
+        product_price: productCatalog.product_price || 0,
+        is_active: productCatalog.is_active ?? true,
       })
     } else {
       form.reset()
-      form.name = ''
-      form.category = ''
-      form.unit = ''
-      form.price = 0
-      form.status = true
+      form.product_name = ''
+      form.product_category = ''
+      form.unit_of_measure = ''
+      form.product_price = 0
+      form.is_active = true
     }
   },
   { immediate: true }
@@ -269,11 +266,11 @@ const handleSubmit = async (): Promise<void> => {
     form.processing = true
 
     const payload = {
-      name: form.name,
-      category: form.category,
-      unit: form.unit,
-      price: form.price,
-      status: form.status,
+      product_name: form.product_name,
+      product_category: form.product_category,
+      unit_of_measure: form.unit_of_measure,
+      product_price: form.product_price,
+      is_active: form.is_active,
     }
 
     let result: ProductCatalog

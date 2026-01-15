@@ -10,7 +10,7 @@ export interface CustomerFilters {
 }
 
 export class    CustomerService {
-  private static readonly baseUrl = '/api/customers'
+  private static readonly baseUrl = '/api/customer'
 
   static async getAll(filters: CustomerFilters = {}): Promise<PaginatedResponse<Customer>> {
     const params = new URLSearchParams()

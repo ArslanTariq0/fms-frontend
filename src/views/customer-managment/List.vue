@@ -73,70 +73,39 @@ interface Customer {
 }
 
 import type { TableColumn, TableAction } from '@/types/table'
+import { CustomerService } from '../../services/CustomerService'
 
 // ================= STATE =================
 const toast = useToast()
 const currentPageTitle = ref('Customers')
 const showPermissionDenied = ref(false)
 
-// ================= DUMMY DATA =================
-const dummyCustomers: Customer[] = [
-  {
-    id: 1,
-    name: 'Ali Traders',
-    contact: '0301-1234567',
-    address: 'Bahawalpur',
-    current_balance: 12500,
-    status: true,
-  },
-  {
-    id: 2,
-    name: 'Khan Agro Store',
-    contact: '0322-9876543',
-    address: 'Multan',
-    current_balance: 0,
-    status: true,
-  },
-  {
-    id: 3,
-    name: 'Ahmad Farms',
-    contact: '0315-4455667',
-    address: 'Lodhran',
-    current_balance: 8600,
-    status: false,
-  },
-]
-
 // ================= TABLE =================
-const {
-  data,
-  loading,
-  pagination,
-  sort,
-  goToPage,
-  handleSearch,
-  handleSort,
-  refresh,
-  changePageSize,
-} = useDataTable<Customer>({
-  fetchData: async () => {
-    try {
-      // backend later
-      return {
-        results: dummyCustomers,
-        count: dummyCustomers.length,
-        total_pages: 1,
-      }
-    } catch (error) {
-      toast.error('Failed to load customers')
-      return {
-        results: dummyCustomers,
-        count: dummyCustomers.length,
-        total_pages: 1,
-      }
-    }
-  },
-})
+ const {
+   data,
+   loading,
+   pagination,
+   sort,
+   goToPage,
+   handleSearch,
+   handleSort,
+   refresh,
+   changePageSize,
+ } = useDataTable<Customer>({
+   fetchData: async (params) => {
+     try {
+    const response = await CustomerService.getAll(params)
+       return {
+        results: response.results,
+        count: response.count,
+        total_pages: response.total_pages,
+       }
+     } catch (error) {
+       toast.error('Failed to load customers')
+       throw error
+     }
+   },
+ })
 
 const tableData = {
   data,
@@ -150,6 +119,8 @@ const tableData = {
   changePageSize,
 }
 
+
+
 // ================= COLUMNS =================
 const columns: TableColumn[] = [
   {
@@ -158,9 +129,13 @@ const columns: TableColumn[] = [
     width: 'w-2/10',
   },
   {
-    key: 'contact',
-    label: 'Contact',
+    key: 'phone',
+    label: 'Phone',
     width: 'w-2/10',
+    render: (value: string) =>
+      value && value.trim() !== ''
+        ? value
+        : '<span class="text-gray-400 italic">N/A</span>',
   },
   {
     key: 'address',
@@ -171,13 +146,15 @@ const columns: TableColumn[] = [
     key: 'current_balance',
     label: 'Current Balance',
     width: 'w-2/10',
-    render: (value: number) =>
-      value > 0
-        ? `<span class="text-red-600 font-medium">Rs. ${value}</span>`
-        : `<span class="text-green-600 font-medium">Rs. 0</span>`,
+    render: (value: string | number) => {
+      const amount = Number(value) || 0
+      return amount > 0
+        ? `<span class="text-red-600 font-medium">Rs. ${amount}</span>`
+        : `<span class="text-green-600 font-medium">Rs. 0</span>`
+    },
   },
   {
-    key: 'status',
+    key: 'is_active',
     label: 'Status',
     width: 'w-1/10',
     render: (value: boolean) =>
@@ -186,6 +163,7 @@ const columns: TableColumn[] = [
         : '<span class="text-red-500 font-medium">Inactive</span>',
   },
 ]
+
 
 // ================= ACTIONS =================
 const baseActions: TableAction[] = [

@@ -54,21 +54,22 @@
             </p>
           </div>
 
-          <!-- Contact -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Contact *
-            </label>
-            <input
-              v-model="form.contact"
-              type="text"
-              :disabled="form.processing"
-              :class="inputClasses('contact')"
-            />
-            <p v-if="form.hasError('contact')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('contact') }}
-            </p>
-          </div>
+        <!-- Phone -->
+<div>
+  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+    Phone
+  </label>
+  <input
+    v-model="form.phone"
+    type="text"
+    :disabled="form.processing"
+    :class="inputClasses('phone')"
+  />
+  <p v-if="form.hasError('phone')" class="mt-1 text-xs text-red-600 dark:text-red-400">
+    {{ form.getError('phone') }}
+  </p>
+</div>
+
 
           <!-- Address -->
           <div>
@@ -86,24 +87,29 @@
             </p>
           </div>
 
-          <!-- Opening Balance -->
+          <!-- Current Balance -->
           <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Opening Balance
+              Current Balance
             </label>
             <input
-              v-model.number="form.opening_balance"
+              v-model.number="form.current_balance"
               type="number"
               min="0"
               :disabled="form.processing"
-              :class="inputClasses('opening_balance')"
+              :class="inputClasses('current_balance')"
             />
             <p
-              v-if="form.hasError('opening_balance')"
+              v-if="form.hasError('current_balance')"
               class="mt-1 text-xs text-red-600 dark:text-red-400"
             >
-              {{ form.getError('opening_balance') }}
+              {{ form.getError('current_balance') }}
             </p>
+          </div>
+           <!-- Status -->
+          <div class="flex items-center gap-2">
+            <input type="checkbox" v-model="form.is_active" :disabled="form.processing" />
+            <label class="text-sm">Active</label>
           </div>
 
           <!-- Actions -->
@@ -173,10 +179,10 @@ const form = reactive(
   new Form(
     {
       name: '',
-      contact: '',
+       phone: '',
       address: '',
-      opening_balance: 0,
-      status: true,
+      current_balance: 0,
+      is_active: true,
     },
     {
       resetOnSuccess: false,
@@ -207,10 +213,10 @@ watch(
     if (customer) {
       form.populate({
         name: customer.name,
-        contact: customer.contact,
+         phone: customer.phone,
         address: customer.address,
-        opening_balance: customer.current_balance || 0,
-        status: customer.status ?? true,
+        current_balance: customer.current_balance || 0,
+        is_active: customer.is_active ?? true,
       })
     } else {
       form.reset()
@@ -226,10 +232,10 @@ const handleSubmit = async () => {
 
     const payload = {
       name: form.name,
-      contact: form.contact,
+      phone: form.phone,
       address: form.address,
-      opening_balance: form.opening_balance,
-      is_active: form.status,
+      current_balance: form.current_balance,
+      is_active: form.is_active,
     }
 
     let result: Customer

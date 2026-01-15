@@ -64,7 +64,7 @@
                       Email<span class="text-error-500">*</span>
                     </label>
                     <input
-                      v-model="email"
+                      v-model="username"
                       type="email"
                       id="email"
                       placeholder="info@gmail.com"
@@ -202,7 +202,7 @@ const router = useRouter()
 const userStore = useUserStore()
 
 // Form State
-const email = ref('')
+const username = ref('')
 const password = ref('')
 const showPassword = ref(false)
 const isLoading = ref(false)
@@ -217,93 +217,79 @@ const inputClass = computed(() =>
 async function handleLogin() {
   errorMessage.value = ''
 
-  // if (!email.value || !password.value) {
-  //   errorMessage.value = 'Please enter both email and password'
-  //   return
-  // }
+  if (!username.value || !password.value) {
+    errorMessage.value = 'Please enter both username and password'
+    return
+  }
 
   isLoading.value = true
 
-  // try {
-  //   // 1. Login API call
-  //   const response = await api.post('api/token/', {
-  //     email: email.value,
-  //     password: password.value
-  //   })
+  try {
+    // 1. Login API call
+    const response = await api.post('api/token/', {
+      username: username.value,
+      password: password.value
+    })
 
-  //   // 2. Store tokens
-  //   if (response.data.access) {
-  //     localStorage.setItem('access', response.data.access)
-  //   }
-  //   if (response.data.refresh) {
-  //     localStorage.setItem('refresh', response.data.refresh)
-  //   }
+    // 2. Store tokens
+    if (response.data.access) {
+      localStorage.setItem('access', response.data.access)
+          }
+    if (response.data.refresh) {
+      localStorage.setItem('refresh', response.data.refresh)
+          }
 
-  //   // 3. Reset store and initialize auth 
-  //   userStore.resetStore()
-  //   await userStore.initializeAuth()
+    // 3. Reset store and initialize auth 
+    userStore.resetStore()
+    await userStore.initializeAuth()
 
-  //   // 4. Wait for store to be ready
-  //   let attempts = 0
-  //   while ((!userStore.isReady || !userStore.isAuthenticated) && attempts < 50) {
-  //     await new Promise(resolve => setTimeout(resolve, 100))
-  //     attempts++
-  //   }
+    // 4. Wait for store to be ready
+    let attempts = 0
+    while ((!userStore.isReady || !userStore.isAuthenticated) && attempts < 50) {
+      await new Promise(resolve => setTimeout(resolve, 100))
+      attempts++
+    }
 
-  //   // 5. Small delay for smooth transition
-  //   await new Promise(resolve => setTimeout(resolve, 500))
+    // 5. Small delay for smooth transition
+    await new Promise(resolve => setTimeout(resolve, 500))
     
-  //   // 6. Show success toast
-  //   toast.success('Login successfully!')
+    // 6. Show success toast
+    toast.success('Login successfully!')
 
-  //   // 7. Get user and permissions
-  //   const user = userStore.user
-  //   const permissions = user?.permissions || []
-  //   localStorage.setItem('permissions', JSON.stringify(permissions))
+    // 7. Get user and permissions
+    const user = userStore.user
+   
 
-  //   // 8. Permission-based routing (agar aapko chahiye to)
-  //   const permissionRoutes: Record<string, string> = {
-  //     can_view_dashboard: '/',
-  //    }
+  
+    let redirectPath = '/'
 
-  //   let redirectPath = '/'
+    
+    // 9. Navigate using Vue Router (NOT window.location)
+    await router.push(redirectPath)
 
-  //   // Check for specific permissions
-  //   if (!permissions.includes('can_view_dashboard')) {
-  //     for (const [perm, route] of Object.entries(permissionRoutes)) {
-  //       if (permissions.includes(perm)) {
-  //         redirectPath = route
-  //         break
-  //       }
-  //     }
-  //   }
+  } catch (error: any) {
+    console.error('Login error:', error)
 
-  //   // 9. Navigate using Vue Router (NOT window.location)
-  //   await router.push(redirectPath)
+    // Clear tokens on error
+    // localStorage.removeItem('access')
+    localStorage.removeItem('refresh')
 
-//   } catch (error: any) {
-//     console.error('Login error:', error)
+    // Specific error messages
+    if (error.response?.status === 401) {
+      errorMessage.value = 'Invalid username or password'
+    } else if (error.response?.status === 400) {
+      errorMessage.value = error.response?.data?.detail || 'Please check your credentials'
+    } else if (error.code === 'ERR_NETWORK') {
+      errorMessage.value = 'Network error. Please check your connection'
+    } else {
+      errorMessage.value = error.response?.data?.detail || 'An error occurred. Please try again'
+    }
 
-//     // Clear tokens on error
-//     localStorage.removeItem('access')
-//     localStorage.removeItem('refresh')
-
-//     // Specific error messages
-//     if (error.response?.status === 401) {
-//       errorMessage.value = 'Invalid email or password'
-//     } else if (error.response?.status === 400) {
-//       errorMessage.value = error.response?.data?.detail || 'Please check your credentials'
-//     } else if (error.code === 'ERR_NETWORK') {
-//       errorMessage.value = 'Network error. Please check your connection'
-//     } else {
-//       errorMessage.value = error.response?.data?.detail || 'An error occurred. Please try again'
-//     }
-
-//     toast.error(errorMessage.value)
-//   } finally {
-//     isLoading.value = false
-//   }
-await router.push('/')
+    toast.error(errorMessage.value)
+  } finally {
+    isLoading.value = false
+  }
+// await router.push('/')
  }
 
 </script>

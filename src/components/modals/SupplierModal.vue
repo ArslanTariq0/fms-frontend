@@ -54,58 +54,49 @@
             </p>
           </div>
 
-          <!-- Contact -->
+          <!-- Phone -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Contact *
-            </label>
+            <label class="block text-sm font-medium mb-1">Phone</label>
             <input
-              v-model="form.contact"
+              v-model="form.phone"
               type="text"
               :disabled="form.processing"
-              :class="inputClasses('contact')"
+              :class="inputClasses('phone')"
             />
-            <p v-if="form.hasError('contact')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('contact') }}
-            </p>
+          </div>
+
+          <!-- Email -->
+          <div>
+            <label class="block text-sm font-medium mb-1">Email</label>
+            <input
+              v-model="form.email"
+              type="email"
+              :disabled="form.processing"
+              :class="inputClasses('email')"
+            />
           </div>
 
           <!-- Address -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Address *
-            </label>
+            <label class="block text-sm font-medium mb-1">Address *</label>
             <textarea
               v-model="form.address"
+              rows="2"
               :disabled="form.processing"
               :class="inputClasses('address')"
-              rows="2"
             ></textarea>
-            <p v-if="form.hasError('address')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('address') }}
-            </p>
           </div>
 
-          <!-- Historical Purchases -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Historical Purchases *
-            </label>
-            <input
-              v-model.number="form.historicalPurchases"
-              type="number"
-              min="0"
-              :disabled="form.processing"
-              :class="inputClasses('historicalPurchases')"
-            />
-            <p v-if="form.hasError('historicalPurchases')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('historicalPurchases') }}
-            </p>
+          <!-- Status -->
+          <div class="flex items-center gap-2">
+            <input type="checkbox" v-model="form.is_active" :disabled="form.processing" />
+            <label class="text-sm">Active</label>
           </div>
 
-         
           <!-- Actions -->
-          <div class="flex flex-col-reverse sm:flex-row sm:justify-between pt-5 border-t border-gray-200 dark:border-gray-700 mt-6 gap-3">
+          <div
+            class="flex flex-col-reverse sm:flex-row sm:justify-between pt-5 border-t border-gray-200 dark:border-gray-700 mt-6 gap-3"
+          >
             <div class="flex gap-2 sm:gap-3">
               <button
                 type="button"
@@ -124,8 +115,20 @@
                 class="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
               >
                 <svg v-if="form.processing" class="w-4 h-4 mr-2 animate-spin" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/>
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                    fill="none"
+                  />
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  />
                 </svg>
                 {{ getButtonText() }}
               </button>
@@ -161,10 +164,10 @@ const form = reactive(
   new Form(
     {
       name: '',
-      contact: '',
+      phone: '',
+      email: '',
       address: '',
-      historicalPurchases: 0,
-      status: true,
+      is_active: true,
     },
     {
       resetOnSuccess: false,
@@ -195,10 +198,11 @@ watch(
     if (supplier) {
       form.populate({
         name: supplier.name,
-        contact: supplier.contact,
+        phone: supplier.phone,
+        email: supplier.email,
         address: supplier.address,
         historicalPurchases: supplier.historicalPurchases,
-        status: supplier.is_active !== undefined ? supplier.is_active : true,
+        is_active: supplier.is_active ?? true,
       })
     } else {
       form.reset()
@@ -214,10 +218,10 @@ const handleSubmit = async (): Promise<void> => {
 
     const payload = {
       name: form.name,
-      contact: form.contact,
+      phone: form.phone,
+      email: form.email,
       address: form.address,
-      historicalPurchases: form.historicalPurchases,
-      is_active: form.status,
+      is_active: form.is_active,
     }
 
     let result: Supplier

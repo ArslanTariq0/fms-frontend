@@ -60,53 +60,49 @@ import type { Supplier } from '@/types/api'
 import SupplierModal from '@/components/modals/SupplierModal.vue'
 import ModelPermissionDenied from '@/components/common/ModelPermissionDenied.vue'
 import { useToast } from '@/composables/useToast'
-
+import { SupplierService } from '../../services/SupplierManagmentService'
 const toast = useToast()
 
 const currentPageTitle = ref('Suppliers')
 const showPermissionDenied = ref(false)
 
-// Dummy supplier data
-const dummySuppliers: Supplier[] = [
-  {
-    id: 1,
-    name: 'Agro Suppliers Ltd.',
-    contact: '0312-1234567',
-    address: '123 Farm Road, Lahore',
-    historicalPurchases: 25,
-    status: true,
-  },
-  {
-    id: 2,
-    name: 'Green Fields Co.',
-    contact: '0300-9876543',
-    address: '45 Market Street, Islamabad',
-    historicalPurchases: 12,
-    status: false,
-  },
-  {
-    id: 3,
-    name: 'Crop Masters',
-    contact: '0321-1122334',
-    address: '67 Garden Avenue, Karachi',
-    historicalPurchases: 40,
-    status: true,
-  },
-]
-
-// Table setup (frontend-only, dummy data)
-const { data, loading, pagination, sort, goToPage, handleSearch, handleSort, refresh, changePageSize } =
-  useDataTable<Supplier>({
-    fetchData: async (params) => {
+const {
+  data,
+  loading,
+  pagination,
+  sort,
+  goToPage,
+  handleSearch,
+  handleSort,
+  refresh,
+  changePageSize,
+} = useDataTable<Supplier>({
+  fetchData: async (params) => {
+    try {
+      const response = await SupplierService.getAll(params)
       return {
-        results: dummySuppliers,
-        count: dummySuppliers.length,
-        total_pages: 1,
+        results: response.results,
+        count: response.count,
+        total_pages: response.total_pages,
       }
-    },
-  })
+    } catch (error) {
+      toast.error('Failed to load suppliers')
+      throw error
+    }
+  },
+})
 
-const tableData = { data, loading, pagination, sort, goToPage, handleSearch, handleSort, refresh, changePageSize }
+const tableData = {
+  data,
+  loading,
+  pagination,
+  sort,
+  goToPage,
+  handleSearch,
+  handleSort,
+  refresh,
+  changePageSize,
+}
 
 // Modal state
 const showModal = ref(false)
@@ -115,12 +111,30 @@ const isEditMode = computed(() => selectedSupplier.value !== null)
 
 // Table columns
 const columns: TableColumn[] = [
-  { key: 'name', label: 'Supplier Name', width: 'w-2/10' },
-  { key: 'contact', label: 'Contact', width: 'w-2/10' },
-  { key: 'address', label: 'Address', width: 'w-3/10' },
-  { key: 'historicalPurchases', label: 'Historical Purchases', width: 'w-2/10' },
   {
-    key: 'status',
+    key: 'name',
+    label: 'Supplier Name',
+    width: 'w-2/10',
+  },
+  {
+    key: 'phone',
+    label: 'Phone',
+    width: 'w-2/10',
+    render: (value: string) => (value ? value : '<span class="text-gray-400 italic">N/A</span>'),
+  },
+  {
+    key: 'email',
+    label: 'Email',
+    width: 'w-2/10',
+    render: (value: string) => (value ? value : '<span class="text-gray-400 italic">N/A</span>'),
+  },
+  {
+    key: 'address',
+    label: 'Address',
+    width: 'w-3/10',
+  },
+  {
+    key: 'is_active',
     label: 'Status',
     width: 'w-1/10',
     render: (value: boolean) =>

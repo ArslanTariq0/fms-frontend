@@ -32,18 +32,7 @@ api.interceptors.request.use(
     } catch (e) {
       // ignore
     }
-    // Add X-Tenant-ID header from user data in localStorage
-    const userData = localStorage.getItem('user')
-    if (userData) {
-      try {
-        const user = JSON.parse(userData)
-        if (user.tenant_id) {
-          config.headers['X-Tenant-ID'] = user.tenant_id
-        }
-      } catch (error) {
-        console.error('Failed to parse user data from localStorage:', error)
-      }
-    }
+  
 
     const token = localStorage.getItem('access')
     if (token) {
@@ -99,7 +88,7 @@ api.interceptors.response.use(
 
       if (!isSigninPage) {
         await userStore.logout()
-        window.location.href = '/signin'
+        // window.location.href = '/signin'
       }
 
     }

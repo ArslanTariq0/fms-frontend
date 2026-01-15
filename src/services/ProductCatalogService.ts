@@ -11,7 +11,7 @@ export interface ProductCatalogFilters {
 }
 
 export class ProductCatalogService {
-  private static readonly baseUrl = '/api/product-catalogs'
+  private static readonly baseUrl = '/api/products'
 
   static async getAll(filters: ProductCatalogFilters = {}): Promise<PaginatedResponse<ProductCatalog>> {
     const params = new URLSearchParams()

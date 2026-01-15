@@ -28,26 +28,26 @@ const userStore = useUserStore()
 const appLoading = ref(false)
 const toastRef = ref(null);
 provide("toast", toastRef);
-// onMounted(async () => {
-//   try {
-//     // Ensure user store is initialized
-//     await userStore.initializeAuth()
+onMounted(async () => {
+  try {
+    // Ensure user store is initialized
+    await userStore.initializeAuth()
 
-//     // Wait for any pending auth operations to complete
-//     while (userStore.isLoading) {
-//       await new Promise(resolve => setTimeout(resolve, 50))
-//     }
+    // Wait for any pending auth operations to complete
+    while (userStore.isLoading) {
+      await new Promise(resolve => setTimeout(resolve, 50))
+    }
 
 
-//   } catch (error) {
-//     console.error('Failed to initialize app:', error)
-//   } finally {
-//     // Small delay to prevent flash
-//     setTimeout(() => {
-//       appLoading.value = false
-//     }, 100)
-//   }
-// })
+  } catch (error) {
+    console.error('Failed to initialize app:', error)
+  } finally {
+    // Small delay to prevent flash
+    setTimeout(() => {
+      appLoading.value = false
+    }, 100)
+  }
+})
 </script>
 
 <style scoped>

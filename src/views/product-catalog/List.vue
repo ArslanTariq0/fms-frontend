@@ -37,7 +37,7 @@
       <!-- Create/Edit Modal -->
       <ProductCatalogsModal
         v-if="showModal "
-        :team="selectedProductCatalog"
+        :productCatalog="selectedProductCatalog"
         :is-edit="isEditMode"
         @close="closeModal"
         @save="handleSave"
@@ -76,38 +76,31 @@ const showPermissionDenied = ref(false)
 // const { canViewProductCatalogs, canAddProductCatalogs, canEditProductCatalogs, hasPermission } = usePermissions()
 
 // Table setup
-const {
-  data,
-  loading,
-  pagination,
-  sort,
-  goToPage,
-  handleSearch,
-  handleSort,
-  refresh,
-  changePageSize,
-} = useDataTable<ProductCatalog>({
- fetchData: async (params) => {
-  try {
+ const {
+   data,
+   loading,
+   pagination,
+   sort,
+   goToPage,
+   handleSearch,
+   handleSort,
+   refresh,
+   changePageSize,
+ } = useDataTable<ProductCatalog>({
+   fetchData: async (params) => {
+     try {
     const response = await ProductCatalogService.getAll(params)
-    return {
-      results: response.results,
-      count: response.count,
-      total_pages: response.total_pages,
-    }
-  } catch (error) {
-    toast.error('Failed to load Product Catalogs')
-    return {
-      // results: [],
-      // count: 0,
-       results: dummyProductCatalogs,
-      count: dummyProductCatalogs.length,
-      total_pages: 0,
-    }
-  }
-},
-
-})
+       return {
+        results: response.results,
+        count: response.count,
+        total_pages: response.total_pages,
+       }
+     } catch (error) {
+       toast.error('Failed to load Product Catalogs')
+       throw error
+     }
+   },
+ })
 
 const tableData = {
   data,
@@ -120,32 +113,6 @@ const tableData = {
   refresh,
   changePageSize,
 }
-const dummyProductCatalogs: ProductCatalog[] = [
-  {
-    id: 1,
-    name: 'Urea Fertilizer',
-    category: 'fertilizer',
-    unit: 'kg',
-    price: 2500,
-    status: true,
-  },
-  {
-    id: 2,
-    name: 'Wheat Seeds',
-    category: 'seeds',
-    unit: 'bag',
-    price: 4800,
-    status: true,
-  },
-  {
-    id: 3,
-    name: 'Crop Medicine',
-    category: 'medicine',
-    unit: 'ltr',
-    price: 3200,
-    status: false,
-  },
-]
 
 // Modal state
 const showModal = ref(false)
@@ -155,13 +122,13 @@ const isEditMode = computed(() => selectedProductCatalog.value !== null)
 // Table columns
 const columns: TableColumn[] = [
   {
-    key: 'name',
+    key: 'product_name',
     label: 'Product Name',
     
     width: 'w-2/10',
   },
   {
-    key: 'category',
+    key: 'product_category',
     label: 'Category',
     width: 'w-2/10',
     render: (value: string) => {
@@ -174,19 +141,19 @@ const columns: TableColumn[] = [
     },
   },
   {
-    key: 'unit',
+    key: 'unit_of_measure',
     label: 'Unit',
     width: 'w-2/10',
     render: (value: string) => value.toUpperCase(),
   },
   {
-    key: 'price',
+    key: 'product_price',
     label: 'Price',
     width: 'w-2/10',
     render: (value: number) => `Rs. ${value}`
   },
   {
-    key: 'status',
+    key: 'is_active',
     label: 'Status',
     width: 'w-1/10',
     render: (value: boolean) =>
@@ -237,11 +204,11 @@ const closeModal = () => {
   showPermissionDenied.value = false
 }
 
-const handleSave = async (teamData: Partial<ProductCatalog>) => {
+const handleSave = async (productCatalogData: Partial<ProductCatalog>) => {
   try {
     const editMode = isEditMode.value // save before close
 
-    if (teamData) {
+    if (productCatalogData) {
       if (editMode) {
         // NEW: Use the simple success method
         toast.success('ProductCatalog updated successfully!')

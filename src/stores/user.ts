@@ -96,6 +96,7 @@ export const useUserStore = defineStore('user', {
       localStorage.removeItem('access')
       localStorage.removeItem('user')
       localStorage.removeItem('permissions')
+      
 
       // Clear state
       this.user = null

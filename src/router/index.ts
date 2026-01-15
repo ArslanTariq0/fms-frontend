@@ -1,7 +1,7 @@
 // router/index.ts
 import { createRouter, createWebHistory } from 'vue-router'
 import { useUserStore } from '@/stores/user.ts'
-import { PERMISSIONS } from '@/types/permissions'
+// import { PERMISSIONS } from '@/types/permissions'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -86,7 +86,7 @@ const router = createRouter({
   component: () => import('@/views/supplier-managemet/List.vue'),
   meta: {
     title: 'Supplier Management',
-    // requiresAuth: true
+    requiresAuth: true
   }
 },
     {
@@ -146,7 +146,7 @@ const router = createRouter({
   ],
 })
 
-// // Navigation guard with proper auth initialization
+// Navigation guard with proper auth initialization
 router.beforeEach(async (to, from, next) => {
   try {
     document.title = `Vue.js ${to.meta.title} | TailAdmin - Vue.js Tailwind CSS Dashboard Template`
@@ -163,22 +163,22 @@ router.beforeEach(async (to, from, next) => {
     }
 
     // Initialize auth if not done yet (this fetches current user from API)
-    // if (!userStore.initialized) {
-    //   await userStore.initializeAuth()
-    // }
+    if (!userStore.initialized) {
+      await userStore.initializeAuth()
+    }
 
     // Wait for loading to complete
-    // while (userStore.isLoading) {
-    //   await new Promise(resolve => setTimeout(resolve, 50))
-    // }
+    while (userStore.isLoading) {
+      await new Promise(resolve => setTimeout(resolve, 50))
+    }
 
     // Check authentication
-    // if (!userStore.isAuthenticated) {
-    //   return next({
-    //     path: '/signin',
-    //     query: { redirect: to.fullPath }
-    //   })
-    // }
+    if (!userStore.isAuthenticated) {
+      return next({
+        path: '/signin',
+        query: { redirect: to.fullPath }
+      })
+    }
 
 
     // Check route-specific permissions
@@ -200,6 +200,5 @@ router.beforeEach(async (to, from, next) => {
     next('/signin')
   }
 })
-
 
 export default router
