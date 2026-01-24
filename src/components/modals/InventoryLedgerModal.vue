@@ -13,7 +13,7 @@
         <div class="sticky top-0 z-10 bg-white dark:bg-gray-800 px-4 py-3 sm:px-6 sm:py-4 border-b border-gray-200 dark:border-gray-700 rounded-t-lg">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-              {{ isEdit ? 'Edit Ledger Entry' : 'Add Ledger Entry' }}
+              {{ isEdit ? 'Edit Inventory' : 'Add New Inventory' }}
             </h3>
             <button
               @click="$emit('close')"
@@ -29,72 +29,55 @@
 
         <!-- Form -->
         <form @submit.prevent="handleSubmit" class="p-4 sm:p-6 space-y-6">
-          <!-- Product -->
+          <!-- Inventory Name -->
           <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Product *
+              Inventory Name *
             </label>
-            <select v-model="form.product_id" :disabled="form.processing" :class="inputClasses('product_id')">
-              <option value="">Select Product</option>
-              <option v-for="product in products" :key="product.id" :value="product.id">{{ product.name }}</option>
-            </select>
-            <p v-if="form.hasError('product_id')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('product_id') }}
+            <input 
+              type="text" 
+              v-model="form.inventory_name" 
+              :disabled="form.processing" 
+              :class="inputClasses('inventory_name')" 
+              placeholder="Enter inventory name"
+            />
+            <p v-if="form.hasError('inventory_name')" class="mt-1 text-xs text-red-600 dark:text-red-400">
+              {{ form.getError('inventory_name') }}
             </p>
           </div>
 
-          <!-- Transaction Type -->
+          <!-- Description -->
           <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Transaction Type *
+              Description
             </label>
-            <select v-model="form.transaction_type" :disabled="form.processing" :class="inputClasses('transaction_type')">
-              <option value="">Select Type</option>
-              <option value="purchase">Purchase (+)</option>
-              <option value="sale">Sale (-)</option>
-              <option value="adjustment">Adjustment (+/-)</option>
-            </select>
-            <p v-if="form.hasError('transaction_type')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('transaction_type') }}
+            <textarea 
+              v-model="form.description" 
+              :disabled="form.processing" 
+              :class="inputClasses('description')" 
+              rows="3" 
+              placeholder="Enter description"
+            ></textarea>
+            <p v-if="form.hasError('description')" class="mt-1 text-xs text-red-600 dark:text-red-400">
+              {{ form.getError('description') }}
             </p>
           </div>
 
-          <!-- Quantity -->
+          <!-- Location -->
           <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Quantity *
+              Location *
             </label>
-            <input type="number" v-model.number="form.quantity" :disabled="form.processing" :class="inputClasses('quantity')" />
-            <p v-if="form.hasError('quantity')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('quantity') }}
+            <input 
+              type="text" 
+              v-model="form.location" 
+              :disabled="form.processing" 
+              :class="inputClasses('location')" 
+              placeholder="Enter location"
+            />
+            <p v-if="form.hasError('location')" class="mt-1 text-xs text-red-600 dark:text-red-400">
+              {{ form.getError('location') }}
             </p>
-          </div>
-
-          <!-- Transaction Date -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Transaction Date *
-            </label>
-            <input type="date" v-model="form.transaction_date" :disabled="form.processing" :class="inputClasses('transaction_date')" />
-            <p v-if="form.hasError('transaction_date')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('transaction_date') }}
-            </p>
-          </div>
-
-          <!-- Remarks -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Remarks
-            </label>
-            <textarea v-model="form.remarks" :disabled="form.processing" :class="inputClasses('remarks')" rows="2"></textarea>
-          </div>
-
-          <!-- Current Stock (readonly) -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Current Stock
-            </label>
-            <input type="number" :value="currentStock" disabled class="w-full px-3 py-2 text-sm border rounded-md bg-gray-100 dark:bg-gray-700 dark:text-white" />
           </div>
 
           <!-- Actions -->
@@ -106,7 +89,7 @@
             </div>
             <div class="flex">
               <button type="submit" :disabled="form.processing" class="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center">
-                {{ form.processing ? (isEdit ? 'Updating...' : 'Creating...') : (isEdit ? 'Update Entry' : 'Add Entry') }}
+                {{ form.processing ? (isEdit ? 'Updating...' : 'Creating...') : (isEdit ? 'Update Inventory' : 'Add Inventory') }}
               </button>
             </div>
           </div>
@@ -121,14 +104,13 @@ import { reactive, computed, watch } from 'vue'
 import Form from '@/utils/form'
 import { useToast } from '@/composables/useToast'
 import { InventoryLedgerService } from '@/services/InventoryLedgerService'
-import type { InventoryLedger, Product } from '@/types/api'
+import type { InventoryLedger } from '@/types/api'
 
 const toast = useToast()
 
 interface Props {
   ledger?: InventoryLedger | null
   isEdit?: boolean
-  products: Product[]
 }
 
 const props = defineProps<Props>()
@@ -140,11 +122,9 @@ const emit = defineEmits<{
 const form = reactive(
   new Form(
     {
-      product_id: '',
-      transaction_type: '',
-      quantity: 0,
-      transaction_date: '',
-      remarks: '',
+      inventory_name: '',
+      description: '',
+      location: '',
     },
     { resetOnSuccess: false }
   )
@@ -159,22 +139,14 @@ const inputClasses = (fieldName: string) => [
     : 'border-gray-300 focus:border-blue-300 focus:ring-blue-500/10 dark:border-gray-600',
 ]
 
-const currentStock = computed(() => {
-  const productId = form.product_id
-  // For demo purposes, you can calculate based on props or dummy data
-  return props.products.find(p => p.id === productId)?.stock || 0
-})
-
 watch(
   () => props.ledger,
   (ledger) => {
     if (ledger) {
       form.populate({
-        product_id: ledger.product_id,
-        transaction_type: ledger.transaction_type,
-        quantity: ledger.quantity,
-        transaction_date: ledger.transaction_date,
-        remarks: ledger.remarks,
+        inventory_name: ledger.inventory_name,
+        description: ledger.description,
+        location: ledger.location,
       })
     } else {
       form.reset()
@@ -189,11 +161,9 @@ const handleSubmit = async () => {
     form.processing = true
 
     const payload = {
-      product_id: form.product_id,
-      transaction_type: form.transaction_type,
-      quantity: form.quantity,
-      transaction_date: form.transaction_date,
-      remarks: form.remarks,
+      inventory_name: form.inventory_name,
+      description: form.description,
+      location: form.location,
     }
 
     let result: InventoryLedger
@@ -208,7 +178,7 @@ const handleSubmit = async () => {
     emit('close')
   } catch (error: any) {
     if (error.response?.data) form.errors.record(error.response.data)
-    toast.error('Failed to save ledger entry.')
+    toast.error('Failed to save inventory.')
   } finally {
     form.processing = false
   }

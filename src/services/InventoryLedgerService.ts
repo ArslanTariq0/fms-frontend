@@ -11,7 +11,7 @@ export interface ProductCatalogFilters {
 }
 
 export class InventoryLedgerService {
-  private static readonly baseUrl = '/api/inventory-ledgers'
+  private static readonly baseUrl = '/api/inventory'
 
   static async getAll(filters: ProductCatalogFilters = {}): Promise<PaginatedResponse<InventoryLedger>> {
     const params = new URLSearchParams()

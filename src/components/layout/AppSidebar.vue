@@ -208,27 +208,33 @@ const menuGroups = [
         // permissions: [PERMISSIONS.CAN_VIEW_DASHBOARD],
       },
       {
-        name: 'Product Caltalogs',
+        name: 'Products',
         icon: TeamsIcon,
         path: '/product-catalogs',
         
       },
       {
         name: 'Suppliers',
-        icon: TeamsIcon,
+        icon: UsersIcon,
         path: '/suppliers',
         
       },
       {
         name: 'Inventory Ledger',
         icon: TeamsIcon,
-        path: '/inventory-ledgers',
+        path: '/inventory',
         
       },
       {
         name: 'Customers',
         icon: TeamsIcon,
         path: '/customers',
+        
+      },
+      {
+        name: 'Sales',
+        icon: TeamsIcon,
+        path: '/sales',
         
       },
      

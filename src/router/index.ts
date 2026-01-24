@@ -99,7 +99,7 @@ const router = createRouter({
   }
 },
     {
-  path: '/invetory-ledger',
+  path: '/inventory',
   name: 'InventoryLedger',
   component: () => import('@/views/inventory-ledger/List.vue'),
   meta: {

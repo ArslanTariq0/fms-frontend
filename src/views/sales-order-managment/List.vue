@@ -99,11 +99,9 @@ const {
   } catch (error) {
     toast.error('Failed to load Sales')
     return {
-      // results: [],
-      // count: 0,
-       results: dummySales,
-      count: dummySales.length,
-      total_pages: 0,
+      results: [],
+      count: 0,
+            total_pages: 0,
     }
   }
 },
@@ -121,24 +119,6 @@ const tableData = {
   refresh,
   changePageSize,
 }
-const dummySales = [
-  {
-    id: 1,
-    sale_id: 'SAL-2026-001',
-    date: '2026-01-10',
-    customer: { name: 'Ali Khan' },
-    grand_total: 12500,
-    status: 'completed',
-  },
-  {
-    id: 2,
-    sale_id: 'SAL-2026-002',
-    date: '2026-01-11',
-    customer: null,
-    grand_total: 4800,
-    status: 'pending',
-  },
-]
 
 
 // Modal state
@@ -147,38 +127,96 @@ const selectedSales= ref<Sales | null>(null)
 const isEditMode = computed(() => selectedSales.value !== null)
 
 const columns: TableColumn[] = [
-  {
-    key: 'sale_id',
-    label: 'Sale ID',
-    width: 'w-2/10',
+   {
+    key: 'sale_date',
+    label: 'Sale Date',
+    width: 'w-2/12',
+    render: (value: string) => {
+      if (!value) return '-';
+      return new Date(value).toLocaleDateString('en-PK', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    },
+    sortable: true
   },
   {
-    key: 'date',
-    label: 'Date',
-    width: 'w-2/10',
-  },
-  {
-    key: 'customer',
+    key: 'customer_name',
     label: 'Customer',
-    width: 'w-2/10',
-    render: (value: any) => value?.name || 'Walk-in',
+    width: 'w-3/12',
+    render: (value: string, row: any) => {
+      if (!value && row.customer) {
+        return row.customer?.name || 'Walk-in Customer';
+      }
+      return value || 'Walk-in Customer';
+    }
   },
   {
-    key: 'grand_total',
+    key: 'inventory_name',
+    label: 'Inventory',
+    width: 'w-2/12',
+    render: (value: string, row: any) => {
+      if (!value && row.inventory) {
+        return row.inventory?.name || '-';
+      }
+      return value || '-';
+    }
+  },
+  {
+    key: 'payment_method',
+    label: 'Payment Method',
+    width: 'w-2/12',
+    render: (value: string) => {
+      const map: Record<string, string> = {
+        'CASH': 'Cash',
+        'CARD': 'Card',
+        'BANK_TRANSFER': 'Bank Transfer',
+        'CHEQUE': 'Cheque',
+        'OTHER': 'Other'
+      };
+      return map[value] || value;
+    }
+  },
+  {
+    key: 'payment_status',
+    label: 'Payment Status',
+    width: 'w-2/12',
+    render: (value: string) => {
+      const map: Record<string, string> = {
+        'FULL': 'Full Paid',
+        'PARTIAL': 'Partial',
+        'PENDING': 'Pending',
+        'DUE': 'Due'
+      };
+      const colorMap: Record<string, string> = {
+        'FULL': 'text-green-600 bg-green-50 dark:bg-green-900/20',
+        'PARTIAL': 'text-yellow-600 bg-yellow-50 dark:bg-yellow-900/20',
+        'PENDING': 'text-orange-600 bg-orange-50 dark:bg-orange-900/20',
+        'DUE': 'text-red-600 bg-red-50 dark:bg-red-900/20'
+      };
+      return `<span class="px-2 py-1 rounded-full text-xs font-medium ${colorMap[value] || 'bg-gray-100'}">${map[value] || value}</span>`;
+    }
+  },
+  {
+    key: 'total',
     label: 'Total Amount',
-    width: 'w-2/10',
-    render: (value: number) => `Rs. ${value}`,
+    width: 'w-2/12',
+    render: (value: number) => {
+      return `Rs. ${value?.toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}`;
+    },
+    sortable: true
   },
   {
-    key: 'status',
-    label: 'Status',
-    width: 'w-2/10',
-    render: (value: string) =>
-      value === 'completed'
-        ? '<span class="text-green-600 font-medium">Completed</span>'
-        : '<span class="text-yellow-600 font-medium">Pending</span>',
-  },
-]
+    key: 'items_count',
+    label: 'Items',
+    width: 'w-1/12',
+    render: (value: number, row: any) => {
+      const count = row.items?.length || value || 0;
+      return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 text-xs">${count}</span>`;
+    }
+  }
+];
 
 
 const baseActions: TableAction[] = [

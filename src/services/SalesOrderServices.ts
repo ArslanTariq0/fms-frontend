@@ -11,7 +11,7 @@ export interface SalesFilters {
 }
 
 export class SalesService {
-  private static readonly baseUrl = '/api/sales-orders'
+  private static readonly baseUrl = '/api/sales'
 
   static async getAll(filters: SalesFilters = {}): Promise<PaginatedResponse<Sales>> {
     const params = new URLSearchParams()

@@ -129,6 +129,27 @@
               {{ form.getError('product_price') }}
             </p>
           </div>
+          <!-- QUANTITY  -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Initial Quantity *
+            </label>
+            <input
+              v-model.number="form.quantity"
+              type="number"
+              min="0"
+              step="1"
+              :disabled="form.processing"
+              :class="inputClasses('quantity')"
+              placeholder="Enter initial stock quantity"
+            />
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              Initial stock quantity when creating product
+            </p>
+            <p v-if="form.hasError('quantity')" class="mt-1 text-xs text-red-600 dark:text-red-400">
+              {{ form.getError('quantity') }}
+            </p>
+          </div>
           <!-- Status -->
           <div class="flex items-center gap-2">
             <input type="checkbox" v-model="form.is_active" :disabled="form.processing" />
@@ -212,14 +233,15 @@ const form = reactive(
       unit_of_measure: '', // Unit
       product_price: 0, // Price
       is_active: true, // Active by default
+      quantity: 0, // Initial Quantity
     },
     {
       resetOnSuccess: false,
       http: api,
       onSuccess: handleFormSuccess,
       onFail: handleFormError,
-    }
-  )
+    },
+  ),
 )
 
 const isEdit = computed(() => props.isEdit || !!props.productCatalog)
@@ -242,11 +264,12 @@ watch(
   (productCatalog) => {
     if (productCatalog) {
       form.populate({
-          product_name: productCatalog.product_name || '',
+        product_name: productCatalog.product_name || '',
         product_category: productCatalog.product_category || '',
         unit_of_measure: productCatalog.unit_of_measure || '',
         product_price: productCatalog.product_price || 0,
         is_active: productCatalog.is_active ?? true,
+        quantity: 0, // Quantity is not populated on edit
       })
     } else {
       form.reset()
@@ -255,9 +278,10 @@ watch(
       form.unit_of_measure = ''
       form.product_price = 0
       form.is_active = true
+      form.quantity = 0
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 const handleSubmit = async (): Promise<void> => {
