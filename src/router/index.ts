@@ -108,12 +108,12 @@ const router = createRouter({
   }
 },
     {
-  path: '/purchase',
+  path: '/purchases',
   name: 'Purchase',
   component: () => import('@/views/purchase-managment/List.vue'),
   meta: {
     title: 'Purchase',
-    // requiresAuth: true
+    requiresAuth: true
   }
 },
     {

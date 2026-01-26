@@ -289,13 +289,18 @@ const handleSubmit = async (): Promise<void> => {
     form.errors.clear()
     form.processing = true
 
-    const payload = {
-      product_name: form.product_name,
-      product_category: form.product_category,
-      unit_of_measure: form.unit_of_measure,
-      product_price: form.product_price,
-      is_active: form.is_active,
-    }
+   const payload: any = {
+  product_name: form.product_name,
+  product_category: form.product_category,
+  unit_of_measure: form.unit_of_measure,
+  product_price: form.product_price,
+  is_active: form.is_active,
+}
+
+if (!isEdit.value) {
+  payload.quantity = form.quantity
+}
+
 
     let result: ProductCatalog
 

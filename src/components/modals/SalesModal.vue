@@ -408,20 +408,15 @@ const addItem = () => {
   })
 }
 
-const onProductSelect = (item: any, index: number) => {
-  const selectedProduct = products.value.find(p => p.id === item.product_id)
-  if (selectedProduct) {
-    item.price = selectedProduct.price || 0
-    item.available_stock = selectedProduct.stock || 0
-    
-    // Auto-set quantity to 1 if not set
-    if (!item.quantity || item.quantity < 1) {
-      item.quantity = 1
-    }
+const onProductSelect = (item) => {
+  const selected = products.value.find(p => p.id === Number(item.product_id))
+  if (selected) {
+    item.price = selected.price || 0
+    item.available_stock = selected.stock || 0
+    if (item.quantity > item.available_stock) item.quantity = item.available_stock
   } else {
     item.price = 0
     item.available_stock = 0
-    item.quantity = 1
   }
 }
 
@@ -431,15 +426,14 @@ const removeItem = (index: number) => {
   }
 }
 
-const validateStock = (item: any, index: number) => {
+const validateStock = (item) => {
   if (item.quantity > item.available_stock) {
     item.quantity = item.available_stock
     toast.warning(`Quantity cannot exceed available stock (${item.available_stock})`)
   }
-  if (item.quantity < 1) {
-    item.quantity = 1
-  }
+  if (item.quantity < 1) item.quantity = 1
 }
+
 
 // Fetch data functions
 const fetchInventories = async () => {

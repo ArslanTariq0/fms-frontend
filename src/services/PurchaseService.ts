@@ -10,7 +10,7 @@ export interface PurchaseFilters {
 }
 
 export class    PurchaseService {
-  private static readonly baseUrl = '/api/purchases'
+  private static readonly baseUrl = '/api/purchase'
 
   static async getAll(filters: PurchaseFilters = {}): Promise<PaginatedResponse<Purchase>> {
     const params = new URLSearchParams()

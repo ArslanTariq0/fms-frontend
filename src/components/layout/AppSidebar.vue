@@ -237,6 +237,12 @@ const menuGroups = [
         path: '/sales',
         
       },
+      {
+        name: 'Purchases',
+        icon: TeamsIcon,
+        path: '/purchases',
+        
+      },
      
     ],
   },

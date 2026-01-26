@@ -53,7 +53,7 @@ import DataTable from '@/components/common/DataTable.vue'
 import PurchaseModal from '@/components/modals/PurchaseModal.vue'
 import { useDataTable } from '@/composables/useDataTable'
 import { useToast } from '@/composables/useToast'
-
+import { PurchaseService } from '@/services/PurchaseService'
 interface Purchase {
   id: number
   purchaseNo: string
@@ -66,37 +66,26 @@ interface Purchase {
 const toast = useToast()
 const currentPageTitle = ref('Purchase Management')
 
-// Dummy purchase data
-const dummyPurchases: Purchase[] = [
-  {
-    id: 1,
-    purchaseNo: 'PUR-2026-001',
-    supplier: 'Agro Suppliers Ltd.',
-    date: '2026-01-05',
-    totalItems: 5,
-    totalAmount: 45000,
-  },
-  {
-    id: 2,
-    purchaseNo: 'PUR-2026-002',
-    supplier: 'Green Fields Co.',
-    date: '2026-01-07',
-    totalItems: 3,
-    totalAmount: 28000,
-  },
-]
+
 
 // DataTable composable
 const { data, loading, pagination, sort, goToPage, handleSearch, handleSort, refresh, changePageSize } =
   useDataTable<Purchase>({
-    fetchData: async () => {
+    fetchData: async (params) => {
+    try {
+      const response = await PurchaseService.getAll(params)
       return {
-        results: dummyPurchases,
-        count: dummyPurchases.length,
-        total_pages: 1,
+        results: response.results,
+        count: response.count,
+        total_pages: response.total_pages,
       }
-    },
-  })
+    } catch (error) {
+      toast.error('Failed to load purchase records. Please try again.')
+      throw error
+    }
+  },
+})
+
 
 const tableData = {
   data,
@@ -115,19 +104,44 @@ const showModal = ref(false)
 const selectedPurchase = ref<Purchase | null>(null)
 const isEditMode = computed(() => selectedPurchase.value !== null)
 
-// Columns
-const columns = [
-  { key: 'purchaseNo', label: 'Purchase ID', width: 'w-2/10' },
-  { key: 'supplier', label: 'Supplier', width: 'w-2/10' },
-  { key: 'date', label: 'Date', width: 'w-2/10' },
-  { key: 'totalItems', label: 'Items', width: 'w-1/10' },
+
+// Table columns for purchases
+const columns: TableColumn[] = [
   {
-    key: 'totalAmount',
+    key: 'supplier_name',
+    label: 'Supplier',
+    width: 'w-2/10',
+  },
+  {
+    key: 'purchase_date',
+    label: 'Date',
+    width: 'w-2/10',
+  },
+  {
+    key: 'items',
+    label: 'Items',
+    width: 'w-1/10',
+    render: (items: any[]) => items?.length || 0,
+  },
+  {
+    key: 'total',
     label: 'Total Amount',
     width: 'w-2/10',
-    render: (value: number) => `Rs. ${value.toLocaleString()}`,
+    render: (value: string) => `Rs. ${Number(value).toLocaleString()}`,
+  },
+  {
+    key: 'payment_status',
+    label: 'Payment Status',
+    width: 'w-2/10',
+    render: (value: string) =>
+      value === 'FULL'
+        ? '<span class="text-green-600 font-medium">Full</span>'
+        : value === 'PARTIAL'
+        ? '<span class="text-yellow-600 font-medium">Partial</span>'
+        : '<span class="text-red-500 font-medium">Pending/Due</span>',
   },
 ]
+
 
 // Actions
 const baseActions = [
@@ -157,14 +171,16 @@ const closeModal = () => {
   selectedPurchase.value = null
 }
 
-// Save handler (dummy logic)
-const handleSave = async () => {
-  toast.success(
-    isEditMode.value
-      ? 'Purchase updated successfully!'
-      : 'Purchase recorded & inventory updated!'
-  )
-  closeModal()
-  refresh()
+const handleSave = async (purchaseData: Partial<Purchase>) => {
+  try {
+    if (purchaseData) {
+      if (isEditMode.value) toast.success('Purchase updated successfully!')
+      else toast.success('Purchase created successfully!')
+    }
+    closeModal()
+    refresh()
+  } catch (error) {
+    toast.error('Failed to save purchase. Please try again.')
+  }
 }
 </script>

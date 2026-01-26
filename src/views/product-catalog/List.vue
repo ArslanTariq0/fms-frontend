@@ -153,6 +153,12 @@ const columns: TableColumn[] = [
     render: (value: number) => `Rs. ${value}`
   },
   {
+    key: 'quantity',
+    label: 'Quantity',
+    width: 'w-2/10',
+    render: (value: number) => `${value}`
+  },
+  {
     key: 'is_active',
     label: 'Status',
     width: 'w-1/10',
