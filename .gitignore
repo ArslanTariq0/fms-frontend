@@ -25,3 +25,5 @@ dist-ssr
 # VSCode workspace files (except extensions.json)
 .vscode/*
 !.vscode/extensions.json
+.env
+.idea/
