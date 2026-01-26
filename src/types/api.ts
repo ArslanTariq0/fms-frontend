@@ -37,6 +37,32 @@ export interface ProductCatalog {
   updated_at: string
   clearFormData?: () => void
 }
+// types/purchase.ts
+
+export interface PurchaseItem {
+  id?: number              // optional, if already exists in DB
+  product_id?: number      // optional if using product_name only
+  product_name: string
+  quantity: number
+  purchase_price: number
+}
+
+export interface Purchase {
+  id: number
+  supplier_id: number
+  inventory_id?: number
+  purchase_date: string          // ISO date string, e.g. '2026-01-26'
+  items: PurchaseItem[]
+  discount?: number              // optional discount
+  payment_method: 'CASH' | 'CARD' | 'ONLINE'
+  payment_status: 'FULL' | 'PARTIAL' | 'PENDING'
+  subtotal: number
+  total: number
+  created_at: string             // ISO date string
+  updated_at: string             // ISO date string
+  clearFormData?: () => void     // optional helper method
+}
+
 export interface InventoryLedger {
   id: number
   product_id: number

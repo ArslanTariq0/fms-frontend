@@ -8,7 +8,7 @@
 
     <!-- Modal container -->
     <div class="flex min-h-full items-center justify-center p-4 sm:p-6" id="container">
-      <div class="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-2xl max-h-[95vh] overflow-y-auto">
+      <div class="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-2xl max-h-[80vh] overflow-y-auto">
         <!-- Header -->
         <div class="sticky top-0 z-10 bg-white dark:bg-gray-800 px-4 py-3 sm:px-6 sm:py-4 border-b border-gray-200 dark:border-gray-700 rounded-t-lg">
           <div class="flex items-center justify-between">

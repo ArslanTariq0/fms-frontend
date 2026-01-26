@@ -9,7 +9,7 @@
     <!-- Modal container -->
     <div class="flex min-h-full items-center justify-center p-4 sm:p-6" id="container">
       <div
-        class="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-2xl max-h-[95vh] overflow-y-auto"
+        class="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-2xl max-h-[80vh] overflow-y-auto"
       >
         <!-- Header -->
         <div

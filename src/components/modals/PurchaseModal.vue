@@ -44,7 +44,7 @@
               Supplier *
             </label>
             <select
-              v-model="form.supplier_id"
+              v-model="form.data.supplier_id"
               :disabled="form.processing || loadingSuppliers"
               :class="inputClasses('supplier_id')"
             >
@@ -58,13 +58,33 @@
             </p>
           </div>
 
+          <!-- Inventory -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Inventory *
+            </label>
+            <select
+              v-model="form.data.inventory_id"
+              :disabled="form.processing || loadingInventories"
+              :class="inputClasses('inventory_id')"
+            >
+              <option value="">Select Inventory</option>
+              <option v-for="inv in inventories" :key="inv.id" :value="inv.id">
+                {{ inv.inventory_name }}
+              </option>
+            </select>
+            <p v-if="form.hasError('inventory_id')" class="mt-1 text-xs text-red-600 dark:text-red-400">
+              {{ form.getError('inventory_id') }}
+            </p>
+          </div>
+
           <!-- Purchase Date -->
           <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Purchase Date *
             </label>
             <input
-              v-model="form.purchase_date"
+              v-model="form.data.purchase_date"
               type="date"
               :disabled="form.processing"
               :class="inputClasses('purchase_date')"
@@ -93,7 +113,7 @@
             <!-- Product Items -->
             <div class="space-y-3">
               <div
-                v-for="(item, index) in form.items"
+                v-for="(item, index) in form.data.items"
                 :key="index"
                 class="grid grid-cols-12 gap-3 items-center p-3 bg-gray-50 dark:bg-gray-700/50 rounded-md"
               >
@@ -104,7 +124,7 @@
                     type="text"
                     placeholder="Product name"
                     :disabled="form.processing"
-                    :class="productInputClasses('items')"
+                    :class="productInputClasses()"
                   />
                 </div>
 
@@ -116,11 +136,11 @@
                     min="1"
                     placeholder="Qty"
                     :disabled="form.processing"
-                    :class="productInputClasses('items')"
+                    :class="productInputClasses()"
                   />
                 </div>
 
-                <!-- Purchase Price -->
+                <!-- Price -->
                 <div class="col-span-3">
                   <div class="relative">
                     <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400">Rs</span>
@@ -141,7 +161,7 @@
                   <button
                     type="button"
                     @click="removeProduct(index)"
-                    :disabled="form.processing || form.items.length === 1"
+                    :disabled="form.processing || form.data.items.length === 1"
                     class="text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -157,10 +177,69 @@
               {{ form.getError('items') }}
             </p>
 
+            <!-- Discount -->
+            <div class="mt-4">
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Discount
+              </label>
+              <input
+                v-model.number="form.data.discount"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                :disabled="form.processing"
+                :class="inputClasses('discount')"
+              />
+              <p v-if="form.hasError('discount')" class="mt-1 text-xs text-red-600 dark:text-red-400">
+                {{ form.getError('discount') }}
+              </p>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="mt-4">
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Payment Method *
+              </label>
+              <select
+                v-model="form.data.payment_method"
+                :disabled="form.processing"
+                :class="inputClasses('payment_method')"
+              >
+                <option value="">Select Method</option>
+                <option value="CASH">CASH</option>
+                <option value="CARD">CARD</option>
+                <option value="ONLINE">ONLINE</option>
+              </select>
+            </div>
+
+            <!-- Payment Status -->
+            <div class="mt-4">
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Payment Status *
+              </label>
+              <select
+                v-model="form.data.payment_status"
+                :disabled="form.processing"
+                :class="inputClasses('payment_status')"
+              >
+                <option value="">Select Status</option>
+                <option value="FULL">FULL</option>
+                <option value="PARTIAL">PARTIAL</option>
+                <option value="PENDING">PENDING</option>
+              </select>
+            </div>
+
             <!-- Total Calculation -->
             <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
               <div class="flex justify-between items-center">
-                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Total Amount:</span>
+                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Subtotal:</span>
+                <span class="text-lg font-semibold text-gray-900 dark:text-white">
+                  Rs{{ subtotal.toFixed(2) }}
+                </span>
+              </div>
+              <div class="flex justify-between items-center mt-1">
+                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Total (after discount):</span>
                 <span class="text-lg font-semibold text-gray-900 dark:text-white">
                   Rs{{ totalAmount.toFixed(2) }}
                 </span>
@@ -202,13 +281,13 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch, computed, ref, onMounted } from 'vue'
-import type { Supplier } from '@/types/api'
-import type { Purchase, PurchaseItem } from '@/types/purchase'
+import { computed, ref, onMounted, watch } from 'vue'
+import type { Supplier, Inventory, PurchaseItem, Purchase } from '@/types/api'
 import Form from '@/utils/form'
 import { useToast } from '@/composables/useToast'
 import { SupplierService } from '@/services/SupplierManagmentService'
 import { PurchaseService } from '@/services/PurchaseService'
+import { InventoryLedgerService } from '@/services/InventoryLedgerService'
 
 const toast = useToast()
 
@@ -227,44 +306,70 @@ const emit = defineEmits<{
 const suppliers = ref<Supplier[]>([])
 const loadingSuppliers = ref(false)
 
-const form = reactive(
-  new Form(
-    {
-      supplier_id: null as number | null,
-      purchase_date: '',
-      items: [{ product_name: '', quantity: 1, purchase_price: 0 }] as PurchaseItem[],
-    },
-    {
-      resetOnSuccess: false,
-      onSuccess: handleFormSuccess,
-      onFail: handleFormError,
-    }
-  )
+// Inventories list
+const inventories = ref<Inventory[]>([])
+const loadingInventories = ref(false)
+
+// Form initialization with all required fields
+const form = new Form(
+  {
+    supplier_id: null as number | null,
+    inventory_id: null as number | null,
+    purchase_date: '',
+    discount: 0,
+    payment_method: '',
+    payment_status: '',
+    items: [{ product_name: '', quantity: 1, purchase_price: 0 }] as PurchaseItem[],
+  },
+  {
+    resetOnSuccess: false,
+    onSuccess: handleFormSuccess,
+    onFail: handleFormError,
+  }
 )
 
 const isEdit = computed(() => props.isEdit || !!props.purchase)
 
-// Total amount calculation
-const totalAmount = computed(() => {
-  return form.items.reduce((total, item) => {
-    const quantity = Number(item.quantity) || 0
-    const price = Number(item.purchase_price) || 0
-    return total + (quantity * price)
-  }, 0)
-})
+// Fetch suppliers
+const fetchSuppliers = async () => {
+  loadingSuppliers.value = true
+  try {
+    suppliers.value = await SupplierService.getAll()
+  } catch (error) {
+    toast.error('Failed to load suppliers')
+  } finally {
+    loadingSuppliers.value = false
+  }
+}
+
+// Fetch inventories
+const fetchInventories = async () => {
+  loadingInventories.value = true
+  try {
+    inventories.value = await InventoryLedgerService.getAll()
+  } catch {
+    toast.error('Failed to load inventories')
+  } finally {
+    loadingInventories.value = false
+  }
+}
 
 // Form validation
 const isFormValid = computed(() => {
-  return form.supplier_id && 
-         form.purchase_date && 
-         form.items.length > 0 &&
-         form.items.every(item => 
+  return form.data.supplier_id &&
+         form.data.inventory_id &&
+         form.data.purchase_date &&
+         form.data.payment_method &&
+         form.data.payment_status &&
+         form.data.items.length > 0 &&
+         form.data.items.every(item => 
            item.product_name.trim() && 
            item.quantity > 0 && 
            item.purchase_price >= 0
          )
 })
 
+// Input classes helper
 const inputClasses = (fieldName: string) => [
   'w-full px-3 py-2 text-sm border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors',
   form.hasError(fieldName)
@@ -281,19 +386,22 @@ const getButtonText = (): string => {
   return isEdit.value ? 'Update Purchase' : 'Create Purchase'
 }
 
-// Fetch suppliers on mount
-onMounted(async () => {
-  await fetchSuppliers()
+// Computed subtotal and total
+const subtotal = computed(() => {
+  return form.data.items.reduce((total, item) => 
+    total + (item.quantity * (item.purchase_price || 0)), 0)
 })
 
-const fetchSuppliers = async () => {
-  loadingSuppliers.value = true
-  try {
-    suppliers.value = await SupplierService.getAll()
-  } catch (error) {
-    toast.error('Failed to load suppliers')
-  } finally {
-    loadingSuppliers.value = false
+const totalAmount = computed(() => subtotal.value - (Number(form.data.discount) || 0))
+
+// Product management
+const addProduct = () => {
+  form.data.items.push({ product_name: '', quantity: 1, purchase_price: 0 })
+}
+
+const removeProduct = (index: number) => {
+  if (form.data.items.length > 1) {
+    form.data.items.splice(index, 1)
   }
 }
 
@@ -304,37 +412,33 @@ watch(
     if (purchase) {
       form.populate({
         supplier_id: purchase.supplier_id,
+        inventory_id: purchase.inventory_id,
         purchase_date: purchase.purchase_date,
-        items: purchase.items.map(i => ({
+        discount: purchase.discount || 0,
+        payment_method: purchase.payment_method,
+        payment_status: purchase.payment_status,
+        items: purchase.items?.map(i => ({
           product_name: i.product_name,
           quantity: i.quantity,
           purchase_price: i.purchase_price,
-        })),
+        })) || [{ product_name: '', quantity: 1, purchase_price: 0 }]
       })
     } else {
-      // Directly reset form here
       form.reset()
-      // initialize at least one empty product row
-      form.items = [{ product_name: '', quantity: 1, purchase_price: 0 }]
+      form.data.items = [{ product_name: '', quantity: 1, purchase_price: 0 }]
     }
   },
   { immediate: true }
 )
-const addProduct = () => {
-  form.items.push({ product_name: '', quantity: 1, purchase_price: 0 })
-}
-const removeProduct = (index: number) => {
-  if (form.items.length > 1) {
-    form.items.splice(index, 1)
-  }
-}
+
+// Handle form submission
 const handleSubmit = async (): Promise<void> => {
   try {
     form.errors.clear()
     form.processing = true
 
     // Validate items
-    const invalidItems = form.items.filter(item => 
+    const invalidItems = form.data.items.filter(item => 
       !item.product_name.trim() || 
       item.quantity <= 0 || 
       item.purchase_price < 0
@@ -345,16 +449,26 @@ const handleSubmit = async (): Promise<void> => {
       return
     }
 
+    // Prepare payload
     const payload = {
-      supplier_id: form.supplier_id,
-      purchase_date: form.purchase_date,
-      items: form.items,
-      total_amount: totalAmount.value,
+      supplier_id: form.data.supplier_id,
+      inventory_id: form.data.inventory_id,
+      purchase_date: form.data.purchase_date,
+      items: form.data.items,
+      discount: form.data.discount,
+      payment_method: form.data.payment_method,
+      payment_status: form.data.payment_status,
+      subtotal: subtotal.value,
+      total: totalAmount.value,
     }
 
     let result: Purchase
 
-    if (isEdit.value && props.purchase) {
+    if (isEdit.value) {
+      if (!props.purchase) {
+        toast.error('No purchase selected for editing.')
+        return
+      }
       result = await PurchaseService.update(props.purchase.id, payload)
     } else {
       result = await PurchaseService.create(payload)
@@ -380,6 +494,12 @@ function handleFormSuccess(data: Purchase) {
 function handleFormError(error: any) {
   toast.error('Failed to save purchase. Please try again.')
 }
+
+// Fetch data on mount
+onMounted(async () => {
+  await fetchSuppliers()
+  await fetchInventories()
+})
 </script>
 
 <style>
