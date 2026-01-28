@@ -189,6 +189,10 @@ import {
   ProjectsIcon,
   RolesIcon,
   UsersIcon,
+  InventoryIcon,
+  ProductsIcon,
+  SalesIcon,
+  PurchaseIcon,
 } from '../../icons'
 import { useSidebar } from '@/composables/useSidebar'
 
@@ -209,7 +213,7 @@ const menuGroups = [
       },
       {
         name: 'Products',
-        icon: TeamsIcon,
+        icon: ProductsIcon,
         path: '/product-catalogs',
         
       },
@@ -220,8 +224,8 @@ const menuGroups = [
         
       },
       {
-        name: 'Inventory Ledger',
-        icon: TeamsIcon,
+        name: 'Inventory',
+        icon: InventoryIcon,
         path: '/inventory',
         
       },
@@ -233,13 +237,13 @@ const menuGroups = [
       },
       {
         name: 'Sales',
-        icon: TeamsIcon,
+        icon: SalesIcon,
         path: '/sales',
         
       },
       {
         name: 'Purchases',
-        icon: TeamsIcon,
+        icon: PurchaseIcon,
         path: '/purchases',
         
       },

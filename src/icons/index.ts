@@ -14,6 +14,10 @@ import UsersIcon from './UsersIcon.vue'
 import RolesIcon from './RoleIcon.vue'
 import PasswordChangeIcon from './PasswordChangeIcon.vue'
 import ProjectsIcon from './projectsIcon.vue'
+import InventoryIcon from './InventoryIcon.vue'
+import ProductsIcon from './ProductsIcon.vue'
+import SalesIcon from './SalesIcon.vue'
+import PurchaseIcon from './PurchaseIcon.vue'
 export {
   BoxCubeIcon,
   CalenderIcon,
@@ -31,4 +35,8 @@ export {
   UsersIcon,
   RolesIcon,
   PasswordChangeIcon,
+  InventoryIcon,
+  ProductsIcon,
+  SalesIcon,
+  PurchaseIcon,
 }
