@@ -1,6 +1,6 @@
 // services/departmentService.ts
 import api from '@/api'
-import type {PaginatedResponse, Sales} from '@/types/api'
+import type { PaginatedResponse, Sales } from '@/types/api'
 
 export interface SalesFilters {
   search?: string
@@ -28,6 +28,10 @@ export class SalesService {
 
   static async create(data: Partial<Sales>): Promise<Sales> {
     const response = await api.post(`${this.baseUrl}/`, data)
+    return response.data
+  }
+  static async getById(id: number): Promise<Sales> {
+    const response = await api.get(`${this.baseUrl}/${id}/`)
     return response.data
   }
 

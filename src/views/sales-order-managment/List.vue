@@ -123,31 +123,31 @@
                   >
                     <!-- Customer -->
                     <div
-                      v-if="item.old_customer !== item.new_customer"
+                      v-if="item.old_customer_name !== item.new_customer_name"
                       class="flex items-center gap-2"
                     >
                       <span class="text-gray-500 dark:text-gray-400 min-w-[100px]">Customer:</span>
                       <span class="text-red-600 dark:text-red-400 line-through">{{
-                        item.old_customer
+                        item.old_customer_name
                       }}</span>
                       <span class="text-gray-400">→</span>
                       <span class="text-green-600 dark:text-green-400 font-medium">{{
-                        item.new_customer
+                        item.new_customer_name
                       }}</span>
                     </div>
 
                     <!-- Inventory -->
                     <div
-                      v-if="item.old_inventory !== item.new_inventory"
+                      v-if="item.old_inventory_name !== item.new_inventory_name"
                       class="flex items-center gap-2"
                     >
                       <span class="text-gray-500 dark:text-gray-400 min-w-[100px]">Inventory:</span>
                       <span class="text-red-600 dark:text-red-400 line-through">{{
-                        item.old_inventory
+                        item.old_inventory_name
                       }}</span>
                       <span class="text-gray-400">→</span>
                       <span class="text-green-600 dark:text-green-400 font-medium">{{
-                        item.new_inventory
+                        item.new_inventory_name
                       }}</span>
                     </div>
 
@@ -330,6 +330,8 @@ import SalesModal from '@/components/modals/SalesModal.vue'
 import ModelPermissionDenied from '@/components/common/ModelPermissionDenied.vue'
 import { useToast } from '@/composables/useToast'
 import { SalesHistoryService } from '@/services/SaleHistoryService'
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
 const toast = useToast()
 
@@ -526,8 +528,16 @@ const baseActions: TableAction[] = [
     variant: 'primary',
     onClick: (row: Sales) => openHistory(row),
   },
+  {
+    label: 'View',
+    icon: '👁️',
+    variant: 'secondary',
+    onClick: (row: Sales) => viewSale(row),
+  },
 ]
-
+const viewSale = (sale: Sales) => {
+  router.push({ name: 'SaleDetail', params: { id: sale.id } })
+}
 const filteredActions = computed(() => [...baseActions])
 
 // Modified refresh handler

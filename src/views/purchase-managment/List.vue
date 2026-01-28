@@ -128,11 +128,11 @@
                     >
                       <span class="text-gray-500 dark:text-gray-400 min-w-[100px]">Supplier:</span>
                       <span class="text-red-600 dark:text-red-400 line-through">{{
-                        item.old_supplier
+                        item.old_supplier_name
                       }}</span>
                       <span class="text-gray-400">→</span>
                       <span class="text-green-600 dark:text-green-400 font-medium">{{
-                        item.new_supplier
+                        item.new_supplier_name
                       }}</span>
                     </div>
 
@@ -142,11 +142,12 @@
                     >
                       <span class="text-gray-500 dark:text-gray-400 min-w-[100px]">Inventory:</span>
                       <span class="text-red-600 dark:text-red-400 line-through">{{
-                        item.old_inventory
+                        item.old_inventory_name
                       }}</span>
+
                       <span class="text-gray-400">→</span>
                       <span class="text-green-600 dark:text-green-400 font-medium">{{
-                        item.new_inventory
+                        item.new_inventory_name
                       }}</span>
                     </div>
 
@@ -315,6 +316,8 @@ import { useDataTable } from '@/composables/useDataTable'
 import { useToast } from '@/composables/useToast'
 import { PurchaseService } from '@/services/PurchaseService'
 import { PurchaseHistoryService } from '../../services/PurchaseHistoryService'
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
 interface Purchase {
   id: number
@@ -472,8 +475,16 @@ const baseActions = [
     variant: 'primary',
     onClick: (row: Purchase) => openHistory(row),
   },
+  {
+    label: 'View',
+    icon: '👁️',
+    variant: 'secondary',
+    onClick: (row: Purchase) => viewPurchase(row),
+  },
 ]
-
+const viewPurchase = (purchase: Purchase) => {
+  router.push(`/purchases/${purchase.id}`)
+}
 const filteredActions = computed(() => [...baseActions])
 
 // Modal methods

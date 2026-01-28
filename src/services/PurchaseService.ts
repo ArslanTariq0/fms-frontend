@@ -1,6 +1,6 @@
 // services/departmentService.ts
 import api from '@/api'
-import type {PaginatedResponse, Purchase } from '@/types/api'
+import type { PaginatedResponse, Purchase } from '@/types/api'
 export interface PurchaseFilters {
   search?: string
   parent_department?: number | null
@@ -9,7 +9,7 @@ export interface PurchaseFilters {
   page_size?: number
 }
 
-export class    PurchaseService {
+export class PurchaseService {
   private static readonly baseUrl = '/api/purchase'
 
   static async getAll(filters: PurchaseFilters = {}): Promise<PaginatedResponse<Purchase>> {
@@ -27,6 +27,10 @@ export class    PurchaseService {
 
   static async create(data: Partial<Purchase>): Promise<Purchase> {
     const response = await api.post(`${this.baseUrl}/`, data)
+    return response.data
+  }
+  static async getById(id: number): Promise<Purchase> {
+    const response = await api.get(`${this.baseUrl}/${id}/`)
     return response.data
   }
 

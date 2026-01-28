@@ -116,15 +116,31 @@ const router = createRouter({
     requiresAuth: true
   }
 },
-    {
+{
+  path: '/purchases/:id',
+  name: 'PurchaseDetail',
+  component: () => import('@/views/purchase-managment/Detail.vue'),
+  meta: {
+    title: 'Purchase Detail',
+    requiresAuth: true
+  },
+  props: true
+},
+
+{
   path: '/sales',
   name: 'Sales',
   component: () => import('@/views/sales-order-managment/List.vue'),
-  meta: {
-    title: 'Sales',
-    // requiresAuth: true
-  }
+  meta: { title: 'Sales Orders Management' },
 },
+{
+  path: '/sales/:id',
+  name: 'SaleDetail',
+  component: () => import('@/views/sales-order-managment/Detail.vue'),
+  meta: { title: 'Sale Detail' },
+  props: true,
+},
+
     {
   path: '/payments',
   name: 'Payments',
