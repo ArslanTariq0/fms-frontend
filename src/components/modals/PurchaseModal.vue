@@ -72,6 +72,34 @@
               </select>
             </div>
           </div>
+          <ItemTable
+            title="Purchase Items"
+            :items="form.items"
+            :products="products"
+            :disabled="form.processing"
+            @add="addItem"
+            @remove="removeItem"
+            @product-change="onProductSelect"
+          >
+            <!-- icon slot -->
+            <template #icon>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-6 w-6 text-blue-600 dark:text-blue-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
+                />
+              </svg>
+            </template>
+          </ItemTable>
+
           <div class="grid grid-cols-2 gap-4">
             <!-- Purchase Date -->
             <div>
@@ -107,6 +135,8 @@
                 class="w-full border rounded-md px-3 py-2 dark:bg-gray-700 dark:text-white"
               >
                 <option value="CASH">Cash</option>
+                <option value="CARD">Card</option>
+                <option value="BANK_TRANSFER">Bank Transfer</option>
               </select>
             </div>
 
@@ -118,40 +148,14 @@
                 v-model="form.payment_status"
                 class="w-full border rounded-md px-3 py-2 dark:bg-gray-700 dark:text-white"
               >
-                <option value="FULL">Full</option>
-                <option value="PARTIAL">Partial</option>
+                <option value="FULL">Full Payment</option>
+                <option value="PARTIAL">Partial Payment</option>
+                <option value="PENDING">Pending</option>
               </select>
             </div>
           </div>
 
-          <ItemTable
-            title="Purchase Items"
-            :items="form.items"
-            :products="products"
-            :disabled="form.processing"
-            @add="addItem"
-            @remove="removeItem"
-            @product-change="onProductSelect"
-          >
-            <!-- icon slot -->
-            <template #icon>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-6 w-6 text-blue-600 dark:text-blue-400"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
-                />
-              </svg>
-            </template>
-          </ItemTable>
-
+          
           <!-- Summary -->
           <div class="border-t dark:border-gray-700 pt-4 space-y-3">
             <div class="grid grid-cols-2 gap-4">
@@ -179,15 +183,18 @@
               type="button"
               @click="$emit('close')"
               class="w-full sm:w-auto px-4 py-2 bg-white border rounded-md"
+              :disabled="form.processing"
             >
               Cancel
             </button>
             <button
               type="submit"
-              :disabled="form.processing || isSubmittingDisabled"
-              class="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-md"
+              :disabled="isSubmittingDisabled || form.processing"
+              class="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {{ isEdit ? 'Update Purchase' : 'Create Purchase' }}
+              {{
+                form.processing ? 'Processing...' : isEdit ? 'Update Purchase' : 'Create Purchase'
+              }}
             </button>
           </div>
         </form>
@@ -246,8 +253,8 @@ const form = reactive(
         },
       ],
       discount: 0,
-      payment_method: 'CASH', // default value
-      payment_status: 'FULL', // default value
+      payment_method: 'CASH',
+      payment_status: 'FULL',
     },
     {
       resetOnSuccess: false,
@@ -284,8 +291,8 @@ const isSubmittingDisabled = computed(() => {
     !form.supplier ||
     !form.inventory ||
     !form.purchase_date ||
-    form.items.every((item) => !item.product) ||
-    form.items.some((item) => item.quantity <= 0 || item.price < 0)
+    form.items.length === 0 ||
+    form.items.every((item) => !item.product || item.quantity <= 0)
   )
 })
 
@@ -307,8 +314,6 @@ const onProductSelect = (item) => {
   if (selected) {
     // Optionally pre-fill price if available in product catalog
     // item.price = selected.price || 0
-  } else {
-    item.price = 0
   }
 }
 
@@ -382,49 +387,58 @@ watch(
           price: Number(item.price) || 0,
         })) || [{ product: null, quantity: 1, price: 0 }],
         discount: purchase.discount || 0,
+        payment_method: purchase.payment_method || 'CASH',
+        payment_status: purchase.payment_status || 'FULL',
       })
     } else {
       form.reset()
       form.purchase_date = new Date().toISOString().split('T')[0]
       form.items = [{ product: null, quantity: 1, price: 0 }]
+      form.payment_method = 'CASH'
+      form.payment_status = 'FULL'
     }
   },
   { immediate: true },
 )
 
-const handleSubmit = async (): Promise<void> => {
+const handleSubmit = async () => {
+  console.log('Form data before validation:', form)
+
+  // Items validation
+  if (!form.items || form.items.length === 0) {
+    toast.error('Please add at least one product')
+    return
+  }
+
+  const validItems = form.items.filter((i) => i.product && Number(i.quantity) > 0)
+
+  console.log('Valid items:', validItems)
+
+  if (validItems.length === 0) {
+    toast.error('Product and quantity are  required ')
+    return
+  }
+
+  // Payload (clean & correct)
+  const payload = {
+    supplier: Number(form.supplier),
+    inventory: Number(form.inventory),
+    purchase_date: form.purchase_date,
+    payment_method: form.payment_method,
+    payment_status: form.payment_status,
+    discount: Number(form.discount) || 0,
+    items: validItems.map((i) => ({
+      product: Number(i.product),
+      quantity: Number(i.quantity),
+      price: Number(i.price) || 0,
+    })),
+  }
+
+  console.log('Final payload:', payload)
+
   try {
-    form.errors.clear()
-    form.processing = true
-
-    // Filter out empty items
-    const validItems = form.items.filter((item) => item.product && item.quantity > 0)
-
-    if (validItems.length === 0) {
-      toast.error('Please add at least one product to the purchase')
-      form.processing = false
-      return
-    }
-
-    const payload = {
-      supplier: form.supplier,
-      inventory: form.inventory,
-      purchase_date: form.purchase_date,
-      payment_method: form.payment_method,
-      payment_status: form.payment_status,
-      discount: form.discount,
-      items: validItems.map((item) => ({
-        product: item.product,
-        quantity: item.quantity,
-        price: item.price,
-      })),
-    }
-
-    console.log('Submitting payload:', payload)
-
-    let result: Purchase
-
-    if (isEdit.value && props.purchase) {
+    let result
+    if (isEdit.value && props.purchase?.id) {
       result = await PurchaseService.update(props.purchase.id, payload)
     } else {
       result = await PurchaseService.create(payload)
@@ -432,26 +446,23 @@ const handleSubmit = async (): Promise<void> => {
 
     emit('save', result)
     emit('close')
-  } catch (error: any) {
-    console.error('Error saving purchase:', error)
-
-    if (error.response?.data) {
-      const errors = error.response.data
-      form.errors.record(errors)
-
-      // Show specific error messages
-      if (errors.non_field_errors) {
-        toast.error(
-          Array.isArray(errors.non_field_errors)
-            ? errors.non_field_errors.join(', ')
-            : errors.non_field_errors,
-        )
+  } catch (err: any) {
+    console.error('Submit error:', err)
+    if (err?.response?.data) {
+      const errorData = err.response.data
+      if (Array.isArray(errorData)) {
+        toast.error(errorData.join(', '))
+      } else if (typeof errorData === 'object') {
+        const errorMessages = Object.entries(errorData)
+          .map(([key, value]) => `${key}: ${value}`)
+          .join(', ')
+        toast.error(errorMessages)
+      } else {
+        toast.error(String(errorData))
       }
     } else {
-      toast.error('Failed to save purchase. Please try again.')
+      toast.error(err?.message || 'Something went wrong')
     }
-  } finally {
-    form.processing = false
   }
 }
 

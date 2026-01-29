@@ -248,10 +248,24 @@ const handleSubmit = async () => {
 
     handleFormSuccess(result)
   } catch (error: any) {
-    if (error.response?.data) {
-      form.errors.record(error.response.data)
-    }
-    handleFormError(error)
+if (error.response?.data) {
+  const errors = error.response.data
+
+  if (Array.isArray(errors)) {
+    toast.error(errors.join(', '))
+    return
+  }
+
+  form.errors.record(errors)
+
+  if (errors.non_field_errors) {
+    toast.error(
+      Array.isArray(errors.non_field_errors)
+        ? errors.non_field_errors.join(', ')
+        : errors.non_field_errors,
+    )
+  }
+}
   } finally {
     form.processing = false
   }

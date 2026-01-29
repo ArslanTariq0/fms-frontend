@@ -85,25 +85,51 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-4">
-            <!-- Sale Date -->
-            <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Sale Date *
-              </label>
-              <input
-                type="date"
-                v-model="form.sale_date"
-                :class="inputClasses('sale_date')"
-                :disabled="form.processing"
-              />
-              <p
-                v-if="form.hasError('sale_date')"
-                class="mt-1 text-xs text-red-600 dark:text-red-400"
+          <ItemTable
+            title="Sale Items"
+            :items="form.items"
+            :products="products"
+            @add="addItem"
+            @remove="removeItem"
+            @product-change="onProductSelect"
+          >
+            <template #icon>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-6 w-6 text-blue-600 dark:text-blue-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
               >
-                {{ form.getError('sale_date') }}
-              </p>
-            </div>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
+                />
+              </svg>
+            </template>
+          </ItemTable>
+          <div class="grid grid-cols-2 gap-4">
+          <div>
+  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+    Sale Date *
+  </label>
+
+  <BaseDateInput
+    v-model="form.sale_date"
+    :disabled="form.processing"
+    :class="inputClasses('sale_date')"
+  />
+
+  <p
+    v-if="form.hasError('sale_date')"
+    class="mt-1 text-xs text-red-600 dark:text-red-400"
+  >
+    {{ form.getError('sale_date') }}
+  </p>
+</div>
+
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >Discount (Rs.)</label
@@ -125,6 +151,7 @@
               </p>
             </div>
           </div>
+
           <!-- Payment Method & Status -->
           <div class="grid grid-cols-2 gap-4">
             <div>
@@ -171,6 +198,20 @@
               </p>
             </div>
           </div>
+          <div v-if="form.payment_status !== 'FULL'">
+            <!-- Remaining Amount -->
+            <div
+              v-if="form.payment_status === 'PARTIAL'"
+              class="mt-3 flex justify-between items-center bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-4 py-2"
+            >
+              <span class="text-sm font-medium text-red-700 dark:text-red-300">
+                Remaining Amount:
+              </span>
+              <span class="text-sm font-bold text-red-700 dark:text-red-300">
+                Rs. {{ formatCurrency(remainingBalance) }}
+              </span>
+            </div>
+          </div>
           <!-- Paid Amount (Only for Partial / Pending) -->
           <div v-if="form.payment_status !== 'FULL'">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -196,32 +237,6 @@
             </p>
           </div>
 
-          <ItemTable
-            title="Sale Items"
-            :items="form.items"
-            :products="products"
-            @add="addItem"
-            @remove="removeItem"
-            @product-change="onProductSelect"
-          >
-            <template #icon>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-6 w-6 text-blue-600 dark:text-blue-400"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
-                />
-              </svg>
-            </template>
-          </ItemTable>
-
           <!-- Summary -->
 
           <div class="border-t dark:border-gray-700 pt-4 space-y-3">
@@ -239,40 +254,6 @@
                 <span class="text-blue-600 dark:text-blue-400"
                   >Rs. {{ formatCurrency(totalAmount) }}</span
                 >
-              </div>
-            </div>
-            <div v-if="form.payment_status !== 'FULL'">
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                >Paid Amount *</label
-              >
-              <input
-                type="number"
-                v-model.number="form.paid_amount"
-                :class="inputClasses('paid_amount')"
-                placeholder="Amount paid"
-                min="0"
-                step="0.01"
-                :max="totalAmount"
-                :disabled="form.processing"
-              />
-              <p
-                v-if="form.hasError('paid_amount')"
-                class="mt-1 text-xs text-red-600 dark:text-red-400"
-              >
-                {{ form.getError('paid_amount') }}
-              </p>
-
-              <!-- Remaining Amount -->
-              <div
-                v-if="form.payment_status === 'PARTIAL'"
-                class="mt-3 flex justify-between items-center bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-4 py-2"
-              >
-                <span class="text-sm font-medium text-red-700 dark:text-red-300">
-                  Remaining Amount:
-                </span>
-                <span class="text-sm font-bold text-red-700 dark:text-red-300">
-                  Rs. {{ formatCurrency(remainingBalance) }}
-                </span>
               </div>
             </div>
           </div>
@@ -330,7 +311,7 @@ import { CustomerService } from '@/services/CustomerService'
 import { InventoryLedgerService } from '@/services/InventoryLedgerService'
 import { ProductCatalogService } from '@/services/ProductCatalogService'
 import ItemTable from '@/components/common/ItemTable.vue'
-
+import BaseDateInput from '@/components/common/BaseDateInput.vue'
 const toast = useToast()
 
 interface Props {
@@ -365,7 +346,7 @@ const form = reactive(
       payment_status: 'FULL',
       items: [
         {
-          product_id: '',
+          product: '',
           quantity: 1,
           price: 0,
         },
@@ -415,7 +396,7 @@ const isSubmittingDisabled = computed(() => {
     !form.inventory_id ||
     !form.customer_id ||
     !form.sale_date ||
-    form.items.every((item) => !item.product_id) ||
+    form.items.every((item) => !item.product) ||
     form.items.some((item) => item.quantity <= 0)
   )
 })
@@ -427,7 +408,7 @@ const formatCurrency = (amount: number) => {
 
 const addItem = () => {
   form.items.push({
-    product_id: '',
+    product: '',
     quantity: 1,
     price: 0,
     available_stock: 0,
@@ -435,7 +416,7 @@ const addItem = () => {
 }
 
 const onProductSelect = (item) => {
-  const selected = products.value.find((p) => p.id === Number(item.product_id))
+  const selected = products.value.find((p) => p.id === Number(item.product))
   if (selected) {
     item.price = selected.price || 0
     item.available_stock = selected.stock || 0
@@ -537,11 +518,11 @@ watch(
         payment_method: sales.payment_method || 'CASH',
         payment_status: sales.payment_status || 'FULL',
         items: sales.items?.map((item) => ({
-          product_id: item.product || '',
+          product: item.product || '',
           quantity: item.quantity || 1,
           price: item.price || 0,
           available_stock: 0,
-        })) || [{ product_id: '', quantity: 1, price: 0, available_stock: 0 }],
+        })) || [{ product: '', quantity: 1, price: 0, available_stock: 0 }],
         subtotal: sales.subtotal || 0,
         discount: sales.discount || 0,
         total: sales.total || 0,
@@ -550,7 +531,7 @@ watch(
     } else {
       form.reset()
       form.sale_date = new Date().toISOString().split('T')[0]
-      form.items = [{ product_id: '', quantity: 1, price: 0, available_stock: 0 }]
+      form.items = [{ product: '', quantity: 1, price: 0, available_stock: 0 }]
       form.payment_method = 'CASH'
       form.payment_status = 'FULL'
     }
@@ -564,7 +545,7 @@ const handleSubmit = async (): Promise<void> => {
     form.processing = true
 
     // Filter out empty items
-    const validItems = form.items.filter((item) => item.product_id && item.quantity > 0)
+    const validItems = form.items.filter((item) => item.product && item.quantity > 0)
 
     if (validItems.length === 0) {
       toast.error('Please add at least one product to the sale')
@@ -579,7 +560,7 @@ const handleSubmit = async (): Promise<void> => {
       payment_method: form.payment_method,
       payment_status: form.payment_status,
       items: validItems.map((item) => ({
-        product: item.product_id,
+        product: item.product,
         quantity: item.quantity,
         price: item.price,
       })),
@@ -595,10 +576,8 @@ const handleSubmit = async (): Promise<void> => {
 
     if (isEdit.value && props.sales) {
       result = await SalesService.update(props.sales.id, payload)
-      toast.success('Sale updated successfully')
     } else {
       result = await SalesService.create(payload)
-      toast.success('Sale created successfully')
     }
 
     emit('save', result)
@@ -608,9 +587,16 @@ const handleSubmit = async (): Promise<void> => {
 
     if (error.response?.data) {
       const errors = error.response.data
+
+      // 🔥 CASE 1: backend returned array
+      if (Array.isArray(errors)) {
+        toast.error(errors.join(', '))
+        return
+      }
+
+      // CASE 2: backend returned object
       form.errors.record(errors)
 
-      // Show specific error messages
       if (errors.non_field_errors) {
         toast.error(
           Array.isArray(errors.non_field_errors)
@@ -618,8 +604,6 @@ const handleSubmit = async (): Promise<void> => {
             : errors.non_field_errors,
         )
       }
-    } else {
-      toast.error('Failed to save sale. Please try again.')
     }
   } finally {
     form.processing = false

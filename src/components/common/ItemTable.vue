@@ -52,7 +52,7 @@
       >
         <!-- Product -->
         <select
-          v-model="item.product_id"
+          v-model="item.product"
           @change="$emit('product-change', item, index)"
           class="w-full px-3 py-2 border rounded-md
                  bg-white dark:bg-gray-700 dark:text-white
@@ -128,7 +128,7 @@
 defineProps<{
   title: string
   items: {
-    product_id: number | string | null
+    product: number | string | null
     quantity: number
     price: number
   }[]

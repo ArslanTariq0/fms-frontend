@@ -234,10 +234,26 @@ const handleSubmit = async (): Promise<void> => {
 
     handleFormSuccess(result)
   } catch (error: any) {
-    if (error.response?.data) {
-      form.errors.record(error.response.data)
-    }
-    handleFormError(error)
+   if (error.response?.data) {
+  const errors = error.response.data
+
+  // 🔥 CASE 1: backend returned array
+  if (Array.isArray(errors)) {
+    toast.error(errors.join(', '))
+    return
+  }
+
+  // CASE 2: backend returned object
+  form.errors.record(errors)
+
+  if (errors.non_field_errors) {
+    toast.error(
+      Array.isArray(errors.non_field_errors)
+        ? errors.non_field_errors.join(', ')
+        : errors.non_field_errors,
+    )
+  }
+}
   } finally {
     form.processing = false
   }
