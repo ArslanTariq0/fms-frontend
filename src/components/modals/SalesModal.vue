@@ -39,31 +39,30 @@
         <!-- Form -->
         <form v-else @submit.prevent="handleSubmit" class="p-6 space-y-6">
           <!-- Inventory -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Inventory *
-            </label>
-            <select
-              v-model="form.inventory_id"
-              :class="inputClasses('inventory_id')"
-              :disabled="form.processing"
-            >
-              <option value="">Select Inventory</option>
-              <option v-for="inv in inventories" :key="inv.id" :value="inv.id">
-                {{ inv.inventory_name || inv.name }}
-              </option>
-            </select>
-            <p
-              v-if="form.hasError('inventory_id')"
-              class="mt-1 text-xs text-red-600 dark:text-red-400"
-            >
-              {{ form.getError('inventory_id') }}
-            </p>
-          </div>
-
-          <!-- Customer -->
           <div class="grid grid-cols-2 gap-4">
             <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Inventory *
+              </label>
+              <select
+                v-model="form.inventory_id"
+                :class="inputClasses('inventory_id')"
+                :disabled="form.processing"
+              >
+                <option value="">Select Inventory</option>
+                <option v-for="inv in inventories" :key="inv.id" :value="inv.id">
+                  {{ inv.inventory_name || inv.name }}
+                </option>
+              </select>
+              <p
+                v-if="form.hasError('inventory_id')"
+                class="mt-1 text-xs text-red-600 dark:text-red-400"
+              >
+                {{ form.getError('inventory_id') }}
+              </p>
+            </div>
+            <div>
+              <!-- Customer -->
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Customer *
               </label>
@@ -84,7 +83,9 @@
                 {{ form.getError('customer_id') }}
               </p>
             </div>
+          </div>
 
+          <div class="grid grid-cols-2 gap-4">
             <!-- Sale Date -->
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -101,6 +102,26 @@
                 class="mt-1 text-xs text-red-600 dark:text-red-400"
               >
                 {{ form.getError('sale_date') }}
+              </p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >Discount (Rs.)</label
+              >
+              <input
+                type="number"
+                v-model.number="form.discount"
+                :class="inputClasses('discount')"
+                placeholder="Enter discount amount"
+                min="0"
+                step="0.01"
+                :disabled="form.processing"
+              />
+              <p
+                v-if="form.hasError('discount')"
+                class="mt-1 text-xs text-red-600 dark:text-red-400"
+              >
+                {{ form.getError('discount') }}
               </p>
             </div>
           </div>
@@ -141,7 +162,6 @@
                 <option value="FULL">Full Payment</option>
                 <option value="PARTIAL">Partial Payment</option>
                 <option value="PENDING">Pending</option>
-                <option value="DUE">Due</option>
               </select>
               <p
                 v-if="form.hasError('payment_status')"
@@ -151,197 +171,67 @@
               </p>
             </div>
           </div>
+          <!-- Paid Amount (Only for Partial / Pending) -->
+          <div v-if="form.payment_status !== 'FULL'">
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Paid Amount *
+            </label>
 
-          <!-- Sale Items Section -->
-          <div
-            class="relative border-2 border-gray-200 dark:border-gray-700 rounded-xl p-6 bg-white dark:bg-gray-800 shadow-sm hover:shadow-md transition-shadow duration-200"
+            <input
+              type="number"
+              v-model.number="form.paid_amount"
+              :class="inputClasses('paid_amount')"
+              placeholder="Amount paid"
+              min="0"
+              step="0.01"
+              :max="totalAmount"
+              :disabled="form.processing"
+            />
+
+            <p
+              v-if="form.hasError('paid_amount')"
+              class="mt-1 text-xs text-red-600 dark:text-red-400"
+            >
+              {{ form.getError('paid_amount') }}
+            </p>
+          </div>
+
+          <ItemTable
+            title="Sale Items"
+            :items="form.items"
+            :products="products"
+            @add="addItem"
+            @remove="removeItem"
+            @product-change="onProductSelect"
           >
-            <!-- Header with Icon -->
-            <div class="flex items-center gap-3 mb-6">
-              <div class="p-2 bg-blue-50 dark:bg-blue-900/30 rounded-lg">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="h-6 w-6 text-blue-600 dark:text-blue-400"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
-                  />
-                </svg>
-              </div>
-              <h3 class="text-xl font-bold text-gray-900 dark:text-white">Sale Items</h3>
-            </div>
-
-            <!-- Column Headers -->
-            <div
-              class="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 mb-4 pb-3 border-b-2 border-gray-200 dark:border-gray-700"
-            >
-              <span
-                class="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide"
-              >
-                Product *
-              </span>
-              <span
-                class="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide text-center"
-              >
-                Quantity *
-              </span>
-              <span
-                class="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide text-right"
-              >
-                Price *
-              </span>
-              <span
-                class="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide text-right"
-              >
-                Total
-              </span>
-              <span class="w-10"></span>
-            </div>
-
-            <!-- Product Rows -->
-            <div class="space-y-3">
-              <div
-                v-for="(item, index) in form.items"
-                :key="index"
-                class="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 items-center group relative bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-200 hover:shadow-md"
-              >
-                <!-- Product Select -->
-                <div class="relative">
-                  <select
-                    v-model="item.product_id"
-                    @change="onProductSelect(item, index)"
-                    class="w-full px-4 py-2.5 text-sm border-2 rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 appearance-none cursor-pointer hover:border-gray-400 dark:hover:border-gray-500"
-                    :class="{ 'opacity-50 cursor-not-allowed': form.processing }"
-                    :disabled="form.processing"
-                  >
-                    <option value="">Select Product</option>
-                    <option v-for="p in products" :key="p.id" :value="p.id">
-                      {{ p.product_name }}
-                    </option>
-                  </select>
-                  <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                    <svg
-                      class="h-5 w-5 text-gray-400"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M19 9l-7 7-7-7"
-                      />
-                    </svg>
-                  </div>
-                </div>
-
-                <!-- Quantity -->
-                <div class="relative">
-                  <input
-                    type="number"
-                    v-model.number="item.quantity"
-                    min="1"
-                    class="w-full px-4 py-2.5 text-sm border-2 rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-center font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 hover:border-gray-400 dark:hover:border-gray-500"
-                  />
-                </div>
-
-                <!-- Price -->
-                <div class="relative">
-                  <input
-                    type="number"
-                    v-model.number="item.price"
-                    min="0"
-                    step="0.01"
-                    class="w-full pl-7 pr-4 py-2.5 text-sm border-2 rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-right font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 hover:border-gray-400 dark:hover:border-gray-500"
-                  />
-                </div>
-
-                <!-- Total -->
-                <div class="relative">
-                  <input
-                    disabled
-                    :value="itemTotal(item)"
-                    class="w-full px-4 py-2.5 text-sm border-2 rounded-lg bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-100 text-right font-bold"
-                  />
-                </div>
-
-                <!-- Remove Button -->
-                <button
-                  v-if="form.items.length > 1"
-                  type="button"
-                  @click="removeItem(index)"
-                  class="w-10 h-10 flex items-center justify-center rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 dark:text-gray-500 dark:hover:text-red-400 transition-all duration-200 opacity-0 group-hover:opacity-100"
-                  title="Remove Product"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 448 512"
-                    class="h-5 w-5 fill-current"
-                  >
-                    <path
-                      d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"
-                    />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <!-- Add Product Button -->
-            <button
-              type="button"
-              @click="addItem"
-              class="mt-6 w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold rounded-lg shadow-sm hover:shadow-md transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
-            >
+            <template #icon>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                class="h-5 w-5"
+                class="h-6 w-6 text-blue-600 dark:text-blue-400"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
-                stroke-width="2.5"
+                stroke-width="2"
               >
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
+                />
               </svg>
-              <span>Add Another Product</span>
-            </button>
-          </div>
+            </template>
+          </ItemTable>
 
           <!-- Summary -->
 
           <div class="border-t dark:border-gray-700 pt-4 space-y-3">
-            <div class="flex justify-between">
-              <span class="font-medium text-gray-700 dark:text-gray-300">Subtotal:</span>
-              <span class="text-gray-900 dark:text-white">Rs. {{ formatCurrency(subtotal) }}</span>
-            </div>
             <div class="grid grid-cols-2 gap-4">
-              <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                  >Discount (Rs.)</label
+              <div class="flex justify-between mt-7">
+                <span class="font-medium text-gray-700 dark:text-gray-300">Subtotal:</span>
+                <span class="text-gray-900 dark:text-white"
+                  >Rs. {{ formatCurrency(subtotal) }}</span
                 >
-                <input
-                  type="number"
-                  v-model.number="form.discount"
-                  :class="inputClasses('discount')"
-                  placeholder="Enter discount amount"
-                  min="0"
-                  step="0.01"
-                  :disabled="form.processing"
-                />
-                <p
-                  v-if="form.hasError('discount')"
-                  class="mt-1 text-xs text-red-600 dark:text-red-400"
-                >
-                  {{ form.getError('discount') }}
-                </p>
               </div>
-
               <div
                 class="flex justify-between text-lg font-bold pt-2 border-t dark:border-gray-700 mt-5"
               >
@@ -372,15 +262,15 @@
                 {{ form.getError('paid_amount') }}
               </p>
 
-              <div class="mt-2 flex justify-between text-sm">
-                <span class="text-gray-600 dark:text-gray-400">Remaining Balance:</span>
-                <span
-                  :class="
-                    remainingBalance > 0
-                      ? 'text-red-600 dark:text-red-400'
-                      : 'text-green-600 dark:text-green-400'
-                  "
-                >
+              <!-- Remaining Amount -->
+              <div
+                v-if="form.payment_status === 'PARTIAL'"
+                class="mt-3 flex justify-between items-center bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-4 py-2"
+              >
+                <span class="text-sm font-medium text-red-700 dark:text-red-300">
+                  Remaining Amount:
+                </span>
+                <span class="text-sm font-bold text-red-700 dark:text-red-300">
                   Rs. {{ formatCurrency(remainingBalance) }}
                 </span>
               </div>
@@ -439,6 +329,7 @@ import { SalesService } from '@/services/SalesOrderServices'
 import { CustomerService } from '@/services/CustomerService'
 import { InventoryLedgerService } from '@/services/InventoryLedgerService'
 import { ProductCatalogService } from '@/services/ProductCatalogService'
+import ItemTable from '@/components/common/ItemTable.vue'
 
 const toast = useToast()
 

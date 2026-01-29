@@ -1,7 +1,7 @@
 <template>
   <AdminLayout>
     <PageBreadcrumb :pageTitle="'Sale Details'" />
-    
+
     <!-- Loading State -->
     <div v-if="loading" class="flex items-center justify-center min-h-[400px]">
       <div class="text-center">
@@ -15,6 +15,7 @@
 
     <!-- Main Content -->
     <div v-else class="space-y-6">
+
       <!-- Header Section -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <div class="flex items-start justify-between mb-6">
@@ -32,130 +33,97 @@
             <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">Rs {{ formatCurrency(sale.total) }}</div>
           </div>
         </div>
-        <!-- Info Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <!-- Customer Card -->
-          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-            <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">Customer</div>
-            <div class="text-base font-semibold text-gray-900 dark:text-white">{{ sale.customer_name || 'Walk-in' }}</div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+        <!-- Tab Buttons -->
+        <div class="flex border-b border-gray-200 dark:border-gray-700">
+          <button
+            v-for="(tab, index) in tabs"
+            :key="index"
+            @click="activeTab = index"
+            :class="[
+              'px-4 py-3 font-semibold text-sm flex-1 text-center transition-colors',
+              activeTab === index
+                ? 'border-b-2 border-blue-600 text-blue-600 dark:text-blue-400'
+                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+            ]"
+          >
+            {{ tab }}
+          </button>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="p-6">
+          <!-- Tab 1: Sale Items -->
+          <div v-if="activeTab === 0">
+            <div v-if="!sale.items || sale.items.length === 0" class="p-8 text-center text-gray-500 dark:text-gray-400">
+              No items in this sale
+            </div>
+            <div v-else class="overflow-x-auto">
+              <table class="w-full">
+                <thead class="bg-gray-50 dark:bg-gray-900">
+                  <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">#</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Product</th>
+                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Quantity</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Unit Price</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Total</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                  <tr v-for="(item, index) in sale.items" :key="item.id" class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{{ index + 1 }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 dark:text-white">{{ item.product_name }}</td>
+                    <td class="px-6 py-4 text-center text-sm text-gray-900 dark:text-white">{{ item.quantity }}</td>
+                    <td class="px-6 py-4 text-right text-sm text-gray-900 dark:text-white">Rs {{ formatCurrency(item.price) }}</td>
+                    <td class="px-6 py-4 text-right text-sm font-bold text-gray-900 dark:text-white">Rs {{ formatCurrency(item.quantity * item.price) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          <!-- Inventory Card -->
-          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-            <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">Inventory</div>
-            <div class="text-base font-semibold text-gray-900 dark:text-white">{{ sale.inventory_name || '-' }}</div>
+          <!-- Tab 2: Financial Summary -->
+          <div v-if="activeTab === 1" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+              <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Subtotal</div>
+              <div class="text-xl font-bold text-gray-900 dark:text-white">Rs {{ formatCurrency(sale.subtotal || sale.total) }}</div>
+            </div>
+            <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+              <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Discount</div>
+              <div class="text-xl font-bold text-red-600 dark:text-red-400">Rs {{ formatCurrency(sale.discount || 0) }}</div>
+            </div>
+            <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+              <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Total Amount</div>
+              <div class="text-xl font-bold text-blue-600 dark:text-blue-400">Rs {{ formatCurrency(sale.total) }}</div>
+            </div>
           </div>
 
-          <!-- Payment Method Card -->
-          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-            <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">Payment Method</div>
-            <div class="text-base font-semibold text-gray-900 dark:text-white">{{ formatPaymentMethod(sale.payment_method) }}</div>
-          </div>
-
-          <!-- Payment Status Card -->
-          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-            <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">Payment Status</div>
-            <div class="text-base font-semibold" :class="getStatusTextClass(sale.payment_status)">{{ formatPaymentStatus(sale.payment_status) }}</div>
+          <!-- Tab 3: Other Info -->
+          <div v-if="activeTab === 2" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+              <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">Customer</div>
+              <div class="text-base font-semibold text-gray-900 dark:text-white">{{ sale.customer_name || 'Walk-in' }}</div>
+            </div>
+            <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+              <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">Inventory</div>
+              <div class="text-base font-semibold text-gray-900 dark:text-white">{{ sale.inventory_name || '-' }}</div>
+            </div>
+            <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+              <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">Payment Method</div>
+              <div class="text-base font-semibold text-gray-900 dark:text-white">{{ formatPaymentMethod(sale.payment_method) }}</div>
+            </div>
+            <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+              <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">Payment Status</div>
+              <div class="text-base font-semibold" :class="getStatusTextClass(sale.payment_status)">{{ formatPaymentStatus(sale.payment_status) }}</div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Financial Summary -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Financial Summary</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-            <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Subtotal</div>
-            <div class="text-xl font-bold text-gray-900 dark:text-white">Rs {{ formatCurrency(sale.subtotal || sale.total) }}</div>
-          </div>
-          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-            <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Discount</div>
-            <div class="text-xl font-bold text-red-600 dark:text-red-400">Rs {{ formatCurrency(sale.discount || 0) }}</div>
-          </div>
-          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-            <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Total Amount</div>
-            <div class="text-xl font-bold text-blue-600 dark:text-blue-400">Rs {{ formatCurrency(sale.total) }}</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Items Section -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center justify-between">
-            Sale Items
-            <span class="text-sm font-normal text-gray-500 dark:text-gray-400">
-              {{ sale.items?.length || 0 }} item(s)
-            </span>
-          </h2>
-        </div>
-
-        <!-- Empty State -->
-        <div v-if="!sale.items || sale.items.length === 0" class="p-8 text-center">
-          <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-          </svg>
-          <p class="text-gray-500 dark:text-gray-400">No items in this sale</p>
-        </div>
-
-        <!-- Items Table -->
-        <div v-else class="overflow-x-auto">
-          <table class="w-full">
-            <thead class="bg-gray-50 dark:bg-gray-900">
-              <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  #
-                </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Product Name
-                </th>
-                <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Quantity
-                </th>
-                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Unit Price
-                </th>
-                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Total
-                </th>
-              </tr>
-            </thead>
-            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-              <tr v-for="(item, index) in sale.items" :key="item.id" class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                  {{ index + 1 }}
-                </td>
-                <td class="px-6 py-4">
-                  <div class="text-sm font-medium text-gray-900 dark:text-white">{{ item.product_name }}</div>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap text-center">
-                  <span class="text-sm font-medium text-gray-900 dark:text-white">
-                    {{ item.quantity }}
-                  </span>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium text-gray-900 dark:text-white">
-                  Rs {{ formatCurrency(item.price) }}
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-bold text-gray-900 dark:text-white">
-                  Rs {{ formatCurrency(item.quantity * item.price) }}
-                </td>
-              </tr>
-            </tbody>
-            <tfoot class="bg-gray-50 dark:bg-gray-900">
-              <tr>
-                <td colspan="4" class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">
-                  Grand Total:
-                </td>
-                <td class="px-6 py-4 text-right text-lg font-bold text-blue-600 dark:text-blue-400">
-                  Rs {{ formatCurrency(sale.total) }}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </div>
-
-      <!-- Action Button -->
+      <!-- Back Button -->
       <div class="flex justify-end">
         <button
           @click="goBack"
@@ -167,6 +135,7 @@
           Back to List
         </button>
       </div>
+
     </div>
   </AdminLayout>
 </template>
@@ -182,6 +151,8 @@ const route = useRoute()
 const router = useRouter()
 const sale = ref<any>({})
 const loading = ref(true)
+const activeTab = ref(0)
+const tabs = ['Sale Items', 'Financial Summary', 'Other Info']
 
 onMounted(async () => {
   const saleId = route.params.id
@@ -200,54 +171,28 @@ onMounted(async () => {
 
 const formatDate = (dateString: string) => {
   if (!dateString) return '-'
-  return new Date(dateString).toLocaleDateString('en-US', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  })
+  return new Date(dateString).toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' })
 }
 
 const formatCurrency = (amount: number) => {
   if (!amount) return '0.00'
-  return amount.toLocaleString('en-PK', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  })
+  return amount.toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
 const formatPaymentMethod = (method: string) => {
-  const methods: Record<string, string> = {
-    CASH: 'Cash',
-    CARD: 'Card',
-    BANK_TRANSFER: 'Bank Transfer',
-    CHEQUE: 'Cheque',
-    OTHER: 'Other'
-  }
+  const methods: Record<string, string> = { CASH:'Cash', CARD:'Card', BANK_TRANSFER:'Bank Transfer', CHEQUE:'Cheque', OTHER:'Other' }
   return methods[method] || method
 }
 
 const formatPaymentStatus = (status: string) => {
-  const statuses: Record<string, string> = {
-    FULL: 'Fully Paid',
-    PARTIAL: 'Partially Paid',
-    PENDING: 'Pending',
-    DUE: 'Due'
-  }
+  const statuses: Record<string, string> = { FULL:'Fully Paid', PARTIAL:'Partially Paid', PENDING:'Pending', DUE:'Due' }
   return statuses[status] || status
 }
 
 const getStatusTextClass = (status: string) => {
-  const classes: Record<string, string> = {
-    FULL: 'text-green-600 dark:text-green-400',
-    PARTIAL: 'text-yellow-600 dark:text-yellow-400',
-    PENDING: 'text-orange-600 dark:text-orange-400',
-    DUE: 'text-red-600 dark:text-red-400'
-  }
+  const classes: Record<string, string> = { FULL:'text-green-600 dark:text-green-400', PARTIAL:'text-yellow-600 dark:text-yellow-400', PENDING:'text-orange-600 dark:text-orange-400', DUE:'text-red-600 dark:text-red-400' }
   return classes[status] || classes.PENDING
 }
 
-const goBack = () => {
-  router.back()
-}
+const goBack = () => router.back()
 </script>
