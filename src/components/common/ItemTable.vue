@@ -49,7 +49,7 @@
     </div>
 
     <!-- Rows -->
-    <div class="space-y-3">
+    <div class="space-y-3 max-h-[300px] overflow-y-auto">
       <div
         v-for="(item, index) in items"
         :key="index"

@@ -213,6 +213,7 @@ import { PurchaseService } from '@/services/PurchaseService'
 import { SupplierService } from '@/services/SupplierManagmentService'
 import { InventoryLedgerService } from '@/services/InventoryLedgerService'
 import { ProductCatalogService } from '@/services/ProductCatalogService'
+import BaseDateInput from '../common/BaseDateInput.vue'
 import ItemTable from '../common/ItemTable.vue'
 
 const toast = useToast()

@@ -46,6 +46,7 @@
               </label>
               <select
                 v-model="form.inventory_id"
+                @change="handleInventoryChange"
                 :class="inputClasses('inventory_id')"
                 :disabled="form.processing"
               >
@@ -113,7 +114,7 @@
           </ItemTable>
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label class="block text-sm font-small text-gray-700 dark:text-gray-300 mb-1">
                 Sale Date *
               </label>
 
@@ -130,7 +131,7 @@
                 {{ form.getError('sale_date') }}
               </p>
             </div>
-
+            <!-- Discount Amount -->
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >Discount (Rs.)</label
@@ -299,6 +300,60 @@
         </form>
       </div>
     </div>
+
+    <!-- Warning Popup -->
+    <div v-if="showInventoryWarning" class="fixed inset-0 z-[60] flex items-center justify-center">
+      <!-- Backdrop -->
+      <div class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+
+      <!-- Warning Dialog -->
+      <div
+        class="relative bg-white dark:bg-gray-800 rounded-lg shadow-2xl max-w-md w-full mx-4 p-6"
+      >
+        <!-- Icon -->
+        <div
+          class="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-amber-100 dark:bg-amber-900/30 rounded-full"
+        >
+          <svg
+            class="w-6 h-6 text-amber-600 dark:text-amber-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+            />
+          </svg>
+        </div>
+
+        <!-- Content -->
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white text-center mb-2">
+          Change Inventory?
+        </h3>
+        <p class="text-sm text-gray-600 dark:text-gray-400 text-center mb-6">
+          Changing the inventory will clear all selected products. Do you want to continue?
+        </p>
+
+        <!-- Actions -->
+        <div class="flex gap-3">
+          <button
+            @click="cancelInventoryChange"
+            class="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            @click="confirmInventoryChange"
+            class="flex-1 px-4 py-2 text-sm font-medium text-white bg-amber-600 rounded-md hover:bg-amber-700 transition-colors"
+          >
+            Yes, Change
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -337,6 +392,11 @@ const loading = ref({
   customers: false,
   products: false,
 })
+
+// Inventory change warning state
+const showInventoryWarning = ref(false)
+const pendingInventoryId = ref<number | null>(null)
+const previousInventoryId = ref<number | null>(null)
 
 // Form
 const form = reactive(
@@ -404,6 +464,11 @@ const isSubmittingDisabled = computed(() => {
   )
 })
 
+// Check if any products are selected
+const hasSelectedProducts = computed(() => {
+  return form.items.some((item) => item.product !== '')
+})
+
 // Methods
 const formatCurrency = (amount: number) => {
   return amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
@@ -444,10 +509,59 @@ const onProductSelect = async (item) => {
     item.available_stock = 0
   }
 }
+
 const removeItem = (index: number) => {
   if (form.items.length > 1) {
     form.items.splice(index, 1)
   }
+}
+
+// Handle inventory change with warning
+const handleInventoryChange = (event: Event) => {
+  const target = event.target as HTMLSelectElement
+  const newInventoryId = target.value ? Number(target.value) : null
+
+  // If no products selected, or inventory is being selected for first time, allow change
+  if (!hasSelectedProducts.value || !previousInventoryId.value) {
+    previousInventoryId.value = newInventoryId
+    return
+  }
+
+  // If products are selected and inventory is being changed, show warning
+  pendingInventoryId.value = newInventoryId
+  showInventoryWarning.value = true
+
+  // Revert to previous value temporarily
+  form.inventory_id = previousInventoryId.value
+}
+
+// Confirm inventory change
+const confirmInventoryChange = () => {
+  // Clear all items and reset to default
+  form.items = [
+    {
+      product: '',
+      quantity: 1,
+      price: 0,
+      available_stock: 0,
+    },
+  ]
+
+  // Update inventory
+  form.inventory_id = pendingInventoryId.value
+  previousInventoryId.value = pendingInventoryId.value
+
+  // Close warning
+  showInventoryWarning.value = false
+  pendingInventoryId.value = null
+
+  toast.info('Products cleared. Please select products again.')
+}
+
+// Cancel inventory change
+const cancelInventoryChange = () => {
+  showInventoryWarning.value = false
+  pendingInventoryId.value = null
 }
 
 // Fetch data functions
@@ -545,12 +659,16 @@ watch(
         total: sales.total || 0,
         paid_amount: sales.paid_amount || 0,
       })
+
+      // Set previous inventory ID when editing
+      previousInventoryId.value = sales.inventory || null
     } else {
       form.reset()
       form.sale_date = new Date().toISOString().split('T')[0]
       form.items = [{ product: '', quantity: 1, price: 0, available_stock: 0 }]
       form.payment_method = 'CASH'
       form.payment_status = 'FULL'
+      previousInventoryId.value = null
     }
   },
   { immediate: true },

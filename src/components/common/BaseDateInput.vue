@@ -16,7 +16,7 @@
         :value="modelValue"
         @input="$emit('update:modelValue', $event.target.value)"
         :disabled="disabled"
-        :class="[baseClasses, error ? errorClasses : normalClasses, 'pr-10']"
+        :class="[baseClasses, error ? errorClasses : normalClasses, 'pr-10 border-none h-1']"
       />
 
       <!-- Calendar button -->
