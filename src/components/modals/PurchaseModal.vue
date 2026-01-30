@@ -75,6 +75,7 @@
           <ItemTable
             title="Purchase Items"
             :items="form.items"
+            :show-stock="false"
             :products="products"
             :disabled="form.processing"
             @add="addItem"
@@ -155,7 +156,6 @@
             </div>
           </div>
 
-          
           <!-- Summary -->
           <div class="border-t dark:border-gray-700 pt-4 space-y-3">
             <div class="grid grid-cols-2 gap-4">

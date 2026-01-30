@@ -88,6 +88,7 @@
           <ItemTable
             title="Sale Items"
             :items="form.items"
+            :show-stock="true"
             :products="products"
             @add="addItem"
             @remove="removeItem"
@@ -111,24 +112,24 @@
             </template>
           </ItemTable>
           <div class="grid grid-cols-2 gap-4">
-          <div>
-  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-    Sale Date *
-  </label>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Sale Date *
+              </label>
 
-  <BaseDateInput
-    v-model="form.sale_date"
-    :disabled="form.processing"
-    :class="inputClasses('sale_date')"
-  />
+              <BaseDateInput
+                v-model="form.sale_date"
+                :disabled="form.processing"
+                :class="inputClasses('sale_date')"
+              />
 
-  <p
-    v-if="form.hasError('sale_date')"
-    class="mt-1 text-xs text-red-600 dark:text-red-400"
-  >
-    {{ form.getError('sale_date') }}
-  </p>
-</div>
+              <p
+                v-if="form.hasError('sale_date')"
+                class="mt-1 text-xs text-red-600 dark:text-red-400"
+              >
+                {{ form.getError('sale_date') }}
+              </p>
+            </div>
 
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
@@ -199,44 +200,45 @@
             </div>
           </div>
           <div v-if="form.payment_status !== 'FULL'">
-            <!-- Remaining Amount -->
-            <div
-              v-if="form.payment_status === 'PARTIAL'"
-              class="mt-3 flex justify-between items-center bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-4 py-2"
-            >
-              <span class="text-sm font-medium text-red-700 dark:text-red-300">
-                Remaining Amount:
-              </span>
-              <span class="text-sm font-bold text-red-700 dark:text-red-300">
-                Rs. {{ formatCurrency(remainingBalance) }}
-              </span>
+            <div class="grid grid-cols-2 gap-4">
+              <!-- Paid Amount (Only for Partial / Pending) -->
+              <div v-if="form.payment_status !== 'FULL'">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Paid Amount *
+                </label>
+
+                <input
+                  type="number"
+                  v-model.number="form.paid_amount"
+                  :class="inputClasses('paid_amount')"
+                  placeholder="Amount paid"
+                  min="0"
+                  step="0.01"
+                  :max="totalAmount"
+                  :disabled="form.processing"
+                />
+
+                <p
+                  v-if="form.hasError('paid_amount')"
+                  class="mt-1 text-xs text-red-600 dark:text-red-400"
+                >
+                  {{ form.getError('paid_amount') }}
+                </p>
+              </div>
+              <!-- Remaining Amount -->
+              <div
+                v-if="form.payment_status === 'PARTIAL'"
+                class="mt-6 flex justify-between items-center bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-4 py-2 h-10"
+              >
+                <span class="text-sm font-medium text-red-700 dark:text-red-300">
+                  Remaining Amount:
+                </span>
+                <span class="text-sm font-bold text-red-700 dark:text-red-300">
+                  Rs. {{ formatCurrency(remainingBalance) }}
+                </span>
+              </div>
             </div>
           </div>
-          <!-- Paid Amount (Only for Partial / Pending) -->
-          <div v-if="form.payment_status !== 'FULL'">
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Paid Amount *
-            </label>
-
-            <input
-              type="number"
-              v-model.number="form.paid_amount"
-              :class="inputClasses('paid_amount')"
-              placeholder="Amount paid"
-              min="0"
-              step="0.01"
-              :max="totalAmount"
-              :disabled="form.processing"
-            />
-
-            <p
-              v-if="form.hasError('paid_amount')"
-              class="mt-1 text-xs text-red-600 dark:text-red-400"
-            >
-              {{ form.getError('paid_amount') }}
-            </p>
-          </div>
-
           <!-- Summary -->
 
           <div class="border-t dark:border-gray-700 pt-4 space-y-3">
@@ -312,6 +314,7 @@ import { InventoryLedgerService } from '@/services/InventoryLedgerService'
 import { ProductCatalogService } from '@/services/ProductCatalogService'
 import ItemTable from '@/components/common/ItemTable.vue'
 import BaseDateInput from '@/components/common/BaseDateInput.vue'
+import { ProductInventoryService } from '@/services/ProductInventoryService'
 const toast = useToast()
 
 interface Props {
@@ -415,18 +418,32 @@ const addItem = () => {
   })
 }
 
-const onProductSelect = (item) => {
-  const selected = products.value.find((p) => p.id === Number(item.product))
-  if (selected) {
-    item.price = selected.price || 0
-    item.available_stock = selected.stock || 0
-    if (item.quantity > item.available_stock) item.quantity = item.available_stock
-  } else {
-    item.price = 0
+const onProductSelect = async (item) => {
+  // reset
+  item.available_stock = 0
+
+  if (!form.inventory_id || !item.product) return
+
+  try {
+    const res = await ProductInventoryService.getStock(
+      Number(item.product),
+      Number(form.inventory_id),
+    )
+
+    // 👇 quantity yahan se aa rahi hai
+    const quantity = res.results?.[0]?.inventories?.[0]?.quantity ?? 0
+
+    item.available_stock = quantity
+
+    // safety check
+    if (item.quantity > item.available_stock) {
+      item.quantity = item.available_stock
+    }
+  } catch (e) {
+    console.error(e)
     item.available_stock = 0
   }
 }
-
 const removeItem = (index: number) => {
   if (form.items.length > 1) {
     form.items.splice(index, 1)
