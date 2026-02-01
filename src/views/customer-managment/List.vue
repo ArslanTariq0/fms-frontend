@@ -60,6 +60,8 @@ import CustomerModal from '@/components/modals/CustomerModal.vue'
 import ModelPermissionDenied from '@/components/common/ModelPermissionDenied.vue'
 
 import { useDataTable } from '@/composables/useDataTable'
+import { useRouter } from 'vue-router'
+const router = useRouter()
 import { useToast } from '@/composables/useToast'
 
 // ================= TYPES =================
@@ -173,8 +175,20 @@ const baseActions: TableAction[] = [
     variant: 'primary',
     onClick: (row: Customer) => openEditModal(row),
   },
+  {
+    label: 'View',
+    icon: '👁️',
+    variant: 'secondary',
+    onClick: (row: Customer) => viewCustomer(row),
+  }
 ]
 
+const viewCustomer = (customer: Customer) => {
+  router.push({
+    name: 'CustomerDetail',
+    params: { id: customer.id },
+  })
+}
 const filteredActions = computed(() => [...baseActions])
 
 // ================= MODAL =================

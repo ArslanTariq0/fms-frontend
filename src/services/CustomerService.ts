@@ -35,6 +35,10 @@ export class    CustomerService {
     return response.data
   }
 
+  static async getDetail(id: number): Promise<Customer> {
+  const response = await api.get(`/api/customer-detail/${id}`)
+  return response.data
+}
   static async partialUpdate(id: number, data: Partial<Customer>): Promise<Customer> {
     const response = await api.patch(`${this.baseUrl}/${id}/`, data)
     return response.data

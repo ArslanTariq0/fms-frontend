@@ -54,22 +54,21 @@
             </p>
           </div>
 
-        <!-- Phone -->
-<div>
-  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-    Phone
-  </label>
-  <input
-    v-model="form.phone"
-    type="text"
-    :disabled="form.processing"
-    :class="inputClasses('phone')"
-  />
-  <p v-if="form.hasError('phone')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-    {{ form.getError('phone') }}
-  </p>
-</div>
-
+          <!-- Phone -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Phone
+            </label>
+            <input
+              v-model="form.phone"
+              type="text"
+              :disabled="form.processing"
+              :class="inputClasses('phone')"
+            />
+            <p v-if="form.hasError('phone')" class="mt-1 text-xs text-red-600 dark:text-red-400">
+              {{ form.getError('phone') }}
+            </p>
+          </div>
 
           <!-- Address -->
           <div>
@@ -106,7 +105,7 @@
               {{ form.getError('current_balance') }}
             </p>
           </div>
-           <!-- Status -->
+          <!-- Status -->
           <div class="flex items-center gap-2">
             <input type="checkbox" v-model="form.is_active" :disabled="form.processing" />
             <label class="text-sm">Active</label>
@@ -179,7 +178,7 @@ const form = reactive(
   new Form(
     {
       name: '',
-       phone: '',
+      phone: '',
       address: '',
       current_balance: 0,
       is_active: true,
@@ -188,8 +187,8 @@ const form = reactive(
       resetOnSuccess: false,
       onSuccess: handleFormSuccess,
       onFail: handleFormError,
-    }
-  )
+    },
+  ),
 )
 
 const isEdit = computed(() => props.isEdit || !!props.customer)
@@ -213,7 +212,7 @@ watch(
     if (customer) {
       form.populate({
         name: customer.name,
-         phone: customer.phone,
+        phone: customer.phone,
         address: customer.address,
         current_balance: customer.current_balance || 0,
         is_active: customer.is_active ?? true,
@@ -222,7 +221,7 @@ watch(
       form.reset()
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 const handleSubmit = async () => {
@@ -248,24 +247,24 @@ const handleSubmit = async () => {
 
     handleFormSuccess(result)
   } catch (error: any) {
-if (error.response?.data) {
-  const errors = error.response.data
+    if (error.response?.data) {
+      const errors = error.response.data
 
-  if (Array.isArray(errors)) {
-    toast.error(errors.join(', '))
-    return
-  }
+      if (Array.isArray(errors)) {
+        toast.error(errors.join(', '))
+        return
+      }
 
-  form.errors.record(errors)
+      form.errors.record(errors)
 
-  if (errors.non_field_errors) {
-    toast.error(
-      Array.isArray(errors.non_field_errors)
-        ? errors.non_field_errors.join(', ')
-        : errors.non_field_errors,
-    )
-  }
-}
+      if (errors.non_field_errors) {
+        toast.error(
+          Array.isArray(errors.non_field_errors)
+            ? errors.non_field_errors.join(', ')
+            : errors.non_field_errors,
+        )
+      }
+    }
   } finally {
     form.processing = false
   }

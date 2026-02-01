@@ -61,6 +61,9 @@ import SupplierModal from '@/components/modals/SupplierModal.vue'
 import ModelPermissionDenied from '@/components/common/ModelPermissionDenied.vue'
 import { useToast } from '@/composables/useToast'
 import { SupplierService } from '../../services/SupplierManagmentService'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 const toast = useToast()
 
 const currentPageTitle = ref('Suppliers')
@@ -147,9 +150,22 @@ const columns: TableColumn[] = [
 // Actions
 const baseActions: TableAction[] = [
   { label: 'Edit', icon: '✏️', variant: 'primary', onClick: (row: Supplier) => openEditModal(row) },
+   {
+    label: 'View',
+    icon: '👁️',
+    variant: 'secondary',
+    onClick: (row: Supplier) => viewSupplier(row),
+  }
 ]
 
 const filteredActions = computed(() => [...baseActions])
+const viewSupplier = (supplier: Supplier) => {
+ 
+  router.push({
+    name: 'SupplierDetail',
+    params: { id: supplier.id },
+  })
+}
 
 // Modal methods
 const openCreateModal = () => {

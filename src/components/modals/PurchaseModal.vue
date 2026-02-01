@@ -104,15 +104,22 @@
           <div class="grid grid-cols-2 gap-4">
             <!-- Purchase Date -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label class="block text-sm font-small text-gray-700 dark:text-gray-300 mb-1">
                 Purchase Date *
               </label>
-              <input
-                type="date"
+
+              <BaseDateInput
                 v-model="form.purchase_date"
-                :class="inputClasses('purchase_date')"
                 :disabled="form.processing"
+                :class="inputClasses('purchase_date')"
               />
+
+              <p
+                v-if="form.hasError('purchase_date')"
+                class="mt-1 text-xs text-red-600 dark:text-red-400"
+              >
+                {{ form.getError('purchase_date') }}
+              </p>
             </div>
             <div>
               <label class="block text-sm font-medium">Discount (Rs.)</label>

@@ -89,6 +89,17 @@ const router = createRouter({
     requiresAuth: true
   }
 },
+{
+  path: '/suppliers/:id',
+  name: 'SupplierDetail',
+  component: () => import('@/views/supplier-managemet/Detail.vue'),
+  meta: {
+    title: 'Supplier Detail',
+    requiresAuth: true
+  },
+  props: true
+},
+
     {
   path: '/customers',
   name: 'Customers',
@@ -97,6 +108,16 @@ const router = createRouter({
     title: 'Customer Management',
     // requiresAuth: true
   }
+},
+{
+  path: '/customers/:id',
+  name: 'CustomerDetail',
+  component: () => import('@/views/customer-managment/Detail.vue'),
+  meta: {
+    title: 'Customer Detail',
+    requiresAuth: true
+  },
+  props: true
 },
     {
   path: '/inventory',

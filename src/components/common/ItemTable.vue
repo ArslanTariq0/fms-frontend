@@ -71,7 +71,7 @@
         <input
           type="number"
           min="1"
-          :max="item.available_stock || 1"
+         
           v-model.number="item.quantity"
           class="w-full px-3 py-2 border rounded-md text-center bg-white dark:bg-gray-700 dark:text-white border-gray-300 dark:border-gray-600"
         />

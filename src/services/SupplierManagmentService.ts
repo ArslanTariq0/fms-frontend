@@ -35,6 +35,11 @@ export class    SupplierService {
     const response = await api.put(`${this.baseUrl}/${id}/`, data)
     return response.data
   }
+  static async getDetail(id: number): Promise<Supplier> {
+  const response = await api.get(`/api/supplier-detail/${id}`)
+  return response.data
+}
+
 
   static async partialUpdate(id: number, data: Partial<Supplier>): Promise<Supplier> {
     const response = await api.patch(`${this.baseUrl}/${id}/`, data)
