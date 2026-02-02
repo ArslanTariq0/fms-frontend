@@ -72,137 +72,178 @@
               </select>
             </div>
           </div>
-          <ItemTable
-            title="Purchase Items"
-            :items="form.items"
-            :show-stock="false"
-            :products="products"
-            :disabled="form.processing"
-            @add="addItem"
-            @remove="removeItem"
-            @product-change="onProductSelect"
-          >
-            <!-- icon slot -->
-            <template #icon>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-6 w-6 text-blue-600 dark:text-blue-400"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
-                />
-              </svg>
-            </template>
-          </ItemTable>
-
-          <div class="grid grid-cols-2 gap-4">
-            <!-- Purchase Date -->
-            <div>
-              <label class="block text-sm font-small text-gray-700 dark:text-gray-300 mb-1">
-                Purchase Date *
-              </label>
-
-              <BaseDateInput
-                v-model="form.purchase_date"
-                :disabled="form.processing"
-                :class="inputClasses('purchase_date')"
-              />
-
-              <p
-                v-if="form.hasError('purchase_date')"
-                class="mt-1 text-xs text-red-600 dark:text-red-400"
-              >
-                {{ form.getError('purchase_date') }}
-              </p>
-            </div>
-            <div>
-              <label class="block text-sm font-medium">Discount (Rs.)</label>
-              <input
-                type="number"
-                v-model.number="form.discount"
-                min="0"
-                step="0.01"
-                class="px-3 py-2 border rounded-md w-full"
-              />
-            </div>
-          </div>
-          <!-- Payment Method & Status -->
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Payment Method *
-              </label>
-              <select
-                v-model="form.payment_method"
-                class="w-full border rounded-md px-3 py-2 dark:bg-gray-700 dark:text-white"
-              >
-                <option value="CASH">Cash</option>
-                <option value="CARD">Card</option>
-                <option value="BANK_TRANSFER">Bank Transfer</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Payment Status *
-              </label>
-              <select
-                v-model="form.payment_status"
-                class="w-full border rounded-md px-3 py-2 dark:bg-gray-700 dark:text-white"
-              >
-                <option value="FULL">Full Payment</option>
-                <option value="PARTIAL">Partial Payment</option>
-                <option value="PENDING">Pending</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Summary -->
-          <div class="border-t dark:border-gray-700 pt-4 space-y-3">
-            <div class="grid grid-cols-2 gap-4">
-              <div class="flex justify-between mt-3">
-                <span class="font-medium">Subtotal:</span>
-                <span>Rs. {{ formatCurrency(subtotal) }}</span>
-              </div>
-
-              <div
-                class="flex justify-between text-lg font-bold pt-2 border-t dark:border-gray-700"
-              >
-                <span>Total:</span>
-                <span class="text-blue-600 dark:text-blue-400"
-                  >Rs. {{ formatCurrency(totalAmount) }}</span
-                >
-              </div>
-            </div>
-          </div>
-
-          <!-- Actions -->
-          <div
-            class="flex flex-col-reverse sm:flex-row sm:justify-between pt-5 border-t border-gray-200 dark:border-gray-700 mt-6 gap-3"
-          >
-            <button
-              type="button"
-              @click="$emit('close')"
-              class="w-full sm:w-auto px-4 py-2 bg-white border rounded-md"
+          <div :class="isFormLocked ? 'opacity-50 pointer-events-none' : ''">
+            <!-- Items Table -->
+            <ItemTable
+              title="Purchase Items"
+              :items="form.items"
+              :show-stock="false"
+              :products="products"
               :disabled="form.processing"
+              @add="addItem"
+              @remove="removeItem"
+              @product-change="onProductSelect"
             >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              :disabled="isSubmittingDisabled || form.processing"
-              class="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
+              <!-- icon slot -->
+              <template #icon>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-6 w-6 text-blue-600 dark:text-blue-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
+                  />
+                </svg>
+              </template>
+            </ItemTable>
+
+            <div class="grid grid-cols-2 gap-4">
+              <!-- Purchase Date -->
+              <div>
+                <label class="block text-sm font-small text-gray-700 dark:text-gray-300 mb-1">
+                  Purchase Date *
+                </label>
+
+                <BaseDateInput
+                  v-model="form.purchase_date"
+                  :disabled="form.processing"
+                  :class="inputClasses('purchase_date')"
+                />
+
+                <p
+                  v-if="form.hasError('purchase_date')"
+                  class="mt-1 text-xs text-red-600 dark:text-red-400"
+                >
+                  {{ form.getError('purchase_date') }}
+                </p>
+              </div>
+              <div>
+                <label class="block text-sm font-medium">Discount (Rs.)</label>
+                <input
+                  type="number"
+                  v-model.number="form.discount"
+                  min="0"
+                  step="0.01"
+                  class="px-3 py-2 border rounded-md w-full"
+                />
+              </div>
+            </div>
+            <!-- Payment Method & Status -->
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Payment Method *
+                </label>
+                <select
+                  v-model="form.payment_method"
+                  class="w-full border rounded-md px-3 py-2 dark:bg-gray-700 dark:text-white"
+                >
+                  <option value="CASH">Cash</option>
+                  <option value="CARD">Card</option>
+                  <option value="BANK_TRANSFER">Bank Transfer</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Payment Status *
+                </label>
+                <select
+                  v-model="form.payment_status"
+                  class="w-full border rounded-md px-3 py-2 dark:bg-gray-700 dark:text-white"
+                >
+                  <option value="FULL">Full Payment</option>
+                  <option value="PARTIAL">Partial Payment</option>
+                  <option value="PENDING">Pending</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <!-- Paid Amount (Only for Partial / Pending) -->
+              <div v-if="form.payment_status !== 'FULL'">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Paid Amount *
+                </label>
+
+                <input
+                  type="number"
+                  v-model.number="form.paid_amount"
+                  :class="inputClasses('paid_amount')"
+                  placeholder="Amount paid"
+                  min="0"
+                  step="0.01"
+                  :max="totalAmount"
+                  :disabled="form.processing"
+                />
+
+                <p
+                  v-if="form.hasError('paid_amount')"
+                  class="mt-1 text-xs text-red-600 dark:text-red-400"
+                >
+                  {{ form.getError('paid_amount') }}
+                </p>
+              </div>
+              <!-- Remaining Amount -->
+              <div
+                v-if="form.payment_status === 'PARTIAL'"
+                class="mt-6 flex justify-between items-center bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-4 py-2 h-10"
+              >
+                <span class="text-sm font-medium text-red-700 dark:text-red-300">
+                  Remaining Amount:
+                </span>
+                <span class="text-sm font-bold text-red-700 dark:text-red-300">
+                  Rs. {{ formatCurrency(remainingBalance) }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="border-t dark:border-gray-700 pt-4 space-y-3">
+              <div class="grid grid-cols-2 gap-4">
+                <div class="flex justify-between mt-3">
+                  <span class="font-medium">Subtotal:</span>
+                  <span>Rs. {{ formatCurrency(subtotal) }}</span>
+                </div>
+
+                <div
+                  class="flex justify-between text-lg font-bold pt-2 border-t dark:border-gray-700"
+                >
+                  <span>Total:</span>
+                  <span class="text-blue-600 dark:text-blue-400"
+                    >Rs. {{ formatCurrency(totalAmount) }}</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div
+              class="flex flex-col-reverse sm:flex-row sm:justify-between pt-5 border-t border-gray-200 dark:border-gray-700 mt-6 gap-3"
             >
-              {{
-                form.processing ? 'Processing...' : isEdit ? 'Update Purchase' : 'Create Purchase'
-              }}
-            </button>
+              <button
+                type="button"
+                @click="$emit('close')"
+                class="w-full sm:w-auto px-4 py-2 bg-white border rounded-md"
+                :disabled="form.processing"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                :disabled="isSubmittingDisabled || form.processing"
+                class="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {{
+                  form.processing ? 'Processing...' : isEdit ? 'Update Purchase' : 'Create Purchase'
+                }}
+              </button>
+            </div>
           </div>
         </form>
       </div>
@@ -222,6 +263,7 @@ import { InventoryLedgerService } from '@/services/InventoryLedgerService'
 import { ProductCatalogService } from '@/services/ProductCatalogService'
 import BaseDateInput from '../common/BaseDateInput.vue'
 import ItemTable from '../common/ItemTable.vue'
+import { p } from 'vue-router/dist/router-CWoNjPRp.mjs'
 
 const toast = useToast()
 
@@ -304,6 +346,11 @@ const isSubmittingDisabled = computed(() => {
   )
 })
 
+const remainingBalance = computed(() => {
+  const paidAmount = parseFloat(form.paid_amount?.toString() || '0') || 0
+  return Math.max(0, totalAmount.value - paidAmount)
+})
+
 // Methods
 const formatCurrency = (amount: number) => {
   return amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
@@ -316,6 +363,9 @@ const addItem = () => {
     price: 0,
   })
 }
+const isFormLocked = computed(() => {
+  return !form.supplier || !form.inventory
+})
 
 const onProductSelect = (item) => {
   const selected = products.value.find((p) => p.id === Number(item.product))
@@ -435,6 +485,8 @@ const handleSubmit = async () => {
     payment_method: form.payment_method,
     payment_status: form.payment_status,
     discount: Number(form.discount) || 0,
+    paid_amount:
+      form.payment_status !== 'FULL' ? Number(form.paid_amount || 0) : Number(totalAmount.value),
     items: validItems.map((i) => ({
       product: Number(i.product),
       quantity: Number(i.quantity),

@@ -513,6 +513,20 @@ const columns: TableColumn[] = [
       return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 text-xs">${count}</span>`
     },
   },
+   {
+    key: 'sale_date',
+    label: 'Sale Date',
+    width: 'w-2/12',
+    render: (value: string) => {
+      if (!value) return '-'
+      return new Date(value).toLocaleDateString('en-PK', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      })
+    },
+    sortable: true,
+  },
 ]
 
 const baseActions: TableAction[] = [

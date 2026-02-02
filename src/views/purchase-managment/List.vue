@@ -375,11 +375,7 @@ const columns: TableColumn[] = [
     label: 'Supplier',
     width: 'w-2/10',
   },
-  {
-    key: 'purchase_date',
-    label: 'Date',
-    width: 'w-2/10',
-  },
+ 
   {
     key: 'items',
     label: 'Product',
@@ -414,6 +410,11 @@ const columns: TableColumn[] = [
         : value === 'PARTIAL'
           ? '<span class="text-yellow-600 font-medium">Partial</span>'
           : '<span class="text-red-500 font-medium">Pending/Due</span>',
+  },
+   {
+    key: 'purchase_date',
+    label: 'Date',
+    width: 'w-2/10',
   },
 ]
 

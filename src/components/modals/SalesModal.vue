@@ -85,7 +85,10 @@
               </p>
             </div>
           </div>
-
+<div
+  :class="isSaleFormLocked ? 'opacity-50 pointer-events-none' : ''"
+>
+          <!-- Items Table -->
           <ItemTable
             title="Sale Items"
             :items="form.items"
@@ -297,7 +300,9 @@
               {{ isEdit ? 'Update Sale' : 'Create Sale' }}
             </button>
           </div>
+          </div>
         </form>
+      
       </div>
     </div>
 
@@ -515,6 +520,9 @@ const removeItem = (index: number) => {
     form.items.splice(index, 1)
   }
 }
+const isSaleFormLocked = computed(() => {
+  return !(Boolean(form.customer_id) && Boolean(form.inventory_id))
+})
 
 // Handle inventory change with warning
 const handleInventoryChange = (event: Event) => {
