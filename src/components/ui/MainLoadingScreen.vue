@@ -1,169 +1,64 @@
 <template>
-  <div v-if="isLoading" class="fixed inset-0 z-50 flex items-center justify-center bg-white dark:bg-boxdark">
-    <!-- Loading Container -->
-    <div class="flex flex-col items-center justify-center space-y-6">
-      <!-- Logo/Brand Area -->
-      <div class="mb-4">
-        <div class="flex items-center space-x-3">
-          <!-- You can replace this with your actual logo -->
-          <div class="h-10 w-10 rounded-lg bg-primary flex items-center justify-center">
-            <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-            </svg>
+  <Transition name="fade">
+    <div
+      v-if="isLoading"
+      class="fixed inset-0 z-99999 flex items-center justify-center bg-white dark:bg-gray-900"
+    >
+      <div class="text-center">
+        <!-- Agriculture-themed animated loader -->
+        <div class="relative inline-flex items-center justify-center mb-6">
+          <div class="relative">
+            <!-- Outer rotating circle -->
+            <div class="w-20 h-20 border-4 border-brand-100 dark:border-brand-900 rounded-full animate-spin border-t-brand-600"></div>
+
+            <!-- Inner leaf icon -->
+            <div class="absolute inset-0 flex items-center justify-center">
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-pulse">
+                <path d="M16 4C16 4 8 8 8 16C8 20 10 24 16 26C22 24 24 20 24 16C24 8 16 4 16 4Z" fill="#16a34a" fill-opacity="0.2"/>
+                <path d="M16 6C12 8 10 12 10 16C10 18.5 11.5 21 16 23C20.5 21 22 18.5 22 16C22 12 20 8 16 6Z" fill="#16a34a"/>
+                <path d="M16 9V21M16 11L13 14M16 13L19 16M16 16L13 19M16 19L19 21" stroke="white" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+                <circle cx="16" cy="12" r="1" fill="white" opacity="0.9"/>
+                <circle cx="16" cy="16" r="1" fill="white" opacity="0.9"/>
+                <circle cx="16" cy="20" r="1" fill="white" opacity="0.9"/>
+              </svg>
+            </div>
           </div>
-          <h1 class="text-2xl font-bold text-black dark:text-white">TailAdmin</h1>
+        </div>
+
+        <!-- Loading text -->
+        <div class="space-y-2 animate-fadeIn">
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            Loading FMS-SMS
+          </h2>
+          <p class="text-sm text-gray-500 dark:text-gray-400">
+            Preparing your dashboard...
+          </p>
+        </div>
+
+        <!-- Progress dots -->
+        <div class="flex items-center justify-center gap-2 mt-6">
+          <span class="w-2 h-2 rounded-full bg-brand-600 animate-bounce" style="animation-delay: 0ms"></span>
+          <span class="w-2 h-2 rounded-full bg-brand-600 animate-bounce" style="animation-delay: 150ms"></span>
+          <span class="w-2 h-2 rounded-full bg-brand-600 animate-bounce" style="animation-delay: 300ms"></span>
         </div>
       </div>
-
-      <!-- Loading Spinner -->
-      <div class="relative">
-        <div class="h-16 w-16 rounded-full border-4 border-stroke dark:border-strokedark"></div>
-        <div class="absolute top-0 h-16 w-16 animate-spin rounded-full border-4 border-transparent border-t-primary"></div>
-      </div>
-
-      <!-- Loading Text -->
-      <div class="text-center">
-        <h2 class="text-lg font-semibold text-black dark:text-white mb-2">
-          {{ loadingText }}
-        </h2>
-        <p class="text-sm text-body dark:text-bodydark max-w-xs">
-          Please wait while we authenticate your session and load your dashboard.
-        </p>
-      </div>
-
-      <!-- Progress Dots -->
-      <div class="flex space-x-1">
-        <div
-          v-for="dot in 3"
-          :key="dot"
-          class="h-2 w-2 rounded-full bg-primary animate-pulse"
-          :style="{ animationDelay: `${(dot - 1) * 0.2}s` }"
-        ></div>
-      </div>
     </div>
-
-    <!-- Timeout Message -->
-    <div
-      v-if="showTimeoutMessage"
-      class="absolute bottom-10 left-1/2 transform -translate-x-1/2 max-w-md mx-auto"
-    >
-      <div class="bg-warning/10 border border-warning rounded-lg p-4 text-center">
-        <p class="text-sm text-warning mb-2">Taking longer than usual...</p>
-        <button
-          @click="handleRetry"
-          class="text-xs text-primary hover:text-primary/80 underline"
-        >
-          Retry Connection
-        </button>
-      </div>
-    </div>
-  </div>
+  </Transition>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { ref, onMounted } from 'vue'
+import { useUserStore } from '@/stores/user'
 
-// Props
-interface Props {
-  isLoading: boolean
-  timeoutDuration?: number // in milliseconds, default 15000 (15 seconds)
-  onRetry?: () => void
-}
+const userStore = useUserStore()
+const isLoading = ref(true)
 
-const props = withDefaults(defineProps<Props>(), {
-  timeoutDuration: 15000,
-  onRetry: () => {}
-})
-
-// Emits
-const emit = defineEmits<{
-  retry: []
-  timeout: []
-}>()
-
-// Reactive data
-const loadingText = ref('Authenticating...')
-const showTimeoutMessage = ref(false)
-const timeoutTimer = ref<number | null>(null)
-const textTimer = ref<number | null>(null)
-
-// Loading text rotation
-const loadingTexts = [
-  'Authenticating...',
-  'Loading user data...',
-  'Setting up dashboard...',
-  'Almost ready...'
-]
-let textIndex = 0
-
-// Methods
-const rotateLoadingText = (): void => {
-  textIndex = (textIndex + 1) % loadingTexts.length
-  loadingText.value = loadingTexts[textIndex]
-}
-
-const handleRetry = (): void => {
-  showTimeoutMessage.value = false
-  resetTimers()
-  startTimers()
-  emit('retry')
-  if (props.onRetry) {
-    props.onRetry()
-  }
-}
-
-const startTimers = (): void => {
-  // Text rotation timer
-  textTimer.value = setInterval(rotateLoadingText, 2000)
-
-  // Timeout timer
-  timeoutTimer.value = setTimeout(() => {
-    showTimeoutMessage.value = true
-    emit('timeout')
-  }, props.timeoutDuration)
-}
-
-const resetTimers = (): void => {
-  if (textTimer.value) {
-    clearInterval(textTimer.value)
-    textTimer.value = null
-  }
-  if (timeoutTimer.value) {
-    clearTimeout(timeoutTimer.value)
-    timeoutTimer.value = null
-  }
-}
-
-// Lifecycle
-onMounted(() => {
-  if (props.isLoading) {
-    startTimers()
-  }
-})
-
-onUnmounted(() => {
-  resetTimers()
-})
-
-// Watch for loading state changes
-const isLoadingComputed = computed(() => props.isLoading)
-let previousLoading = props.isLoading
-
-// Manual watcher since we can't use watch in setup without importing it
 const checkLoadingState = () => {
-  if (isLoadingComputed.value !== previousLoading) {
-    if (isLoadingComputed.value) {
-      resetTimers()
-      startTimers()
-      showTimeoutMessage.value = false
-      textIndex = 0
-      loadingText.value = loadingTexts[0]
-    } else {
-      resetTimers()
-    }
-    previousLoading = isLoadingComputed.value
+  if (userStore.isReady) {
+    isLoading.value = false
+  } else {
+    requestAnimationFrame(checkLoadingState)
   }
-  requestAnimationFrame(checkLoadingState)
 }
 
 onMounted(() => {
@@ -172,7 +67,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Custom animations for TailAdmin theme */
+/* Custom animations for FMS-SMS theme */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -188,21 +83,21 @@ onMounted(() => {
   animation: fadeIn 0.5s ease-out;
 }
 
-/* Ensure consistent styling with TailAdmin theme */
+/* Green theme colors */
 .bg-primary {
-  background-color: #3c50e0;
+  background-color: #16a34a;
 }
 
 .text-primary {
-  color: #3c50e0;
+  color: #16a34a;
 }
 
 .border-primary {
-  border-color: #3c50e0;
+  border-color: #16a34a;
 }
 
 .border-t-primary {
-  border-top-color: #3c50e0;
+  border-top-color: #16a34a;
 }
 
 .bg-stroke {
@@ -239,5 +134,15 @@ onMounted(() => {
 
 .border-warning {
   border-color: #fbbf24;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 </style>
