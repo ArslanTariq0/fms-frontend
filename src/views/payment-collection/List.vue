@@ -23,20 +23,19 @@
         @page-size-change="tableData.changePageSize"
       >
         <template #actions>
-         <button
-  @click="openCreateModal"
-  class="px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition-colors"
->
-  <span class="mr-2">+</span>
-  Add   Payment
-</button>
-
+          <button
+            @click="openCreateModal"
+            class="px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition-colors"
+          >
+            <span class="mr-2">+</span>
+            Add Payment
+          </button>
         </template>
       </DataTable>
 
       <!-- Create/Edit Modal -->
       <ProductCatalogsModal
-        v-if="showModal "
+        v-if="showModal"
         :payment="selectedpayment"
         :is-edit="isEditMode"
         @close="closeModal"
@@ -69,8 +68,6 @@ const toast = useToast()
 const currentPageTitle = ref('Payment Collections')
 const showPermissionDenied = ref(false)
 
-
-
 const {
   data,
   loading,
@@ -82,26 +79,25 @@ const {
   refresh,
   changePageSize,
 } = useDataTable<Payment>({
- fetchData: async (params) => {
-  try {
-    const response = await PaymentService.getAll(params)
-    return {
-      results: response.results,
-      count: response.count,
-      total_pages: response.total_pages,
+  fetchData: async (params) => {
+    try {
+      const response = await PaymentService.getAll(params)
+      return {
+        results: response.results,
+        count: response.count,
+        total_pages: response.total_pages,
+      }
+    } catch (error) {
+      toast.error('Failed to load Payments')
+      return {
+        // results: [],
+        // count: 0,
+        results: dummyPayments,
+        count: dummyPayments.length,
+        total_pages: 0,
+      }
     }
-  } catch (error) {
-    toast.error('Failed to load Payments')
-    return {
-      // results: [],
-      // count: 0,
-       results: dummyPayments,
-      count: dummyPayments.length,
-      total_pages: 0,
-    }
-  }
-},
-
+  },
 })
 
 const tableData = {
@@ -142,8 +138,6 @@ const dummyPayments = [
 const showModal = ref(false)
 const selectedpayment = ref<Payment | null>(null)
 const isEditMode = computed(() => selectedpayment.value !== null)
-
-
 
 // Payment Collection Table Columns
 const paymentColumns: TableColumn[] = [
@@ -193,10 +187,6 @@ const paymentColumns: TableColumn[] = [
   },
 ]
 
-
-
-
-
 const baseActions: TableAction[] = [
   {
     label: 'Edit',
@@ -210,7 +200,6 @@ const baseActions: TableAction[] = [
 const filteredActions = computed(() => {
   return [...baseActions]
 })
-
 
 // Modified refresh handler to prevent duplicate calls
 const handleRefresh = () => {
@@ -229,7 +218,6 @@ const openEditModal = (payment: Payment) => {
   selectedPayment.value = payment
   showModal.value = true
 }
-
 
 const closeModal = () => {
   showModal.value = false

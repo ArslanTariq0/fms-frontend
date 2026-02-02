@@ -34,7 +34,25 @@
           </div>
         </div>
       </div>
-
+<!-- Other Info -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+          <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">Supplier</div>
+          <div class="text-base font-semibold text-gray-900 dark:text-white">{{ purchase.supplier_name || '-' }}</div>
+        </div>
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+          <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">Inventory</div>
+          <div class="text-base font-semibold text-gray-900 dark:text-white">{{ purchase.inventory_name || '-' }}</div>
+        </div>
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+          <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">Payment Method</div>
+          <div class="text-base font-semibold text-gray-900 dark:text-white">{{ formatPaymentMethod(purchase.payment_method) }}</div>
+        </div>
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+          <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">Payment Status</div>
+          <div class="text-base font-semibold" :class="getStatusTextClass(purchase.payment_status)">{{ formatPaymentStatus(purchase.payment_status) }}</div>
+        </div>
+      </div>
       <!-- Subtotal, Discount, Total -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
@@ -84,38 +102,78 @@
         </table>
       </div>
 
-      <!-- Other Info -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-          <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">Supplier</div>
-          <div class="text-base font-semibold text-gray-900 dark:text-white">{{ purchase.supplier_name || '-' }}</div>
-        </div>
-        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-          <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">Inventory</div>
-          <div class="text-base font-semibold text-gray-900 dark:text-white">{{ purchase.inventory_name || '-' }}</div>
-        </div>
-        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-          <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">Payment Method</div>
-          <div class="text-base font-semibold text-gray-900 dark:text-white">{{ formatPaymentMethod(purchase.payment_method) }}</div>
-        </div>
-        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-          <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">Payment Status</div>
-          <div class="text-base font-semibold" :class="getStatusTextClass(purchase.payment_status)">{{ formatPaymentStatus(purchase.payment_status) }}</div>
-        </div>
-      </div>
+      <!-- Purchase Payments -->
+<div
+  v-if="purchase.payments && purchase.payments.length"
+  class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 overflow-x-auto"
+>
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+      Payments History
+    </h2>
 
-      <!-- Back Button -->
-      <div class="flex justify-end">
-        <button
-          @click="goBack"
-          class="px-6 py-2.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-lg font-medium transition-colors flex items-center gap-2"
+    <!-- Add Payment Button -->
+    <button
+      v-if="remainingAmount > 0"
+      @click="addPayment"
+      class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition"
+    >
+      + Add Payment
+    </button>
+  </div>
+
+  <table class="w-full">
+    <thead class="bg-gray-50 dark:bg-gray-900">
+      <tr>
+        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">#</th>
+        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">
+          Paid
+        </th>
+        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">
+          Remaining
+        </th>
+        <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">
+          Method
+        </th>
+        <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">
+          Status
+        </th>
+      </tr>
+    </thead>
+
+    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+      <tr
+        v-for="(payment, index) in purchase.payments"
+        :key="payment.id"
+        class="hover:bg-gray-50 dark:hover:bg-gray-700"
+      >
+        <td class="px-4 py-3 text-sm">{{ index + 1 }}</td>
+        <td class="px-4 py-3 text-sm">
+          {{ formatDate(payment.payment_date) }}
+        </td>
+        <td class="px-4 py-3 text-sm text-right text-green-600">
+          Rs {{ formatCurrency(Number(payment.amount_paid)) }}
+        </td>
+        <td class="px-4 py-3 text-sm text-right text-red-600">
+          Rs {{ formatCurrency(Number(payment.remaining_amount)) }}
+        </td>
+        <td class="px-4 py-3 text-sm text-center">
+          {{ formatPaymentMethod(payment.payment_method) }}
+        </td>
+        <td
+          class="px-4 py-3 text-sm text-center font-semibold"
+          :class="getStatusTextClass(payment.payment_status)"
         >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-          Back to List
-        </button>
-      </div>
+          {{ formatPaymentStatus(payment.payment_status) }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+
+      
 
     </div>
   </AdminLayout>
@@ -152,6 +210,28 @@ const formatDate = (dateString: string) => {
   if (!dateString) return '-'
   return new Date(dateString).toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' })
 }
+import { computed } from 'vue'
+
+const remainingAmount = computed(() => {
+  // agar backend remaining_amount bhejta hai
+  if (purchase.value?.reaming_amount?.length) {
+    return Number(purchase.value.reaming_amount[0])
+  }
+
+  // agar payments hain, last payment se remaining lo
+  if (purchase.value?.payments?.length) {
+    const lastPayment =
+      purchase.value.payments[purchase.value.payments.length - 1]
+    return Number(lastPayment.remaining_amount || 0)
+  }
+
+  // FULL payment ho
+  if (purchase.value?.payment_status === 'FULL') {
+    return 0
+  }
+
+  return 0
+})
 
 const formatCurrency = (amount: number) => {
   if (!amount) return '0.00'

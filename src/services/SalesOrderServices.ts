@@ -31,7 +31,11 @@ export class SalesService {
     return response.data
   }
   static async getById(id: number): Promise<Sales> {
-    const response = await api.get(`${this.baseUrl}/${id}/`)
+     const response = await api.get(`/api/sale-detail/${id}`)
+    return response.data
+  }
+  static async addPayment(data: SalePaymentData): Promise<any> {
+    const response = await api.post('/api/sale-payments/', data)
     return response.data
   }
 

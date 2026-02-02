@@ -67,6 +67,42 @@
         </div>
       </div>
 
+      <!-- Other Info -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+          <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">
+            Customer
+          </div>
+          <div class="text-base font-semibold text-gray-900 dark:text-white">
+            {{ sale.customer_name || 'Walk-in' }}
+          </div>
+        </div>
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+          <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">
+            Inventory
+          </div>
+          <div class="text-base font-semibold text-gray-900 dark:text-white">
+            {{ sale.inventory_name || '-' }}
+          </div>
+        </div>
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+          <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">
+            Payment Method
+          </div>
+          <div class="text-base font-semibold text-gray-900 dark:text-white">
+            {{ formatPaymentMethod(sale.payment_method) }}
+          </div>
+        </div>
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+          <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">
+            Payment Status
+          </div>
+          <div class="text-base font-semibold" :class="getStatusTextClass(sale.payment_status)">
+            {{ formatPaymentStatus(sale.payment_status) }}
+          </div>
+        </div>
+      </div>
+
       <!-- Subtotal & Discount -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
@@ -149,59 +185,165 @@
           </tbody>
         </table>
       </div>
+      <!-- Payments Section -->
+      <div
+        class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 overflow-x-auto"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Payments</h2>
 
-      <!-- Other Info -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-          <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">
-            Customer
-          </div>
-          <div class="text-base font-semibold text-gray-900 dark:text-white">
-            {{ sale.customer_name || 'Walk-in' }}
-          </div>
+          <button
+            @click="openPaymentModal"
+            :disabled="!customerBalance || customerBalance <= 0"
+            :class="[
+              'px-4 py-2 rounded-lg text-sm font-medium transition-colors',
+              customerBalance && customerBalance > 0
+                ? 'bg-blue-600 text-white hover:bg-blue-700'
+                : 'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed',
+            ]"
+          >
+            Add Payment
+          </button>
         </div>
-        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-          <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">
-            Inventory
-          </div>
-          <div class="text-base font-semibold text-gray-900 dark:text-white">
-            {{ sale.inventory_name || '-' }}
-          </div>
-        </div>
-        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-          <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">
-            Payment Method
-          </div>
-          <div class="text-base font-semibold text-gray-900 dark:text-white">
-            {{ formatPaymentMethod(sale.payment_method) }}
-          </div>
-        </div>
-        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-          <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">
-            Payment Status
-          </div>
-          <div class="text-base font-semibold" :class="getStatusTextClass(sale.payment_status)">
-            {{ formatPaymentStatus(sale.payment_status) }}
-          </div>
-        </div>
+
+        <table class="w-full">
+          <thead class="bg-gray-50 dark:bg-gray-900">
+            <tr>
+              <th class="px-4 py-2 text-left text-xs uppercase">Date</th>
+              <th class="px-4 py-2 text-left text-xs uppercase">Method</th>
+              <th class="px-4 py-2 text-right text-xs uppercase">Paid</th>
+              <th class="px-4 py-2 text-right text-xs uppercase">Remaining</th>
+              <th class="px-4 py-2 text-center text-xs uppercase">Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr v-for="payment in sale.payments" :key="payment.id" class="border-t">
+              <td class="px-4 py-2">{{ formatDate(payment.payment_date) }}</td>
+              <td class="px-4 py-2">{{ formatPaymentMethod(payment.payment_method) }}</td>
+              <td class="px-4 py-2 text-right text-green-600">
+                Rs {{ formatCurrency(Number(payment.amount_paid)) }}
+              </td>
+              <td class="px-4 py-2 text-right text-red-600">
+                Rs {{ formatCurrency(Number(payment.remaining_amount)) }}
+              </td>
+              <td class="px-4 py-2 text-center">
+                {{ formatPaymentStatus(payment.payment_status) }}
+              </td>
+            </tr>
+
+            <tr v-if="!sale.payments || !sale.payments.length">
+              <td colspan="5" class="text-center py-4 text-gray-500">No payments recorded yet</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
+    </div>
 
-      <!-- Back Button -->
-      <div class="flex justify-end">
-        <button
-          @click="goBack"
-          class="px-6 py-2.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-lg font-medium transition-colors flex items-center gap-2"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M10 19l-7-7m0 0l7-7m-7 7h18"
+    <!-- Payment Modal -->
+    <div
+      v-if="showPaymentModal"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+      @click.self="closePaymentModal"
+    >
+      <div
+        class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full mx-4 p-6"
+        @click.stop
+      >
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Add Payment</h3>
+          <button
+            @click="closePaymentModal"
+            class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <form @submit.prevent="submitPayment" class="space-y-4">
+          <!-- Payment Date -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Payment Date
+            </label>
+            <input
+              type="date"
+              v-model="paymentForm.payment_date"
+              required
+              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
             />
-          </svg>
-          Back to List
-        </button>
+          </div>
+
+          <!-- Amount Paid -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Amount to Pay
+            </label>
+            <div class="relative">
+              <span
+                class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400"
+              >
+                Rs
+              </span>
+              <input
+                type="number"
+                v-model="paymentForm.amount_paid"
+                step="0.01"
+                min="0.01"
+                :max="customerBalance"
+                required
+                placeholder="0.00"
+                class="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+              />
+            </div>
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              Maximum: Rs {{ formatCurrency(customerBalance || 0) }}
+            </p>
+          </div>
+
+          <!-- Payment Method -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Payment Method
+            </label>
+            <select
+              v-model="paymentForm.payment_method"
+              required
+              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+            >
+              <option value="CASH">Cash</option>
+              <option value="CARD">Card</option>
+              <option value="BANK_TRANSFER">Bank Transfer</option>
+              <option value="CHEQUE">Cheque</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex gap-3 pt-4">
+            <button
+              type="button"
+              @click="closePaymentModal"
+              class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              :disabled="submittingPayment"
+              class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              {{ submittingPayment ? 'Adding...' : 'Add Payment' }}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </AdminLayout>
@@ -214,10 +356,21 @@ import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import { SalesService } from '@/services/SalesOrderServices'
 import { CustomerService } from '@/services/CustomerService'
+import { useToast } from '@/composables/useToast'
+
+const toast = useToast()
+
 const route = useRoute()
 const router = useRouter()
 const sale = ref<any>({})
 const loading = ref(true)
+const showPaymentModal = ref(false)
+const paymentForm = ref({
+  payment_date: new Date().toISOString().split('T')[0],
+  amount_paid: '',
+  payment_method: 'CASH',
+})
+const submittingPayment = ref(false)
 
 onMounted(async () => {
   const saleId = route.params.id
@@ -258,6 +411,61 @@ const fetchCustomerBalance = async (customerId: number) => {
     console.error('Customer balance error', e)
   }
 }
+
+const openPaymentModal = () => {
+  if (customerBalance.value && customerBalance.value > 0) {
+    showPaymentModal.value = true
+    // Reset form
+    paymentForm.value = {
+      payment_date: new Date().toISOString().split('T')[0],
+      amount_paid: '',
+      payment_method: 'CASH',
+    }
+  }
+}
+
+const closePaymentModal = () => {
+  showPaymentModal.value = false
+}
+
+const submitPayment = async () => {
+  try {
+    submittingPayment.value = true
+
+    const amount = parseFloat(paymentForm.value.amount_paid)
+    const payload = {
+      sale: sale.value.id,
+      payment_date: paymentForm.value.payment_date,
+      amount_paid: amount,
+      payment_method: paymentForm.value.payment_method,
+    }
+
+    await SalesService.addPayment(payload)
+
+    // ✅ Deduct the amount from available balance immediately
+    if (customerBalance.value !== null) {
+      customerBalance.value -= amount
+    }
+
+    // Reload sale data to show updated payments (optional, can keep for accuracy)
+    const res = await SalesService.getById(Number(sale.value.id))
+    sale.value = res
+
+    closePaymentModal()
+    toast.success('Payment added successfully!')
+  } catch (error: any) {
+    console.error('Error adding payment:', error)
+    const message =
+      error.response?.data?.non_field_errors?.[0] ||
+      error.response?.data?.message ||
+      'Failed to add payment. Please try again.'
+
+    toast.error(message)
+  } finally {
+    submittingPayment.value = false
+  }
+}
+
 
 const formatCurrency = (amount: number) => {
   if (!amount) return '0.00'
