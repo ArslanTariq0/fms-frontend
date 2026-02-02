@@ -10,7 +10,7 @@ export interface PaymentFilters {
   page_size?: number
 }
 
-export class SalesService {
+export class PaymentService {
   private static readonly baseUrl = '/api/sales-orders'
 
   static async getAll(filters:PaymentFilters = {}): Promise<PaginatedResponse<Payment>> {
