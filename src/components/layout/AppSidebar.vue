@@ -215,39 +215,39 @@ const menuGroups = [
         name: 'Products',
         icon: ProductsIcon,
         path: '/product-catalogs',
-        
+
       },
       {
         name: 'Suppliers',
         icon: UsersIcon,
         path: '/suppliers',
-        
+
       },
       {
         name: 'Inventory',
         icon: InventoryIcon,
         path: '/inventory',
-        
+
       },
       {
         name: 'Customers',
         icon: TeamsIcon,
         path: '/customers',
-        
+
       },
       {
         name: 'Sales',
         icon: SalesIcon,
         path: '/sales',
-        
+
       },
       {
         name: 'Purchases',
         icon: PurchaseIcon,
         path: '/purchases',
-        
+
       },
-     
+
     ],
   },
 ]
