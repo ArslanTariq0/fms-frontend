@@ -78,7 +78,7 @@
 
           <!-- Address -->
           <div>
-            <label class="block text-sm font-medium mb-1">Address *</label>
+            <label class="block text-sm font-medium mb-1">Address</label>
             <textarea
               v-model="form.address"
               rows="2"

@@ -96,13 +96,18 @@
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Unit *
             </label>
-            <input
+
+            <select
               v-model="form.unit_of_measure"
-              type="text"
-              placeholder="kg, litre, packet"
               :disabled="form.processing"
               :class="inputClasses('unit_of_measure')"
-            />
+            >
+              <option value="" disabled>Select unit</option>
+              <option value="kg">Kg</option>
+              <option value="litre">Litre</option>
+              <option value="packet">Packet</option>
+            </select>
+
             <p
               v-if="form.hasError('unit_of_measure')"
               class="mt-1 text-xs text-red-600 dark:text-red-400"
@@ -111,45 +116,6 @@
             </p>
           </div>
 
-          <!-- Price -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Price *
-            </label>
-            <input
-              v-model="form.product_price"
-              type="number"
-              :disabled="form.processing"
-              :class="inputClasses('product_price')"
-            />
-            <p
-              v-if="form.hasError('product_price')"
-              class="mt-1 text-xs text-red-600 dark:text-red-400"
-            >
-              {{ form.getError('product_price') }}
-            </p>
-          </div>
-          <!-- QUANTITY  -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Initial Quantity *
-            </label>
-            <input
-              v-model.number="form.quantity"
-              type="number"
-              min="0"
-              step="1"
-              :disabled="form.processing"
-              :class="inputClasses('quantity')"
-              placeholder="Enter initial stock quantity"
-            />
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              Initial stock quantity when creating product
-            </p>
-            <p v-if="form.hasError('quantity')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('quantity') }}
-            </p>
-          </div>
           <!-- Status -->
           <div class="flex items-center gap-2">
             <input type="checkbox" v-model="form.is_active" :disabled="form.processing" />
@@ -289,18 +255,17 @@ const handleSubmit = async (): Promise<void> => {
     form.errors.clear()
     form.processing = true
 
-   const payload: any = {
-  product_name: form.product_name,
-  product_category: form.product_category,
-  unit_of_measure: form.unit_of_measure,
-  product_price: form.product_price,
-  is_active: form.is_active,
-}
+    const payload: any = {
+      product_name: form.product_name,
+      product_category: form.product_category,
+      unit_of_measure: form.unit_of_measure,
 
-if (!isEdit.value) {
-  payload.quantity = form.quantity
-}
+      is_active: form.is_active,
+    }
 
+    if (!isEdit.value) {
+      payload.quantity = form.quantity
+    }
 
     let result: ProductCatalog
 
@@ -312,26 +277,26 @@ if (!isEdit.value) {
 
     handleFormSuccess(result)
   } catch (error: any) {
-   if (error.response?.data) {
-  const errors = error.response.data
+    if (error.response?.data) {
+      const errors = error.response.data
 
-  // 🔥 CASE 1: backend returned array
-  if (Array.isArray(errors)) {
-    toast.error(errors.join(', '))
-    return
-  }
+      // 🔥 CASE 1: backend returned array
+      if (Array.isArray(errors)) {
+        toast.error(errors.join(', '))
+        return
+      }
 
-  // CASE 2: backend returned object
-  form.errors.record(errors)
+      // CASE 2: backend returned object
+      form.errors.record(errors)
 
-  if (errors.non_field_errors) {
-    toast.error(
-      Array.isArray(errors.non_field_errors)
-        ? errors.non_field_errors.join(', ')
-        : errors.non_field_errors,
-    )
-  }
-}
+      if (errors.non_field_errors) {
+        toast.error(
+          Array.isArray(errors.non_field_errors)
+            ? errors.non_field_errors.join(', ')
+            : errors.non_field_errors,
+        )
+      }
+    }
   } finally {
     form.processing = false
   }

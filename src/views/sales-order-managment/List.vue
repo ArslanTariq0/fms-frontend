@@ -2,6 +2,12 @@
   <AdminLayout>
     <PageBreadcrumb :pageTitle="currentPageTitle" />
     <div class="space-y-5 sm:space-y-6">
+      <FilterBar
+        :filter-config="filterConfig"
+        :quick-date-filters="quickDateFilters"
+        @filters-changed="handleFiltersChanged"
+        @clear-filters="handleClearFilters"
+      />
       <DataTable
         title="Sales and Orders"
         :columns="columns"
@@ -330,13 +336,17 @@ import SalesModal from '@/components/modals/SalesModal.vue'
 import ModelPermissionDenied from '@/components/common/ModelPermissionDenied.vue'
 import { useToast } from '@/composables/useToast'
 import { SalesHistoryService } from '@/services/SaleHistoryService'
+import FilterBar from '@/components/common/FilterBar.vue'
+import { useSalesFilters } from '@/composables/useSaleFilters'
+
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
 const toast = useToast()
-
+const { filterConfig, quickDateFilters, transformFiltersForAPI } = useSalesFilters()
 const currentPageTitle = ref('Sales Orders Management')
 const showPermissionDenied = ref(false)
+const currentFilters = ref<Record<string, any>>({})
 
 // Table setup
 const {
@@ -352,7 +362,19 @@ const {
 } = useDataTable<Sales>({
   fetchData: async (params) => {
     try {
-      const response = await SalesService.getAll(params)
+      // Transform filters before merging
+      const apiFilters = transformFiltersForAPI(currentFilters.value)
+
+      // Merge params with filters
+      const requestParams = {
+        ...params,
+        ...apiFilters,
+      }
+
+      console.log('🚀 API Request Params:', requestParams)
+
+      const response = await SalesService.getAll(requestParams)
+
       return {
         results: response.results,
         count: response.count,
@@ -368,7 +390,6 @@ const {
     }
   },
 })
-
 const tableData = {
   data,
   loading,
@@ -379,6 +400,18 @@ const tableData = {
   handleSort,
   refresh,
   changePageSize,
+}
+
+const handleFiltersChanged = (filters: Record<string, any>) => {
+  currentFilters.value = filters
+  tableData.goToPage(1) // reset page
+  tableData.refresh()
+}
+
+const handleClearFilters = () => {
+  currentFilters.value = {}
+  tableData.goToPage(1)
+  tableData.refresh()
 }
 
 // Modal state
@@ -513,7 +546,7 @@ const columns: TableColumn[] = [
       return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 text-xs">${count}</span>`
     },
   },
-   {
+  {
     key: 'sale_date',
     label: 'Sale Date',
     width: 'w-2/12',
