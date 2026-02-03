@@ -78,8 +78,9 @@
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">#</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Product</th>
               <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Quantity</th>
-              
+
               <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Unit Price</th>
+              <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Remaining Qty</th>
               <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Total</th>
             </tr>
           </thead>
@@ -88,8 +89,9 @@
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{{ index + 1 }}</td>
               <td class="px-6 py-4 text-sm text-gray-900 dark:text-white">{{ item.product_name }}</td>
               <td class="px-6 py-4 text-center text-sm text-gray-900 dark:text-white">{{ item.quantity }}</td>
-             
+
               <td class="px-6 py-4 text-right text-sm text-gray-900 dark:text-white">Rs {{ formatCurrency(item.price) }}</td>
+              <td class="px-6 py-4 text-right text-sm text-gray-900 dark:text-white">{{ item.remaining_quantity }}</td>
               <td class="px-6 py-4 text-right text-sm font-bold text-gray-900 dark:text-white">Rs {{ formatCurrency(item.quantity * item.price) }}</td>
             </tr>
           </tbody>
@@ -173,7 +175,7 @@
 </div>
 
 
-      
+
 
     </div>
   </AdminLayout>

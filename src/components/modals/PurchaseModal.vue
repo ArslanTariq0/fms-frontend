@@ -103,7 +103,7 @@
               </template>
             </ItemTable>
 
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-2 gap-4 mt-5">
               <!-- Purchase Date -->
               <div>
                 <label class="block text-sm font-small text-gray-700 dark:text-gray-300 mb-1">
@@ -173,8 +173,8 @@
 
                 <input
                   type="number"
-                  v-model.number="form.paid_amount"
-                  :class="inputClasses('paid_amount')"
+                  v-model.number="form.amount_paid"
+                  :class="inputClasses('amount_paid')"
                   placeholder="Amount paid"
                   min="0"
                   step="0.01"
@@ -183,10 +183,10 @@
                 />
 
                 <p
-                  v-if="form.hasError('paid_amount')"
+                  v-if="form.hasError('amount_paid')"
                   class="mt-1 text-xs text-red-600 dark:text-red-400"
                 >
-                  {{ form.getError('paid_amount') }}
+                  {{ form.getError('amount_paid') }}
                 </p>
               </div>
               <!-- Remaining Amount -->
@@ -204,7 +204,7 @@
             </div>
 
             <!-- Summary -->
-            <div class="border-t dark:border-gray-700 pt-4 space-y-3">
+            <div class="border-t dark:border-gray-700 pt-4 space-y-3 mt-5">
               <div class="grid grid-cols-2 gap-4">
                 <div class="flex justify-between mt-3">
                   <span class="font-medium">Subtotal:</span>
@@ -305,6 +305,7 @@ const form = reactive(
       discount: 0,
       payment_method: 'CASH',
       payment_status: 'FULL',
+      amount_paid: 0,
     },
     {
       resetOnSuccess: false,
@@ -346,15 +347,15 @@ const isSubmittingDisabled = computed(() => {
   )
 })
 
-const remainingBalance = computed(() => {
-  const paidAmount = parseFloat(form.paid_amount?.toString() || '0') || 0
-  return Math.max(0, totalAmount.value - paidAmount)
-})
-
 // Methods
 const formatCurrency = (amount: number) => {
   return amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
 }
+
+const remainingBalance = computed(() => {
+  const paid = parseFloat(form.amount_paid.toString()) || 0
+  return Math.max(0, totalAmount.value - paid)
+})
 
 const addItem = () => {
   form.items.push({
@@ -485,8 +486,7 @@ const handleSubmit = async () => {
     payment_method: form.payment_method,
     payment_status: form.payment_status,
     discount: Number(form.discount) || 0,
-    paid_amount:
-      form.payment_status !== 'FULL' ? Number(form.paid_amount || 0) : Number(totalAmount.value),
+    amount_paid:form.amount_paid,
     items: validItems.map((i) => ({
       product: Number(i.product),
       quantity: Number(i.quantity),

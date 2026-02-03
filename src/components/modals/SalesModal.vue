@@ -115,7 +115,7 @@
               </svg>
             </template>
           </ItemTable>
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-2 gap-4 mt-5">
             <div>
               <label class="block text-sm font-small text-gray-700 dark:text-gray-300 mb-1">
                 Sale Date *
@@ -158,8 +158,28 @@
           </div>
 
           <!-- Payment Method & Status -->
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-2 gap-4" >
             <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Payment Status *
+              </label>
+              <select
+                v-model="form.payment_status"
+                :class="inputClasses('payment_status')"
+                :disabled="form.processing"
+              >
+                <option value="FULL">Full Payment</option>
+                <option value="PARTIAL">Partial Payment</option>
+                <option value="PENDING">Pending</option>
+              </select>
+              <p
+                v-if="form.hasError('payment_status')"
+                class="mt-1 text-xs text-red-600 dark:text-red-400"
+              >
+                {{ form.getError('payment_status') }}
+              </p>
+            </div>
+            <div v-if="form.payment_status=='PARTIAL'">
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Payment Method *
               </label>
@@ -181,27 +201,6 @@
                 {{ form.getError('payment_method') }}
               </p>
             </div>
-
-            <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Payment Status *
-              </label>
-              <select
-                v-model="form.payment_status"
-                :class="inputClasses('payment_status')"
-                :disabled="form.processing"
-              >
-                <option value="FULL">Full Payment</option>
-                <option value="PARTIAL">Partial Payment</option>
-                <option value="PENDING">Pending</option>
-              </select>
-              <p
-                v-if="form.hasError('payment_status')"
-                class="mt-1 text-xs text-red-600 dark:text-red-400"
-              >
-                {{ form.getError('payment_status') }}
-              </p>
-            </div>
           </div>
           <div v-if="form.payment_status !== 'FULL'">
             <div class="grid grid-cols-2 gap-4">
@@ -213,8 +212,8 @@
 
                 <input
                   type="number"
-                  v-model.number="form.paid_amount"
-                  :class="inputClasses('paid_amount')"
+                  v-model.number="form.amount_paid"
+                  :class="inputClasses('amount_paid')"
                   placeholder="Amount paid"
                   min="0"
                   step="0.01"
@@ -223,10 +222,10 @@
                 />
 
                 <p
-                  v-if="form.hasError('paid_amount')"
+                  v-if="form.hasError('amount_paid')"
                   class="mt-1 text-xs text-red-600 dark:text-red-400"
                 >
-                  {{ form.getError('paid_amount') }}
+                  {{ form.getError('amount_paid') }}
                 </p>
               </div>
               <!-- Remaining Amount -->
@@ -245,7 +244,7 @@
           </div>
           <!-- Summary -->
 
-          <div class="border-t dark:border-gray-700 pt-4 space-y-3">
+          <div class="border-t dark:border-gray-700 pt-4 space-y-3 mt-5">
             <div class="grid grid-cols-2 gap-4">
               <div class="flex justify-between mt-7">
                 <span class="font-medium text-gray-700 dark:text-gray-300">Subtotal:</span>
@@ -302,7 +301,7 @@
           </div>
           </div>
         </form>
-      
+
       </div>
     </div>
 
@@ -367,11 +366,11 @@ import { ref, reactive, watch, onMounted, computed } from 'vue'
 import type { Sales, Customer, InventoryLedger, Product } from '@/types/api'
 import Form from '@/utils/form'
 import api from '@/api'
-import { useToast } from '@/composables/useToast'
-import { SalesService } from '@/services/SalesOrderServices'
-import { CustomerService } from '@/services/CustomerService'
-import { InventoryLedgerService } from '@/services/InventoryLedgerService'
-import { ProductCatalogService } from '@/services/ProductCatalogService'
+import { useToast } from '@/composables/useToast.ts'
+import { SalesService } from '@/services/SalesOrderServices.ts'
+import { CustomerService } from '@/services/CustomerService.ts'
+import { InventoryLedgerService } from '@/services/InventoryLedgerService.ts'
+import { ProductCatalogService } from '@/services/ProductCatalogService.ts'
 import ItemTable from '@/components/common/ItemTable.vue'
 import BaseDateInput from '@/components/common/BaseDateInput.vue'
 import { ProductInventoryService } from '@/services/ProductInventoryService'
@@ -422,7 +421,7 @@ const form = reactive(
       subtotal: 0,
       discount: 0,
       total: 0,
-      paid_amount: 0,
+      amount_paid: 0,
     },
     {
       resetOnSuccess: false,
@@ -455,7 +454,7 @@ const totalAmount = computed(() => {
 })
 
 const remainingBalance = computed(() => {
-  const paid = parseFloat(form.paid_amount.toString()) || 0
+  const paid = parseFloat(form.amount_paid.toString()) || 0
   return Math.max(0, totalAmount.value - paid)
 })
 
@@ -616,12 +615,6 @@ const fetchProducts = async () => {
   } catch (error) {
     console.error('Error fetching products:', error)
     toast.error('Failed to load products')
-
-    // Fallback dummy data
-    products.value = [
-      { id: 1, name: 'Product 1', price: 12467, stock: 10 },
-      { id: 2, name: 'Product 2', price: 5000, stock: 20 },
-    ]
   } finally {
     loading.value.products = false
   }
@@ -638,9 +631,9 @@ watch(
   () => form.payment_status,
   (status) => {
     if (status === 'FULL') {
-      form.paid_amount = totalAmount.value
+      form.amount_paid = totalAmount.value
     } else if (status === 'PENDING' || status === 'DUE') {
-      form.paid_amount = 0
+      form.amount_paid = 0
     }
   },
 )
@@ -665,7 +658,7 @@ watch(
         subtotal: sales.subtotal || 0,
         discount: sales.discount || 0,
         total: sales.total || 0,
-        paid_amount: sales.paid_amount || 0,
+        amount_paid: sales.amount_paid || 0,
       })
 
       // Set previous inventory ID when editing
@@ -710,7 +703,7 @@ const handleSubmit = async (): Promise<void> => {
       subtotal: form.subtotal,
       discount: form.discount,
       total: totalAmount.value,
-      paid_amount: form.payment_status === 'FULL' ? totalAmount.value : form.paid_amount,
+      amount_paid:form.amount_paid,
     }
 
     console.log('Submitting payload:', payload)

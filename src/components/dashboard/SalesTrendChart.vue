@@ -28,7 +28,7 @@
       </div>
     </div>
 
-    <!-- Chart -->
+    <!-- Chart canvas -->
     <div v-else class="relative h-80">
       <canvas ref="chartCanvas"></canvas>
     </div>
@@ -76,9 +76,9 @@ const props = withDefaults(defineProps<Props>(), {
 
 const chartCanvas = ref<HTMLCanvasElement | null>(null)
 const selectedPeriod = ref(30)
-let chartInstance: any = null
 
-// Computed values
+// ─── computed summaries ──────────────────────────────────────
+
 const filteredData = computed(() => {
   if (!props.data || props.data.length === 0) return []
   return props.data.slice(-selectedPeriod.value)
@@ -100,128 +100,156 @@ const lowestSales = computed(() => {
   return Math.min(...filteredData.value.map(d => d.sales))
 })
 
+// ─── helpers ─────────────────────────────────────────────────
+
 const formatNumber = (num: number): string => {
   return new Intl.NumberFormat('en-PK').format(num)
 }
 
 const formatDate = (dateString: string): string => {
-  const date = new Date(dateString)
+  const date = new Date(dateString + 'T00:00:00')
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
-// Simple canvas-based chart drawing
+// ─── drawing ─────────────────────────────────────────────────
+
 const drawChart = () => {
-  if (!chartCanvas.value || filteredData.value.length === 0) return
+  if (!chartCanvas.value) return
 
   const canvas = chartCanvas.value
   const ctx = canvas.getContext('2d')
   if (!ctx) return
 
-  // Set canvas size
+  // size canvas to its container
   const rect = canvas.parentElement?.getBoundingClientRect()
-  if (rect) {
-    canvas.width = rect.width
-    canvas.height = rect.height
-  }
+  if (!rect) return
+  canvas.width = rect.width
+  canvas.height = rect.height
 
   const width = canvas.width
   const height = canvas.height
-  const padding = 50
-  const chartWidth = width - padding * 2
-  const chartHeight = height - padding * 2
+  const padding = { top: 30, right: 20, bottom: 40, left: 55 }
+  const chartWidth  = width  - padding.left - padding.right
+  const chartHeight = height - padding.top  - padding.bottom
 
-  // Clear canvas
+  // clear
   ctx.clearRect(0, 0, width, height)
 
-  // Get data points
   const dataPoints = filteredData.value
-  const maxValue = Math.max(...dataPoints.map(d => d.sales))
-  const minValue = Math.min(...dataPoints.map(d => d.sales))
-  const range = maxValue - minValue
+  if (dataPoints.length === 0) return          // nothing to draw
 
-  // Draw grid lines
-  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--color-gray-200').trim() || '#e5e7eb'
-  ctx.lineWidth = 1
-  for (let i = 0; i <= 5; i++) {
-    const y = padding + (chartHeight / 5) * i
-    ctx.beginPath()
-    ctx.moveTo(padding, y)
-    ctx.lineTo(width - padding, y)
-    ctx.stroke()
+  // ── axis range ──────────────────────────────────────────────
+  const rawMax = Math.max(...dataPoints.map(d => d.sales))
+  const rawMin = Math.min(...dataPoints.map(d => d.sales))
+
+  // When all values are 0 (or identical) we give the Y-axis a
+  // sensible ceiling so the chart draws a flat line at the bottom
+  // instead of dividing by zero.
+  const yMax = rawMax === 0 ? 1000 : rawMax * 1.1   // 10% headroom
+  const yMin = 0                                     // always start at zero
+
+  // spacing between data points on X axis.
+  // If there is only 1 point we centre it; otherwise spread evenly.
+  const xStep = dataPoints.length > 1 ? chartWidth / (dataPoints.length - 1) : 0
+
+  // helper: map a sales value → canvas Y coordinate
+  const toY = (value: number): number => {
+    const ratio = (value - yMin) / (yMax - yMin)   // 0 … 1
+    return height - padding.bottom - chartHeight * ratio
   }
 
-  // Draw line
-  ctx.strokeStyle = '#16a34a'
-  ctx.lineWidth = 3
+  // helper: map a data-point index → canvas X coordinate
+  const toX = (index: number): number => {
+    return dataPoints.length === 1
+      ? padding.left + chartWidth / 2   // centre a single point
+      : padding.left + xStep * index
+  }
+
+  // ── grid lines ──────────────────────────────────────────────
+  const gridCount = 5
+  ctx.strokeStyle = '#e5e7eb'   // gray-200
+  ctx.lineWidth = 1
+  ctx.setLineDash([4, 4])
+
+  for (let i = 0; i <= gridCount; i++) {
+    const y = padding.top + (chartHeight / gridCount) * i
+    ctx.beginPath()
+    ctx.moveTo(padding.left, y)
+    ctx.lineTo(width - padding.right, y)
+    ctx.stroke()
+  }
+  ctx.setLineDash([])            // reset dash
+
+  // ── Y-axis labels ───────────────────────────────────────────
+  ctx.fillStyle = '#6b7280'      // gray-500
+  ctx.font = '11px sans-serif'
+  ctx.textAlign = 'right'
+  ctx.textBaseline = 'middle'
+
+  for (let i = 0; i <= gridCount; i++) {
+    const value = yMin + ((yMax - yMin) / gridCount) * (gridCount - i)
+    const y = padding.top + (chartHeight / gridCount) * i
+    const label = value >= 1000 ? `${(value / 1000).toFixed(1)}k` : `${Math.round(value)}`
+    ctx.fillText(label, padding.left - 8, y)
+  }
+
+  // ── gradient fill (area under the line) ─────────────────────
   ctx.beginPath()
-
-  dataPoints.forEach((point, index) => {
-    const x = padding + (chartWidth / (dataPoints.length - 1)) * index
-    const normalizedValue = (point.sales - minValue) / range
-    const y = height - padding - (chartHeight * normalizedValue)
-
-    if (index === 0) {
-      ctx.moveTo(x, y)
-    } else {
-      ctx.lineTo(x, y)
-    }
+  dataPoints.forEach((point, i) => {
+    i === 0 ? ctx.moveTo(toX(i), toY(point.sales))
+      : ctx.lineTo(toX(i), toY(point.sales))
   })
-
-  ctx.stroke()
-
-  // Draw gradient fill
-  ctx.lineTo(width - padding, height - padding)
-  ctx.lineTo(padding, height - padding)
+  // close the shape along the bottom
+  ctx.lineTo(toX(dataPoints.length - 1), height - padding.bottom)
+  ctx.lineTo(toX(0),                     height - padding.bottom)
   ctx.closePath()
 
-  const gradient = ctx.createLinearGradient(0, padding, 0, height - padding)
-  gradient.addColorStop(0, 'rgba(22, 163, 74, 0.2)')
-  gradient.addColorStop(1, 'rgba(22, 163, 74, 0.0)')
-  ctx.fillStyle = gradient
+  const grad = ctx.createLinearGradient(0, padding.top, 0, height - padding.bottom)
+  grad.addColorStop(0, 'rgba(22, 163, 74, 0.18)')
+  grad.addColorStop(1, 'rgba(22, 163, 74, 0.0)')
+  ctx.fillStyle = grad
   ctx.fill()
 
-  // Draw data points
-  ctx.fillStyle = '#16a34a'
-  dataPoints.forEach((point, index) => {
-    const x = padding + (chartWidth / (dataPoints.length - 1)) * index
-    const normalizedValue = (point.sales - minValue) / range
-    const y = height - padding - (chartHeight * normalizedValue)
+  // ── main line ───────────────────────────────────────────────
+  ctx.strokeStyle = '#16a34a'
+  ctx.lineWidth = 2.5
+  ctx.lineJoin = 'round'
+  ctx.beginPath()
+  dataPoints.forEach((point, i) => {
+    i === 0 ? ctx.moveTo(toX(i), toY(point.sales))
+      : ctx.lineTo(toX(i), toY(point.sales))
+  })
+  ctx.stroke()
 
+  // ── data-point dots ─────────────────────────────────────────
+  ctx.fillStyle = '#16a34a'
+  dataPoints.forEach((point, i) => {
     ctx.beginPath()
-    ctx.arc(x, y, 4, 0, 2 * Math.PI)
+    ctx.arc(toX(i), toY(point.sales), 3.5, 0, Math.PI * 2)
     ctx.fill()
   })
 
-  // Draw labels
-  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--color-gray-600').trim() || '#4b5563'
-  ctx.font = '12px sans-serif'
+  // ── X-axis labels ───────────────────────────────────────────
+  ctx.fillStyle = '#6b7280'
+  ctx.font = '11px sans-serif'
   ctx.textAlign = 'center'
+  ctx.textBaseline = 'top'
 
-  // X-axis labels (show every few points to avoid crowding)
-  const labelInterval = Math.ceil(dataPoints.length / 6)
-  dataPoints.forEach((point, index) => {
-    if (index % labelInterval === 0 || index === dataPoints.length - 1) {
-      const x = padding + (chartWidth / (dataPoints.length - 1)) * index
-      ctx.fillText(formatDate(point.date), x, height - padding + 20)
+  const labelInterval = Math.max(1, Math.ceil(dataPoints.length / 6))
+  dataPoints.forEach((point, i) => {
+    if (i % labelInterval === 0 || i === dataPoints.length - 1) {
+      ctx.fillText(formatDate(point.date), toX(i), height - padding.bottom + 8)
     }
   })
-
-  // Y-axis labels
-  ctx.textAlign = 'right'
-  for (let i = 0; i <= 5; i++) {
-    const value = minValue + (range / 5) * (5 - i)
-    const y = padding + (chartHeight / 5) * i
-    ctx.fillText(`${(value / 1000).toFixed(0)}k`, padding - 10, y + 4)
-  }
 }
 
-// Watch for data changes
-watch([() => props.data, selectedPeriod], async () => {
+// ─── reactivity & lifecycle ──────────────────────────────────
+
+watch([() => props.data, selectedPeriod, () => props.loading], async () => {
   await nextTick()
-  drawChart()
+  if (!props.loading) drawChart()
 })
 
-// Lifecycle
 onMounted(() => {
   drawChart()
   window.addEventListener('resize', drawChart)

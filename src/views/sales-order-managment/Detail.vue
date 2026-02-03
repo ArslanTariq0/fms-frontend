@@ -51,12 +51,6 @@
               </svg>
               <span class="text-sm">{{ formatDate(sale.sale_date) }}</span>
             </div>
-            <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-              <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Available Balance</div>
-              <div class="text-xl font-bold text-red-600 dark:text-red-400">
-                Rs {{ formatCurrency(customerBalance || 0) }}
-              </div>
-            </div>
           </div>
           <div class="text-right">
             <div class="text-sm text-gray-500 dark:text-gray-400 mb-1">Total Amount</div>
@@ -83,14 +77,6 @@
           </div>
           <div class="text-base font-semibold text-gray-900 dark:text-white">
             {{ sale.inventory_name || '-' }}
-          </div>
-        </div>
-        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-          <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">
-            Payment Method
-          </div>
-          <div class="text-base font-semibold text-gray-900 dark:text-white">
-            {{ formatPaymentMethod(sale.payment_method) }}
           </div>
         </div>
         <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
@@ -194,10 +180,10 @@
 
           <button
             @click="openPaymentModal"
-            :disabled="!customerBalance || customerBalance <= 0"
+            v-if="sale.remaining_amount > 0"
             :class="[
               'px-4 py-2 rounded-lg text-sm font-medium transition-colors',
-              customerBalance && customerBalance > 0
+              sale.remaining_amount && sale.remaining_amount > 0
                 ? 'bg-blue-600 text-white hover:bg-blue-700'
                 : 'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed',
             ]"
@@ -212,8 +198,6 @@
               <th class="px-4 py-2 text-left text-xs uppercase">Date</th>
               <th class="px-4 py-2 text-left text-xs uppercase">Method</th>
               <th class="px-4 py-2 text-right text-xs uppercase">Paid</th>
-              <th class="px-4 py-2 text-right text-xs uppercase">Remaining</th>
-              <th class="px-4 py-2 text-center text-xs uppercase">Status</th>
             </tr>
           </thead>
 
@@ -223,12 +207,6 @@
               <td class="px-4 py-2">{{ formatPaymentMethod(payment.payment_method) }}</td>
               <td class="px-4 py-2 text-right text-green-600">
                 Rs {{ formatCurrency(Number(payment.amount_paid)) }}
-              </td>
-              <td class="px-4 py-2 text-right text-red-600">
-                Rs {{ formatCurrency(Number(payment.remaining_amount)) }}
-              </td>
-              <td class="px-4 py-2 text-center">
-                {{ formatPaymentStatus(payment.payment_status) }}
               </td>
             </tr>
 
@@ -297,14 +275,14 @@
                 v-model="paymentForm.amount_paid"
                 step="0.01"
                 min="0.01"
-                :max="customerBalance"
+                :max="sale.remaining_amount"
                 required
                 placeholder="0.00"
                 class="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
               />
             </div>
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              Maximum: Rs {{ formatCurrency(customerBalance || 0) }}
+              Maximum: Rs {{ formatCurrency(sale.remaining_amount || 0) }}
             </p>
           </div>
 
@@ -320,7 +298,7 @@
             >
               <option value="CASH">Cash</option>
               <option value="CARD">Card</option>
-              <option value="BANK_TRANSFER">Bank Transfer</option>
+              <option value="ONLINE">Bank Transfer</option>
               <option value="CHEQUE">Cheque</option>
               <option value="OTHER">Other</option>
             </select>
@@ -354,9 +332,8 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import { SalesService } from '@/services/SalesOrderServices'
-import { CustomerService } from '@/services/CustomerService'
-import { useToast } from '@/composables/useToast'
+import { SalesService } from '@/services/SalesOrderServices.ts'
+import { useToast } from '@/composables/useToast.ts'
 
 const toast = useToast()
 
@@ -382,9 +359,6 @@ onMounted(async () => {
     const res = await SalesService.getById(Number(saleId))
     sale.value = res
 
-    if (res.customer) {
-      await fetchCustomerBalance(res.customer)
-    }
   } catch (error) {
     console.error('Error loading sale:', error)
   } finally {
@@ -401,19 +375,10 @@ const formatDate = (dateString: string) => {
     day: 'numeric',
   })
 }
-const customerBalance = ref<number | null>(null)
-
-const fetchCustomerBalance = async (customerId: number) => {
-  try {
-    const res = await CustomerService.getDetail(customerId)
-    customerBalance.value = Number(res.current_balance)
-  } catch (e) {
-    console.error('Customer balance error', e)
-  }
-}
 
 const openPaymentModal = () => {
-  if (customerBalance.value && customerBalance.value > 0) {
+  console.log(sale.value.remaining_amount)
+  if (sale.value.remaining_amount > 0) {
     showPaymentModal.value = true
     // Reset form
     paymentForm.value = {
@@ -441,11 +406,6 @@ const submitPayment = async () => {
     }
 
     await SalesService.addPayment(payload)
-
-    // ✅ Deduct the amount from available balance immediately
-    if (customerBalance.value !== null) {
-      customerBalance.value -= amount
-    }
 
     // Reload sale data to show updated payments (optional, can keep for accuracy)
     const res = await SalesService.getById(Number(sale.value.id))
@@ -503,5 +463,4 @@ const getStatusTextClass = (status: string) => {
   return classes[status] || classes.PENDING
 }
 
-const goBack = () => router.back()
 </script>
