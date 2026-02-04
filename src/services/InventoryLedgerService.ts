@@ -35,7 +35,10 @@ export class InventoryLedgerService {
     const response = await api.put(`${this.baseUrl}/${id}/`, data)
     return response.data
   }
-
+  static async getById(id: number): Promise<InventoryLedger> {
+    const response = await api.get(`${this.baseUrl}/${id}/`)
+    return response.data
+  }
   static async partialUpdate(id: number, data: Partial<InventoryLedger>): Promise<InventoryLedger> {
     const response = await api.patch(`${this.baseUrl}/${id}/`, data)
     return response.data

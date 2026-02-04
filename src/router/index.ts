@@ -128,6 +128,16 @@ const router = createRouter({
     // requiresAuth: true
   }
 },
+{
+  path: '/inventory/:id',
+  name: 'InventoryLedgerDetail',
+  component: () => import('@/views/inventory-ledger/Detail.vue'),
+  meta: {
+    title: 'Inventory Ledger Detail',
+    // requiresAuth: true
+  },
+  props: true
+},
     {
   path: '/purchases',
   name: 'Purchase',

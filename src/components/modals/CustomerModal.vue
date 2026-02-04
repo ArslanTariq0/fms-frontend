@@ -105,8 +105,9 @@
               {{ form.getError('current_balance') }}
             </p>
           </div>
+
           <!-- Status -->
-          <div class="flex items-center gap-2">
+          <div v-if="isEdit" class="flex items-center gap-2">
             <input type="checkbox" v-model="form.is_active" :disabled="form.processing" />
             <label class="text-sm">Active</label>
           </div>
