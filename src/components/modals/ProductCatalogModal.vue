@@ -104,7 +104,7 @@
             >
               <option value="" disabled>Select unit</option>
               <option value="kg">Kg</option>
-              <option value="litre">Litre</option>
+
               <option value="packet">Packet</option>
             </select>
 
@@ -115,12 +115,32 @@
               {{ form.getError('unit_of_measure') }}
             </p>
           </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Product Price *
+            </label>
+            <input
+              v-model="form.product_price"
+              type="number"
+              step="0.01"
+              min="0"
+              :disabled="form.processing"
+              :class="inputClasses('product_price')"
+            />
+            <p
+              v-if="form.hasError('product_price')"
+              class="mt-1 text-xs text-red-600 dark:text-red-400"
+            >
+              {{ form.getError('product_price') }}
+            </p>
+          </div>
 
           <!-- Status -->
-          <div class="flex items-center gap-2">
+          <div v-if="isEdit" class="flex items-center gap-2">
             <input type="checkbox" v-model="form.is_active" :disabled="form.processing" />
             <label class="text-sm">Active</label>
           </div>
+
           <!-- Actions -->
 
           <div
@@ -197,9 +217,8 @@ const form = reactive(
       product_name: '', // Product product_name
       product_category: '', // Category
       unit_of_measure: '', // Unit
-      product_price: 0, // Price
       is_active: true, // Active by default
-      quantity: 0, // Initial Quantity
+      product_price: 0, // Product price
     },
     {
       resetOnSuccess: false,
@@ -259,7 +278,7 @@ const handleSubmit = async (): Promise<void> => {
       product_name: form.product_name,
       product_category: form.product_category,
       unit_of_measure: form.unit_of_measure,
-
+      product_price: form.product_price,
       is_active: form.is_active,
     }
 

@@ -87,8 +87,9 @@
             ></textarea>
           </div>
 
+         
           <!-- Status -->
-          <div class="flex items-center gap-2">
+          <div v-if="isEdit" class="flex items-center gap-2">
             <input type="checkbox" v-model="form.is_active" :disabled="form.processing" />
             <label class="text-sm">Active</label>
           </div>
@@ -173,8 +174,8 @@ const form = reactive(
       resetOnSuccess: false,
       onSuccess: handleFormSuccess,
       onFail: handleFormError,
-    }
-  )
+    },
+  ),
 )
 
 const isEdit = computed(() => props.isEdit || !!props.supplier)
@@ -208,7 +209,7 @@ watch(
       form.reset()
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 const handleSubmit = async (): Promise<void> => {
@@ -234,26 +235,26 @@ const handleSubmit = async (): Promise<void> => {
 
     handleFormSuccess(result)
   } catch (error: any) {
-   if (error.response?.data) {
-  const errors = error.response.data
+    if (error.response?.data) {
+      const errors = error.response.data
 
-  // 🔥 CASE 1: backend returned array
-  if (Array.isArray(errors)) {
-    toast.error(errors.join(', '))
-    return
-  }
+      // 🔥 CASE 1: backend returned array
+      if (Array.isArray(errors)) {
+        toast.error(errors.join(', '))
+        return
+      }
 
-  // CASE 2: backend returned object
-  form.errors.record(errors)
+      // CASE 2: backend returned object
+      form.errors.record(errors)
 
-  if (errors.non_field_errors) {
-    toast.error(
-      Array.isArray(errors.non_field_errors)
-        ? errors.non_field_errors.join(', ')
-        : errors.non_field_errors,
-    )
-  }
-}
+      if (errors.non_field_errors) {
+        toast.error(
+          Array.isArray(errors.non_field_errors)
+            ? errors.non_field_errors.join(', ')
+            : errors.non_field_errors,
+        )
+      }
+    }
   } finally {
     form.processing = false
   }

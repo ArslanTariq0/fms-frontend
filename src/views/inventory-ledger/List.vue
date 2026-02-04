@@ -62,7 +62,8 @@ import { InventoryLedgerService } from '@/services/InventoryLedgerService'
 import InventoryLedgerModal from '@/components/modals/InventoryLedgerModal.vue'
 import ModelPermissionDenied from '@/components/common/ModelPermissionDenied.vue'
 import { useToast } from '@/composables/useToast'
-
+import { useRouter } from 'vue-router'
+const router = useRouter()
 const toast = useToast()
 
 const currentPageTitle = ref('Inventory ')
@@ -91,14 +92,23 @@ const {
     } catch (error) {
       toast.error('Failed to load Inventory Ledger')
       return {
-       
         total_pages: 0,
       }
     }
   },
 })
 
-const tableData = { data, loading, pagination, sort, goToPage, handleSearch, handleSort, refresh, changePageSize }
+const tableData = {
+  data,
+  loading,
+  pagination,
+  sort,
+  goToPage,
+  handleSearch,
+  handleSort,
+  refresh,
+  changePageSize,
+}
 
 // Modal state
 const showModal = ref(false)
@@ -114,10 +124,27 @@ const columns: TableColumn[] = [
 
 // Table actions
 const baseActions: TableAction[] = [
-  { label: 'Edit', icon: '✏️', variant: 'primary', onClick: (row: InventoryLedger) => openEditModal(row) },
+  {
+    label: 'Edit',
+    icon: '✏️',
+    variant: 'primary',
+    onClick: (row: InventoryLedger) => openEditModal(row),
+  },
+  {
+    label: 'View',
+    icon: '👁️',
+    variant: 'secondary',
+    onClick: (row: InventoryLedger) => viewLedger(row),
+  },
 ]
 
 const filteredActions = computed(() => [...baseActions])
+const viewLedger = (ledger: InventoryLedger) => {
+  router.push({
+    name: 'InventoryLedgerDetail',
+    params: { id: ledger.id },
+  })
+}
 
 // Modal methods
 const openCreateModal = () => {
