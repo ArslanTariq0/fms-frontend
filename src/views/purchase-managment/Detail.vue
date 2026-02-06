@@ -34,7 +34,8 @@
           </div>
         </div>
       </div>
-<!-- Other Info -->
+
+      <!-- Other Info -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
           <div class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase mb-1">Supplier</div>
@@ -53,6 +54,7 @@
           <div class="text-base font-semibold" :class="getStatusTextClass(purchase.payment_status)">{{ formatPaymentStatus(purchase.payment_status) }}</div>
         </div>
       </div>
+
       <!-- Subtotal, Discount, Total -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
@@ -78,7 +80,6 @@
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">#</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Product</th>
               <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Quantity</th>
-              
               <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Unit Price</th>
               <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Total</th>
             </tr>
@@ -88,14 +89,13 @@
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{{ index + 1 }}</td>
               <td class="px-6 py-4 text-sm text-gray-900 dark:text-white">{{ item.product_name }}</td>
               <td class="px-6 py-4 text-center text-sm text-gray-900 dark:text-white">{{ item.quantity }}</td>
-             
               <td class="px-6 py-4 text-right text-sm text-gray-900 dark:text-white">Rs {{ formatCurrency(item.price) }}</td>
               <td class="px-6 py-4 text-right text-sm font-bold text-gray-900 dark:text-white">Rs {{ formatCurrency(item.quantity * item.price) }}</td>
             </tr>
           </tbody>
           <tfoot class="bg-gray-50 dark:bg-gray-900">
             <tr>
-              <td colspan="5" class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">Grand Total:</td>
+              <td colspan="4" class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">Grand Total:</td>
               <td class="px-6 py-4 text-right text-lg font-bold text-blue-600 dark:text-blue-400">Rs {{ formatCurrency(purchase.total) }}</td>
             </tr>
           </tfoot>
@@ -103,93 +103,234 @@
       </div>
 
       <!-- Purchase Payments -->
-<div
-  v-if="purchase.payments && purchase.payments.length"
-  class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 overflow-x-auto"
->
-  <div class="flex items-center justify-between mb-4">
-    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
-      Payments History
-    </h2>
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 overflow-x-auto">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+            Payments History
+          </h2>
 
-    <!-- Add Payment Button -->
-    <button
-      v-if="remainingAmount > 0"
-      @click="addPayment"
-      class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition"
+          <!-- Add Payment Button -->
+          <button
+            v-if="remainingAmount > 0"
+            @click="openPaymentModal"
+            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition"
+          >
+            + Add Payment
+          </button>
+        </div>
+
+        <table class="w-full">
+          <thead class="bg-gray-50 dark:bg-gray-900">
+            <tr>
+              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">#</th>
+              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+              <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Paid</th>
+              <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Remaining</th>
+              <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Method</th>
+              <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Status</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+            <tr
+              v-for="(payment, index) in purchase.payments"
+              :key="payment.id"
+              class="hover:bg-gray-50 dark:hover:bg-gray-700"
+            >
+              <td class="px-4 py-3 text-sm">{{ index + 1 }}</td>
+              <td class="px-4 py-3 text-sm">{{ formatDate(payment.payment_date) }}</td>
+              <td class="px-4 py-3 text-sm text-right text-green-600">Rs {{ formatCurrency(Number(payment.amount_paid)) }}</td>
+              <td class="px-4 py-3 text-sm text-right text-red-600">Rs {{ formatCurrency(Number(payment.remaining_amount)) }}</td>
+              <td class="px-4 py-3 text-sm text-center">{{ formatPaymentMethod(payment.payment_method) }}</td>
+              <td class="px-4 py-3 text-sm text-center font-semibold" :class="getStatusTextClass(payment.payment_status)">
+                {{ formatPaymentStatus(payment.payment_status) }}
+              </td>
+            </tr>
+
+            <tr v-if="!purchase.payments || !purchase.payments.length">
+              <td colspan="6" class="text-center py-4 text-gray-500">No payments recorded yet</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- Payment Modal -->
+    <div
+      v-if="showPaymentModal"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+      @click.self="closePaymentModal"
     >
-      + Add Payment
-    </button>
-  </div>
-
-  <table class="w-full">
-    <thead class="bg-gray-50 dark:bg-gray-900">
-      <tr>
-        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">#</th>
-        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">
-          Paid
-        </th>
-        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">
-          Remaining
-        </th>
-        <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-          Method
-        </th>
-        <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-          Status
-        </th>
-      </tr>
-    </thead>
-
-    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-      <tr
-        v-for="(payment, index) in purchase.payments"
-        :key="payment.id"
-        class="hover:bg-gray-50 dark:hover:bg-gray-700"
+      <div
+        class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full mx-4 p-6"
+        @click.stop
       >
-        <td class="px-4 py-3 text-sm">{{ index + 1 }}</td>
-        <td class="px-4 py-3 text-sm">
-          {{ formatDate(payment.payment_date) }}
-        </td>
-        <td class="px-4 py-3 text-sm text-right text-green-600">
-          Rs {{ formatCurrency(Number(payment.amount_paid)) }}
-        </td>
-        <td class="px-4 py-3 text-sm text-right text-red-600">
-          Rs {{ formatCurrency(Number(payment.remaining_amount)) }}
-        </td>
-        <td class="px-4 py-3 text-sm text-center">
-          {{ formatPaymentMethod(payment.payment_method) }}
-        </td>
-        <td
-          class="px-4 py-3 text-sm text-center font-semibold"
-          :class="getStatusTextClass(payment.payment_status)"
-        >
-          {{ formatPaymentStatus(payment.payment_status) }}
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Add Payment</h3>
+          <button
+            @click="closePaymentModal"
+            class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
 
+        <form @submit.prevent="submitPayment" class="space-y-4">
+          <!-- Payment Date -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Payment Date
+            </label>
+            <input
+              type="date"
+              v-model="paymentForm.payment_date"
+              required
+              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+            />
+          </div>
 
-      
+          <!-- Pay Full Remaining -->
+          <div class="flex items-center gap-2 mb-2">
+            <input
+              type="checkbox"
+              id="payFullRemaining"
+              v-model="payFullRemaining"
+              class="h-4 w-4 rounded border-gray-300 text-blue-600"
+            />
+            <label
+              for="payFullRemaining"
+              class="text-sm text-gray-700 dark:text-gray-300 cursor-pointer"
+            >
+              Pay full remaining amount
+            </label>
+          </div>
 
+          <!-- Amount Paid -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Amount to Pay
+            </label>
+            <div class="relative">
+              <span
+                class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400"
+              >
+                Rs
+              </span>
+              <input
+                type="number"
+                v-model="paymentForm.amount_paid"
+                step="0.01"
+                min="0.01"
+                :max="remainingAmount"
+                required
+                placeholder="0.00"
+                :disabled="payFullRemaining"
+                class="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+              />
+            </div>
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              Remaining: Rs {{ formatCurrency(remainingAmount) }}
+            </p>
+          </div>
+
+          <!-- Payment Method -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Payment Method
+            </label>
+            <select
+              v-model="paymentForm.payment_method"
+              required
+              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+            >
+              <option value="CASH">Cash</option>
+              <option value="CARD">Card</option>
+              <option value="BANK_TRANSFER">Bank Transfer</option>
+              <option value="CHEQUE">Cheque</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex gap-3 pt-4">
+            <button
+              type="button"
+              @click="closePaymentModal"
+              class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              :disabled="submittingPayment"
+              class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              {{ submittingPayment ? 'Adding...' : 'Add Payment' }}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   </AdminLayout>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import { PurchaseService } from '@/services/PurchaseService'
+import { useToast } from '@/composables/useToast'
 
+const toast = useToast()
 const route = useRoute()
 const router = useRouter()
 const purchase = ref<any>({})
 const loading = ref(true)
+const showPaymentModal = ref(false)
+const submittingPayment = ref(false)
+const payFullRemaining = ref(false)
+
+const paymentForm = ref({
+  payment_date: new Date().toISOString().split('T')[0],
+  amount_paid: '',
+  payment_method: 'CASH',
+})
+
+const remainingAmount = computed(() => {
+  // If backend sends remaining_amount
+  if (purchase.value?.reaming_amount?.length) {
+    return Number(purchase.value.reaming_amount[0])
+  }
+
+  // If payments exist, get remaining from last payment
+  if (purchase.value?.payments?.length) {
+    const lastPayment = purchase.value.payments[purchase.value.payments.length - 1]
+    return Number(lastPayment.remaining_amount || 0)
+  }
+
+  // If payment is FULL, remaining is 0
+  if (purchase.value?.payment_status === 'FULL') {
+    return 0
+  }
+
+  // Default to total if no payments
+  return Number(purchase.value?.total || 0)
+})
+
+watch(payFullRemaining, (val) => {
+  if (val && remainingAmount.value > 0) {
+    paymentForm.value.amount_paid = remainingAmount.value.toString()
+  }
+})
 
 onMounted(async () => {
   const purchaseId = route.params.id
@@ -200,56 +341,112 @@ onMounted(async () => {
       purchase.value = res
     } catch (error) {
       console.error('Error loading purchase:', error)
+      toast.error('Failed to load purchase details')
     } finally {
       loading.value = false
     }
   }
 })
 
+const openPaymentModal = () => {
+  showPaymentModal.value = true
+  payFullRemaining.value = false
+  paymentForm.value = {
+    payment_date: new Date().toISOString().split('T')[0],
+    amount_paid: '',
+    payment_method: 'CASH',
+  }
+}
+
+const closePaymentModal = () => {
+  showPaymentModal.value = false
+}
+
+const submitPayment = async () => {
+  try {
+    submittingPayment.value = true
+
+    const amount = parseFloat(paymentForm.value.amount_paid)
+    
+    if (amount > remainingAmount.value) {
+      toast.error('Payment amount cannot exceed remaining amount')
+      return
+    }
+
+    const payload = {
+      purchase: purchase.value.id,
+      payment_date: paymentForm.value.payment_date,
+      amount_paid: amount,
+      payment_method: paymentForm.value.payment_method,
+    }
+
+    await PurchaseService.addPayment(payload)
+
+    // Reload purchase data to show updated payments
+    const res = await PurchaseService.getById(Number(purchase.value.id))
+    purchase.value = res
+
+    closePaymentModal()
+    toast.success('Payment added successfully!')
+  } catch (error: any) {
+    console.error('Error adding payment:', error)
+    const message =
+      error.response?.data?.non_field_errors?.[0] ||
+      error.response?.data?.message ||
+      'Failed to add payment. Please try again.'
+
+    toast.error(message)
+  } finally {
+    submittingPayment.value = false
+  }
+}
+
 const formatDate = (dateString: string) => {
   if (!dateString) return '-'
-  return new Date(dateString).toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' })
+  return new Date(dateString).toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  })
 }
-import { computed } from 'vue'
-
-const remainingAmount = computed(() => {
-  // agar backend remaining_amount bhejta hai
-  if (purchase.value?.reaming_amount?.length) {
-    return Number(purchase.value.reaming_amount[0])
-  }
-
-  // agar payments hain, last payment se remaining lo
-  if (purchase.value?.payments?.length) {
-    const lastPayment =
-      purchase.value.payments[purchase.value.payments.length - 1]
-    return Number(lastPayment.remaining_amount || 0)
-  }
-
-  // FULL payment ho
-  if (purchase.value?.payment_status === 'FULL') {
-    return 0
-  }
-
-  return 0
-})
 
 const formatCurrency = (amount: number) => {
   if (!amount) return '0.00'
-  return amount.toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  return amount.toLocaleString('en-PK', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
 }
 
 const formatPaymentMethod = (method: string) => {
-  const methods: Record<string, string> = { CASH:'Cash', CARD:'Card', BANK_TRANSFER:'Bank Transfer', CHEQUE:'Cheque', OTHER:'Other' }
+  const methods: Record<string, string> = {
+    CASH: 'Cash',
+    CARD: 'Card',
+    BANK_TRANSFER: 'Bank Transfer',
+    CHEQUE: 'Cheque',
+    OTHER: 'Other',
+  }
   return methods[method] || method
 }
 
 const formatPaymentStatus = (status: string) => {
-  const statuses: Record<string, string> = { FULL:'Fully Paid', PARTIAL:'Partially Paid', PENDING:'Pending', DUE:'Due' }
+  const statuses: Record<string, string> = {
+    FULL: 'Fully Paid',
+    PARTIAL: 'Partially Paid',
+    PENDING: 'Pending',
+    DUE: 'Due',
+  }
   return statuses[status] || status
 }
 
 const getStatusTextClass = (status: string) => {
-  const classes: Record<string, string> = { FULL:'text-green-600 dark:text-green-400', PARTIAL:'text-yellow-600 dark:text-yellow-400', PENDING:'text-orange-600 dark:text-orange-400', DUE:'text-red-600 dark:text-red-400' }
+  const classes: Record<string, string> = {
+    FULL: 'text-green-600 dark:text-green-400',
+    PARTIAL: 'text-yellow-600 dark:text-yellow-400',
+    PENDING: 'text-orange-600 dark:text-orange-400',
+    DUE: 'text-red-600 dark:text-red-400',
+  }
   return classes[status] || classes.PENDING
 }
 

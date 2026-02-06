@@ -206,7 +206,7 @@
           <div v-if="form.payment_status !== 'FULL'">
             <div class="grid grid-cols-2 gap-4">
               <!-- Paid Amount (Only for Partial / Pending) -->
-              <div v-if="form.payment_status !== 'FULL'">
+              <div v-if="form.payment_status !== 'FULL' && form.payment_status !== 'PENDING'">
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Paid Amount *
                 </label>
@@ -375,6 +375,7 @@ import { ProductCatalogService } from '@/services/ProductCatalogService'
 import ItemTable from '@/components/common/ItemTable.vue'
 import BaseDateInput from '@/components/common/BaseDateInput.vue'
 import { ProductInventoryService } from '@/services/ProductInventoryService'
+import { parseIsolatedEntityName } from 'typescript'
 const toast = useToast()
 
 interface Props {
@@ -412,6 +413,7 @@ const form = reactive(
       sale_date: new Date().toISOString().split('T')[0],
       payment_method: 'CASH',
       payment_status: 'FULL',
+      paid_amount: 0,
       items: [
         {
           product: '',

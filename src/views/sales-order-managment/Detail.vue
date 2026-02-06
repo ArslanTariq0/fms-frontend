@@ -197,7 +197,7 @@
             :disabled="!customerBalance || customerBalance <= 0"
             :class="[
               'px-4 py-2 rounded-lg text-sm font-medium transition-colors',
-              customerBalance && customerBalance > 0
+              customerBalance && customerBalance > 0 && remainingAmount > 0
                 ? 'bg-blue-600 text-white hover:bg-blue-700'
                 : 'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed',
             ]"
@@ -280,6 +280,21 @@
               class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
             />
           </div>
+          <!-- Pay Full Remaining -->
+          <div class="flex items-center gap-2 mb-2">
+            <input
+              type="checkbox"
+              id="payFullRemaining"
+              v-model="payFullRemaining"
+              class="h-4 w-4 rounded border-gray-300 text-blue-600"
+            />
+            <label
+              for="payFullRemaining"
+              class="text-sm text-gray-700 dark:text-gray-300 cursor-pointer"
+            >
+              Pay full remaining amount
+            </label>
+          </div>
 
           <!-- Amount Paid -->
           <div>
@@ -297,9 +312,10 @@
                 v-model="paymentForm.amount_paid"
                 step="0.01"
                 min="0.01"
-                :max="customerBalance"
+                :max="remainingAmount"
                 required
                 placeholder="0.00"
+                :disabled="payFullRemaining"
                 class="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
               />
             </div>
@@ -357,7 +373,7 @@ import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import { SalesService } from '@/services/SalesOrderServices'
 import { CustomerService } from '@/services/CustomerService'
 import { useToast } from '@/composables/useToast'
-
+import { watch, computed } from 'vue'
 const toast = useToast()
 
 const route = useRoute()
@@ -391,6 +407,13 @@ onMounted(async () => {
     loading.value = false
   }
 })
+const payFullRemaining = ref(false)
+
+watch(payFullRemaining, (val) => {
+  if (val && remainingAmount.value > 0) {
+    paymentForm.value.amount_paid = remainingAmount.value.toString()
+  }
+})
 
 const formatDate = (dateString: string) => {
   if (!dateString) return '-'
@@ -411,11 +434,14 @@ const fetchCustomerBalance = async (customerId: number) => {
     console.error('Customer balance error', e)
   }
 }
+const remainingAmount = computed(() => {
+  return Number(sale.value?.remaining_amount || 0)
+})
 
 const openPaymentModal = () => {
   if (customerBalance.value && customerBalance.value > 0) {
     showPaymentModal.value = true
-    // Reset form
+    payFullRemaining.value = false
     paymentForm.value = {
       payment_date: new Date().toISOString().split('T')[0],
       amount_paid: '',
@@ -465,7 +491,6 @@ const submitPayment = async () => {
     submittingPayment.value = false
   }
 }
-
 
 const formatCurrency = (amount: number) => {
   if (!amount) return '0.00'

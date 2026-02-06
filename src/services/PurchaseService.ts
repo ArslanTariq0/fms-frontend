@@ -43,4 +43,8 @@ export class PurchaseService {
     const response = await api.patch(`${this.baseUrl}/${id}/`, data)
     return response.data
   }
+   static async addPayment(data: PurchasePaymentData): Promise<any> {
+    const response = await api.post('/api/purchase-payments/', data)
+    return response.data
+  }
 }

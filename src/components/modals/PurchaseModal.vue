@@ -166,7 +166,7 @@
             </div>
             <div class="grid grid-cols-2 gap-4">
               <!-- Paid Amount (Only for Partial / Pending) -->
-              <div v-if="form.payment_status !== 'FULL'">
+              <div v-if="form.payment_status !== 'FULL' && form.payment_status !== 'PENDING'">
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Paid Amount *
                 </label>
@@ -263,7 +263,7 @@ import { InventoryLedgerService } from '@/services/InventoryLedgerService'
 import { ProductCatalogService } from '@/services/ProductCatalogService'
 import BaseDateInput from '../common/BaseDateInput.vue'
 import ItemTable from '../common/ItemTable.vue'
-import { p } from 'vue-router/dist/router-CWoNjPRp.mjs'
+
 
 const toast = useToast()
 
@@ -294,6 +294,7 @@ const form = reactive(
     {
       supplier: null,
       inventory: null,
+      paid_amount: 0,
       purchase_date: new Date().toISOString().split('T')[0],
       items: [
         {
@@ -476,6 +477,7 @@ const handleSubmit = async () => {
     toast.error('Product and quantity are  required ')
     return
   }
+  
 
   // Payload (clean & correct)
   const payload = {
