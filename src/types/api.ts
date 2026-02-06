@@ -56,6 +56,8 @@ export interface Purchase {
   discount?: number              // optional discount
   payment_method: 'CASH' | 'CARD' | 'ONLINE'
   payment_status: 'FULL' | 'PARTIAL' | 'PENDING'
+  paid_amount: number
+  remaining_balance: number
   subtotal: number
   total: number
   created_at: string             // ISO date string
