@@ -397,11 +397,11 @@
                         </span>
                         <input
                           type="number"
-                          v-model.number="form.amount_paid"
+                          v-model.number="form.paid_amount"
                           :class="[
                             'pl-10',
-                            inputClasses('amount_paid'),
-                            form.hasError('amount_paid')
+                            inputClasses('paid_amount'),
+                            form.hasError('paid_amount')
                               ? 'ring-2 ring-red-500 border-red-500'
                               : '',
                           ]"
@@ -413,7 +413,7 @@
                         />
                       </div>
                       <p
-                        v-if="form.hasError('amount_paid')"
+                        v-if="form.hasError('paid_amount')"
                         class="mt-1 text-xs text-red-600 dark:text-red-400 flex items-center gap-1"
                       >
                         <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
@@ -423,7 +423,7 @@
                             clip-rule="evenodd"
                           />
                         </svg>
-                        {{ form.getError('amount_paid') }}
+                        {{ form.getError('paid_amount') }}
                       </p>
                       <p
                         v-else
@@ -449,7 +449,7 @@
                       leave-from-class="opacity-100 translate-x-0"
                       leave-to-class="opacity-0 translate-x-4"
                     >
-                      <div v-if="form.payment_status === 'PARTIAL'" class="flex items-end">
+                      <div v-if="form.payment_status === 'PARTIAL'" class="flex items-end mb-4">
                         <div
                           class="w-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-4 py-2.5"
                         >
@@ -698,7 +698,8 @@ const form = reactive(
       subtotal: 0,
       discount: 0,
       total: 0,
-      amount_paid: 0
+      paid_amount: 0,
+      
     },
     {
       resetOnSuccess: false,
@@ -731,7 +732,7 @@ const totalAmount = computed(() => {
 })
 
 const remainingBalance = computed(() => {
-  const paid = parseFloat(form.amount_paid.toString()) || 0
+  const paid = parseFloat(form.paid_amount.toString()) || 0
   return Math.max(0, totalAmount.value - paid)
 })
 
@@ -922,9 +923,9 @@ watch(
   () => form.payment_status,
   (status) => {
     if (status === 'FULL') {
-      form.amount_paid = totalAmount.value
+      form.paid_amount = totalAmount.value
     } else if (status === 'PENDING') {
-      form.amount_paid = 0
+      form.paid_amount = 0
     }
     // For PARTIAL, let user enter amount manually
   }
@@ -933,7 +934,7 @@ watch(
 // Auto-update amount paid when total changes and status is FULL
 watch(totalAmount, (newTotal) => {
   if (form.payment_status === 'FULL') {
-    form.amount_paid = newTotal
+    form.paid_amount = newTotal
   }
 })
 
@@ -958,7 +959,7 @@ watch(
         subtotal: sales.subtotal || 0,
         discount: sales.discount || 0,
         total: sales.total || 0,
-        amount_paid: sales.amount_paid || 0
+        paid_amount: sales.paid_amount || 0
       })
 
       // Set previous inventory ID when editing
@@ -1001,15 +1002,16 @@ const handleSubmit = async (): Promise<void> => {
       })),
       subtotal: form.subtotal,
       discount: form.discount,
+      paid_amount: form.paid_amount,
       total: totalAmount.value
     }
 
     // Add payment fields if applicable
     if (form.payment_status === 'PARTIAL') {
-      payload.amount_paid = form.amount_paid
+      payload.paid_amount = form.paid_amount
       payload.payment_method = form.payment_method
     } else if (form.payment_status === 'FULL') {
-      payload.amount_paid = totalAmount.value
+      payload.paid_amount = totalAmount.value
       payload.payment_method = form.payment_method || 'CASH'
     }
 
@@ -1017,10 +1019,10 @@ const handleSubmit = async (): Promise<void> => {
 
     if (isEdit.value && props.sales) {
       result = await SalesService.update(props.sales.id, payload)
-      toast.success('Sale updated successfully!')
+     
     } else {
       result = await SalesService.create(payload)
-      toast.success('Sale created successfully!')
+    
     }
 
     emit('save', result)

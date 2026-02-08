@@ -445,7 +445,7 @@
                       leave-from-class="opacity-100 translate-x-0"
                       leave-to-class="opacity-0 translate-x-4"
                     >
-                      <div v-if="form.payment_status === 'PARTIAL'" class="flex items-end">
+                      <div v-if="form.payment_status === 'PARTIAL'" class="flex items-end mb-4">
                         <div
                           class="w-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-4 py-2.5"
                         >
@@ -848,10 +848,10 @@ const handleSubmit = async (): Promise<void> => {
 
     if (isEdit.value && props.purchase) {
       result = await PurchaseService.update(props.purchase.id, payload)
-      toast.success('Purchase updated successfully!')
+      
     } else {
       result = await PurchaseService.create(payload)
-      toast.success('Purchase created successfully!')
+   
     }
 
     emit('save', result)

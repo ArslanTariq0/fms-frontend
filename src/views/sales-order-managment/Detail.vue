@@ -57,7 +57,9 @@
                 </svg>
               </div>
               <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Sale #{{ sale.id }}</h1>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                  Sale #{{ sale.id }}
+                </h1>
                 <div class="flex items-center gap-2 text-gray-500 dark:text-gray-400 mt-1">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -142,9 +144,7 @@
               class="w-10 h-10 bg-purple-600 dark:bg-purple-500 rounded-lg flex items-center justify-center"
             >
               <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  d="M4 3a2 2 0 100 4h12a2 2 0 100-4H4z"
-                />
+                <path d="M4 3a2 2 0 100 4h12a2 2 0 100-4H4z" />
                 <path
                   fill-rule="evenodd"
                   d="M3 8h14v7a2 2 0 01-2 2H5a2 2 0 01-2-2V8zm5 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"
@@ -200,9 +200,7 @@
               class="w-10 h-10 bg-green-600 dark:bg-green-500 rounded-lg flex items-center justify-center"
             >
               <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"
-                />
+                <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
                 <path
                   fill-rule="evenodd"
                   d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z"
@@ -292,7 +290,11 @@
       >
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-            <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
+            <svg
+              class="w-5 h-5 text-green-600 dark:text-green-400"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
               <path
                 d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"
               />
@@ -303,74 +305,79 @@
         <div class="overflow-x-auto">
           <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-900">
-            <tr>
-              <th
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-              >
-                #
-              </th>
-              <th
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-              >
-                Product
-              </th>
-              <th
-                class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-              >
-                Quantity
-              </th>
-              <th
-                class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-              >
-                Unit Price
-              </th>
-              <th
-                class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-              >
-                Total
-              </th>
-            </tr>
+              <tr>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                >
+                  #
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                >
+                  Product
+                </th>
+                <th
+                  class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                >
+                  Quantity
+                </th>
+                <th
+                  class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                >
+                  Unit Price
+                </th>
+                <th
+                  class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                >
+                  Total
+                </th>
+              </tr>
             </thead>
             <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-            <tr
-              v-for="(item, index) in sale.items"
-              :key="item.id"
-              class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-            >
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                {{ index + 1 }}
-              </td>
-              <td class="px-6 py-4">
-                <div class="text-sm font-medium text-gray-900 dark:text-white">
-                  {{ item.product_name }}
-                </div>
-              </td>
-              <td class="px-6 py-4 text-center">
+              <tr
+                v-for="(item, index) in sale.items"
+                :key="item.id"
+                class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+              >
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  {{ index + 1 }}
+                </td>
+                <td class="px-6 py-4">
+                  <div class="text-sm font-medium text-gray-900 dark:text-white">
+                    {{ item.product_name }}
+                  </div>
+                </td>
+                <td class="px-6 py-4 text-center">
                   <span
                     class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
                   >
                     {{ item.quantity }}
                   </span>
-              </td>
-              <td class="px-6 py-4 text-right text-sm text-gray-900 dark:text-white tabular-nums">
-                Rs {{ formatCurrency(item.price) }}
-              </td>
-              <td
-                class="px-6 py-4 text-right text-sm font-bold text-gray-900 dark:text-white tabular-nums"
-              >
-                Rs {{ formatCurrency(item.quantity * item.price) }}
-              </td>
-            </tr>
+                </td>
+                <td class="px-6 py-4 text-right text-sm text-gray-900 dark:text-white tabular-nums">
+                  Rs {{ formatCurrency(item.price) }}
+                </td>
+                <td
+                  class="px-6 py-4 text-right text-sm font-bold text-gray-900 dark:text-white tabular-nums"
+                >
+                  Rs {{ formatCurrency(item.quantity * item.price) }}
+                </td>
+              </tr>
             </tbody>
             <tfoot class="bg-gray-50 dark:bg-gray-900">
-            <tr>
-              <td colspan="4" class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">
-                Subtotal:
-              </td>
-              <td class="px-6 py-3 text-right text-sm font-bold text-gray-900 dark:text-white tabular-nums">
-                Rs {{ formatCurrency(sale.subtotal || sale.total) }}
-              </td>
-            </tr>
+              <tr>
+                <td
+                  colspan="4"
+                  class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300"
+                >
+                  Subtotal:
+                </td>
+                <td
+                  class="px-6 py-3 text-right text-sm font-bold text-gray-900 dark:text-white tabular-nums"
+                >
+                  Rs {{ formatCurrency(sale.subtotal || sale.total) }}
+                </td>
+              </tr>
             </tfoot>
           </table>
         </div>
@@ -380,12 +387,16 @@
       <div
         class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden"
       >
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+        <div
+          class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center"
+        >
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-            <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
-              <path
-                d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"
-              />
+            <svg
+              class="w-5 h-5 text-green-600 dark:text-green-400"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
               <path
                 fill-rule="evenodd"
                 d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z"
@@ -415,79 +426,106 @@
         <div class="overflow-x-auto">
           <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-900">
-            <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
-                #
-              </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
-                Date
-              </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
-                Method
-              </th>
-              <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
-                Amount
-              </th>
-            </tr>
+              <tr>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
+                >
+                  #
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
+                >
+                  Date
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
+                >
+                  Method
+                </th>
+                <th
+                  class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
+                >
+                  Amount
+                </th>
+              </tr>
             </thead>
 
             <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-            <tr
-              v-for="(payment, index) in sale.payments"
-              :key="payment.id"
-              class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-            >
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                {{ index + 1 }}
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                {{ formatDate(payment.payment_date) }}
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm">
+              <tr
+                v-for="(payment, index) in sale.payments"
+                :key="payment.id"
+                class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+              >
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  {{ index + 1 }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                  {{ formatDate(payment.payment_date) }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm">
                   <span :class="getPaymentMethodClass(payment.payment_method)">
                     {{ formatPaymentMethod(payment.payment_method) }}
                   </span>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-semibold text-green-600 dark:text-green-400 tabular-nums">
-                Rs {{ formatCurrency(Number(payment.amount_paid)) }}
-              </td>
-            </tr>
+                </td>
+                <td
+                  class="px-6 py-4 whitespace-nowrap text-right text-sm font-semibold text-green-600 dark:text-green-400 tabular-nums"
+                >
+                  Rs {{ formatCurrency(Number(payment.amount_paid)) }}
+                </td>
+              </tr>
 
-            <tr v-if="!sale.payments || !sale.payments.length">
-              <td colspan="4" class="px-6 py-8 text-center">
-                <div class="flex flex-col items-center justify-center text-gray-500 dark:text-gray-400">
-                  <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
-                    />
-                  </svg>
-                  <p class="text-sm">No payments recorded yet</p>
-                </div>
-              </td>
-            </tr>
+              <tr v-if="!sale.payments || !sale.payments.length">
+                <td colspan="4" class="px-6 py-8 text-center">
+                  <div
+                    class="flex flex-col items-center justify-center text-gray-500 dark:text-gray-400"
+                  >
+                    <svg
+                      class="w-12 h-12 mb-2"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+                      />
+                    </svg>
+                    <p class="text-sm">No payments recorded yet</p>
+                  </div>
+                </td>
+              </tr>
             </tbody>
 
             <!-- Payment Summary Footer -->
             <tfoot v-if="sale.payments && sale.payments.length" class="bg-gray-50 dark:bg-gray-900">
-            <tr>
-              <td colspan="3" class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">
-                Total Paid:
-              </td>
-              <td class="px-6 py-3 text-right text-sm font-bold text-green-600 dark:text-green-400 tabular-nums">
-                Rs {{ formatCurrency(totalPaid) }}
-              </td>
-            </tr>
-            <tr v-if="sale.remaining_amount > 0">
-              <td colspan="3" class="px-6 py-3 text-right text-sm font-semibold text-amber-700 dark:text-amber-300">
-                Remaining Balance:
-              </td>
-              <td class="px-6 py-3 text-right text-sm font-bold text-amber-700 dark:text-amber-300 tabular-nums">
-                Rs {{ formatCurrency(sale.remaining_amount) }}
-              </td>
-            </tr>
+              <tr>
+                <td
+                  colspan="3"
+                  class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300"
+                >
+                  Total Paid:
+                </td>
+                <td
+                  class="px-6 py-3 text-right text-sm font-bold text-green-600 dark:text-green-400 tabular-nums"
+                >
+                  Rs {{ formatCurrency(totalPaid) }}
+                </td>
+              </tr>
+              <tr v-if="sale.remaining_amount > 0">
+                <td
+                  colspan="3"
+                  class="px-6 py-3 text-right text-sm font-semibold text-amber-700 dark:text-amber-300"
+                >
+                  Remaining Balance:
+                </td>
+                <td
+                  class="px-6 py-3 text-right text-sm font-bold text-amber-700 dark:text-amber-300 tabular-nums"
+                >
+                  Rs {{ formatCurrency(sale.remaining_amount) }}
+                </td>
+              </tr>
             </tfoot>
           </table>
         </div>
@@ -540,7 +578,7 @@
 
             <form @submit.prevent="submitPayment" class="space-y-4">
               <!-- Payment Date -->
-              <div>
+              <!-- <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Payment Date
                 </label>
@@ -549,6 +587,59 @@
                   v-model="paymentForm.payment_date"
                   required
                   class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white transition-colors"
+                />
+              </div> -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Payment Date
+                  <span class="text-red-500">*</span>
+                </label>
+                <BaseDateInput
+                  v-model="form.payment_date"
+                  :disabled="form.processing"
+                  :class="[
+                    inputClasses('payment_date'),
+                    form.hasError('payment_date') ? 'ring-2 ring-red-500 border-red-500' : '',
+                  ]"
+                />
+                <p
+                  v-if="form.hasError('payment_date')"
+                  class="mt-1 text-xs text-red-600 dark:text-red-400 flex items-center gap-1"
+                >
+                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                  {{ form.getError('payment_date') }}
+                </p>
+              </div>
+
+              <!-- Pay Full Amount Box -->
+              <div
+                @click="togglePayFull"
+                :class="[
+                  'cursor-pointer border rounded-lg p-3 flex items-center justify-between transition-all',
+                  payFullAmount
+                    ? 'border-green-600 bg-green-50 dark:bg-green-900/20'
+                    : 'border-gray-300 dark:border-gray-600 hover:border-green-400',
+                ]"
+              >
+                <div>
+                  <p class="text-sm font-semibold text-gray-900 dark:text-white">
+                    Pay Full Remaining Amount
+                  </p>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">
+                    Rs {{ formatCurrency(sale.remaining_amount || 0) }}
+                  </p>
+                </div>
+
+                <input
+                  type="checkbox"
+                  :checked="payFullAmount"
+                  class="w-5 h-5 text-green-600 pointer-events-none"
                 />
               </div>
 
@@ -571,7 +662,8 @@
                     :max="sale.remaining_amount"
                     required
                     placeholder="0.00"
-                    class="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white transition-colors"
+                    :disabled="payFullAmount"
+                    class="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white disabled:bg-gray-100 dark:disabled:bg-gray-800 disabled:cursor-not-allowed transition-colors"
                   />
                 </div>
                 <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
@@ -649,7 +741,7 @@ import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import { SalesService } from '@/services/SalesOrderServices.ts'
 import { useToast } from '@/composables/useToast.ts'
-
+import BaseDateInput from '@/components/common/BaseDateInput.vue'
 const toast = useToast()
 const route = useRoute()
 
@@ -668,6 +760,16 @@ const totalPaid = computed(() => {
   if (!sale.value.payments) return 0
   return sale.value.payments.reduce((sum: number, p: any) => sum + Number(p.amount_paid), 0)
 })
+const payFullAmount = ref(false)
+const togglePayFull = () => {
+  payFullAmount.value = !payFullAmount.value
+
+  if (payFullAmount.value) {
+    paymentForm.value.amount_paid = sale.value.remaining_amount
+  } else {
+    paymentForm.value.amount_paid = ''
+  }
+}
 
 onMounted(async () => {
   const saleId = route.params.id
@@ -708,6 +810,7 @@ const openPaymentModal = () => {
 
 const closePaymentModal = () => {
   showPaymentModal.value = false
+  payFullAmount.value = false
 }
 
 const submitPayment = async () => {
@@ -781,9 +884,12 @@ const getPaymentMethodClass = (method: string) => {
   const classes: Record<string, string> = {
     CASH: 'px-2 py-1 rounded-md text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
     CARD: 'px-2 py-1 rounded-md text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
-    ONLINE: 'px-2 py-1 rounded-md text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
-    CHEQUE: 'px-2 py-1 rounded-md text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
-    OTHER: 'px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300',
+    ONLINE:
+      'px-2 py-1 rounded-md text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
+    CHEQUE:
+      'px-2 py-1 rounded-md text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+    OTHER:
+      'px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300',
   }
   return classes[method] || classes.OTHER
 }

@@ -458,20 +458,6 @@ const fetchSaleHistory = async (saleId: number) => {
 
 const columns: TableColumn[] = [
   {
-    key: 'sale_date',
-    label: 'Sale Date',
-    width: 'w-2/12',
-    render: (value: string) => {
-      if (!value) return '-'
-      return new Date(value).toLocaleDateString('en-PK', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      })
-    },
-    sortable: true,
-  },
-  {
     key: 'customer_name',
     label: 'Customer',
     width: 'w-3/12',

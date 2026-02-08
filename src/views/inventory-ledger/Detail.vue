@@ -57,7 +57,6 @@
                   d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                 />
               </svg>
-
               <span>{{ inventoryLocation || 'N/A' }}</span>
             </div>
 
@@ -73,7 +72,7 @@
         class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700"
       >
         <div class="border-b border-gray-200 dark:border-gray-700">
-          <nav class="flex -mb-px">
+          <nav class="flex justify-center gap-26 -mb-px">
             <button
               @click="onTabClick('sales')"
               :class="[
@@ -101,7 +100,27 @@
 
         <!-- Sales Tab Content -->
         <div v-show="activeTab === 'sales'" class="p-6">
-          <div v-if="salesLoading" class="text-center py-8">
+          <DataTable
+            v-if="!salesLoading"
+            :title="`Sales for ${inventoryName}`"
+            :columns="salesColumns"
+            :data="sales"
+            :loading="salesLoading"
+            :pagination="{
+              currentPage: salesPagination.currentPage,
+              totalPages: salesPagination.totalPages,
+              pageSize: salesPagination.pageSize,
+              total: salesPagination.total,
+              onPageChange: salesPagination.goToPage,
+            }"
+            :actions="salesActions"
+            searchable
+            @search="handleSalesSearch"
+            @refresh="handleSalesRefresh"
+            @page-size-change="handleSalesPageSizeChange"
+          />
+          
+          <div v-else class="text-center py-8">
             <svg
               class="animate-spin h-8 w-8 text-blue-600 mx-auto mb-2"
               xmlns="http://www.w3.org/2000/svg"
@@ -124,111 +143,31 @@
             </svg>
             <p class="text-gray-500 dark:text-gray-400 text-sm">Loading sales...</p>
           </div>
-
-          <div v-else-if="sales.length === 0" class="text-center py-12">
-            <svg
-              class="w-16 h-16 text-gray-400 mx-auto mb-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
-              />
-            </svg>
-            <p class="text-gray-500 dark:text-gray-400">No sales found for this inventory</p>
-          </div>
-
-          <div v-else class="overflow-x-auto">
-            <table class="w-full">
-              <thead class="bg-gray-50 dark:bg-gray-900">
-                <tr>
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                  >
-                    Sale ID
-                  </th>
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                  >
-                    Date
-                  </th>
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                  >
-                    Customer
-                  </th>
-                  <th
-                    class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                  >
-                    Total
-                  </th>
-                  <th
-                    class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                  >
-                    Payment Status
-                  </th>
-                  <th
-                    class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                  >
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody
-                class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700"
-              >
-                <tr
-                  v-for="sale in sales"
-                  :key="sale.id"
-                  class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                >
-                  <td
-                    class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"
-                  >
-                    #{{ sale.id }}
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    {{ formatDate(sale.sale_date) }}
-                  </td>
-                  <td class="px-6 py-4 text-sm text-gray-900 dark:text-white">
-                    {{ sale.customer_name || 'Walk-in' }}
-                  </td>
-                  <td
-                    class="px-6 py-4 whitespace-nowrap text-right text-sm font-semibold text-gray-900 dark:text-white"
-                  >
-                    Rs {{ formatCurrency(sale.total) }}
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-center">
-                    <span
-                      :class="[
-                        'px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full',
-                        getStatusBadgeClass(sale.payment_status),
-                      ]"
-                    >
-                      {{ formatPaymentStatus(sale.payment_status) }}
-                    </span>
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-center text-sm">
-                    <button
-                      @click="viewSaleDetail(sale.id)"
-                      class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 font-medium"
-                    >
-                      View Details
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
         </div>
 
         <!-- Purchases Tab Content -->
         <div v-show="activeTab === 'purchases'" class="p-6">
-          <div v-if="purchasesLoading" class="text-center py-8">
+          <DataTable
+            v-if="!purchasesLoading"
+            :title="`Purchases for ${inventoryName}`"
+            :columns="purchasesColumns"
+            :data="purchases"
+            :loading="purchasesLoading"
+            :pagination="{
+              currentPage: purchasesPagination.currentPage,
+              totalPages: purchasesPagination.totalPages,
+              pageSize: purchasesPagination.pageSize,
+              total: purchasesPagination.total,
+              onPageChange: purchasesPagination.goToPage,
+            }"
+            :actions="purchasesActions"
+            searchable
+            @search="handlePurchasesSearch"
+            @refresh="handlePurchasesRefresh"
+            @page-size-change="handlePurchasesPageSizeChange"
+          />
+          
+          <div v-else class="text-center py-8">
             <svg
               class="animate-spin h-8 w-8 text-blue-600 mx-auto mb-2"
               xmlns="http://www.w3.org/2000/svg"
@@ -251,106 +190,6 @@
             </svg>
             <p class="text-gray-500 dark:text-gray-400 text-sm">Loading purchases...</p>
           </div>
-
-          <div v-else-if="purchases.length === 0" class="text-center py-12">
-            <svg
-              class="w-16 h-16 text-gray-400 mx-auto mb-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
-              />
-            </svg>
-            <p class="text-gray-500 dark:text-gray-400">No purchases found for this inventory</p>
-          </div>
-
-          <div v-else class="overflow-x-auto">
-            <table class="w-full">
-              <thead class="bg-gray-50 dark:bg-gray-900">
-                <tr>
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                  >
-                    Purchase ID
-                  </th>
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                  >
-                    Date
-                  </th>
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                  >
-                    Supplier
-                  </th>
-                  <th
-                    class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                  >
-                    Total
-                  </th>
-                  <th
-                    class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                  >
-                    Payment Status
-                  </th>
-                  <th
-                    class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                  >
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody
-                class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700"
-              >
-                <tr
-                  v-for="purchase in purchases"
-                  :key="purchase.id"
-                  class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                >
-                  <td
-                    class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"
-                  >
-                    #{{ purchase.id }}
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    {{ formatDate(purchase.purchase_date) }}
-                  </td>
-                  <td class="px-6 py-4 text-sm text-gray-900 dark:text-white">
-                    {{ purchase.supplier_name || '-' }}
-                  </td>
-                  <td
-                    class="px-6 py-4 whitespace-nowrap text-right text-sm font-semibold text-gray-900 dark:text-white"
-                  >
-                    Rs {{ formatCurrency(purchase.total) }}
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-center">
-                    <span
-                      :class="[
-                        'px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full',
-                        getStatusBadgeClass(purchase.payment_status),
-                      ]"
-                    >
-                      {{ formatPaymentStatus(purchase.payment_status) }}
-                    </span>
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-center text-sm">
-                    <button
-                      @click="viewPurchaseDetail(purchase.id)"
-                      class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 font-medium"
-                    >
-                      View Details
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
         </div>
       </div>
     </div>
@@ -358,14 +197,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
+import DataTable from '@/components/common/DataTable.vue'
 import { SalesService } from '@/services/SalesOrderServices'
 import { PurchaseService } from '@/services/PurchaseService'
 import { InventoryLedgerService } from '@/services/InventoryLedgerService'
 import { useToast } from '@/composables/useToast'
+import { useDataTable } from '@/composables/useDataTable'
+import type { TableColumn, TableAction } from '@/types/table'
 
 const toast = useToast()
 const route = useRoute()
@@ -379,11 +221,185 @@ const inventoryDescription = ref('')
 const loading = ref(true)
 const activeTab = ref<'sales' | 'purchases'>('sales')
 
-const sales = ref<any[]>([])
-const salesLoading = ref(false)
+// Sales DataTable setup
+const salesColumns: TableColumn[] = [
+  {
+    key: 'id',
+    label: 'Sale ID',
+    width: 'w-1/12',
+    render: (value: number) => `#${value}`
+  },
+  {
+    key: 'sale_date',
+    label: 'Date',
+    width: 'w-2/12',
+    render: (value: string) => formatDate(value)
+  },
+  {
+    key: 'customer_name',
+    label: 'Customer',
+    width: 'w-3/12',
+    render: (value: string) => value || 'Walk-in'
+  },
+  {
+    key: 'total',
+    label: 'Total',
+    width: 'w-2/12',
+    render: (value: number) => `Rs ${formatCurrency(value)}`,
+    align: 'right'
+  },
+  {
+    key: 'payment_status',
+    label: 'Payment Status',
+    width: 'w-2/12',
+    render: (value: string) => `
+      <span class="${getStatusBadgeClass(value)} px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full">
+        ${formatPaymentStatus(value)}
+      </span>
+    `,
+    align: 'center'
+  }
+]
 
-const purchases = ref<any[]>([])
-const purchasesLoading = ref(false)
+const salesActions: TableAction[] = [
+  {
+    label: 'View Details',
+    icon: '👁️',
+    variant: 'primary',
+    onClick: (row: any) => viewSaleDetail(row.id)
+  }
+]
+
+const salesDataTable = useDataTable({
+  fetchData: async (params) => {
+    try {
+      const response = await SalesService.getAll({
+        ...params,
+        inventory_id: inventoryId.value,
+      })
+      return {
+        results: response.results || [],
+        count: response.count || 0,
+        total_pages: response.total_pages || 1,
+      }
+    } catch (error) {
+      toast.error('Failed to load sales data')
+      throw error
+    }
+  }
+})
+
+const sales = computed(() => salesDataTable.data.value)
+const salesLoading = computed(() => salesDataTable.loading.value)
+const salesPagination = {
+  currentPage: computed(() => salesDataTable.pagination.currentPage),
+  totalPages: computed(() => salesDataTable.pagination.totalPages),
+  pageSize: computed(() => salesDataTable.pagination.pageSize),
+  total: computed(() => salesDataTable.pagination.total),
+  goToPage: salesDataTable.goToPage
+}
+
+const handleSalesSearch = (searchTerm: string) => {
+  salesDataTable.handleSearch(searchTerm)
+}
+
+const handleSalesRefresh = () => {
+  salesDataTable.refresh()
+}
+
+const handleSalesPageSizeChange = (size: number) => {
+  salesDataTable.changePageSize(size)
+}
+
+// Purchases DataTable setup
+const purchasesColumns: TableColumn[] = [
+  {
+    key: 'id',
+    label: 'Purchase ID',
+    width: 'w-1/12',
+    render: (value: number) => `#${value}`
+  },
+  {
+    key: 'purchase_date',
+    label: 'Date',
+    width: 'w-2/12',
+    render: (value: string) => formatDate(value)
+  },
+  {
+    key: 'supplier_name',
+    label: 'Supplier',
+    width: 'w-3/12',
+    render: (value: string) => value || '-'
+  },
+  {
+    key: 'total',
+    label: 'Total',
+    width: 'w-2/12',
+    render: (value: number) => `Rs ${formatCurrency(value)}`,
+    align: 'right'
+  },
+  {
+    key: 'payment_status',
+    label: 'Payment Status',
+    width: 'w-2/12',
+    render: (value: string) => `
+      <span class="${getStatusBadgeClass(value)} px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full">
+        ${formatPaymentStatus(value)}
+      </span>
+    `,
+    align: 'center'
+  }
+]
+
+const purchasesActions: TableAction[] = [
+  {
+    label: 'View Details',
+    icon: '👁️',
+    variant: 'primary',
+    onClick: (row: any) => viewPurchaseDetail(row.id)
+  }
+]
+
+const purchasesDataTable = useDataTable({
+  fetchData: async (params) => {
+    try {
+      const response = await PurchaseService.getAll({
+        ...params,
+        inventory_id: inventoryId.value,
+      })
+      return {
+        results: response.results || [],
+        count: response.count || 0,
+        total_pages: response.total_pages || 1,
+      }
+    } catch (error) {
+      toast.error('Failed to load purchases data')
+      throw error
+    }
+  }
+})
+
+const purchases = computed(() => purchasesDataTable.data.value)
+const purchasesLoading = computed(() => purchasesDataTable.loading.value)
+const purchasesPagination = {
+  currentPage: computed(() => purchasesDataTable.pagination.currentPage),
+  totalPages: computed(() => purchasesDataTable.pagination.totalPages),
+  pageSize: computed(() => purchasesDataTable.pagination.pageSize),
+  total: computed(() => purchasesDataTable.pagination.total),
+  goToPage: purchasesDataTable.goToPage
+}
+
+const handlePurchasesSearch = (searchTerm: string) => {
+  purchasesDataTable.handleSearch(searchTerm)
+}
+
+const handlePurchasesRefresh = () => {
+  purchasesDataTable.refresh()
+}
+
+const handlePurchasesPageSizeChange = (size: number) => {
+  purchasesDataTable.changePageSize(size)
+}
 
 onMounted(async () => {
   const id = route.params.id
@@ -395,15 +411,13 @@ onMounted(async () => {
 
   inventoryId.value = Number(id)
   await loadInventoryData()
-  await loadSales()
+  await salesDataTable.refresh() // Load initial sales data
 })
 
 const loadInventoryData = async () => {
   try {
     loading.value = true
-    // Fetch inventory details to get the name
     const inventory = await InventoryLedgerService.getById(inventoryId.value!)
-
     inventoryName.value = inventory.inventory_name || `Inventory #${inventoryId.value}`
     inventoryLocation.value = inventory.location || '-'
     inventoryDescription.value = inventory.description || ''
@@ -415,51 +429,12 @@ const loadInventoryData = async () => {
   }
 }
 
-const loadSales = async () => {
-  try {
-    salesLoading.value = true
-
-    const response = await SalesService.getAll({
-      inventory_id: inventoryId.value,
-    })
-
-    sales.value = response.results || []
-  } catch (error) {
-    toast.error('Failed to load sales data')
-    sales.value = []
-  } finally {
-    salesLoading.value = false
-  }
-}
-
-const loadPurchases = async () => {
-  try {
-    purchasesLoading.value = true
-    console.log('Loading purchases for inventory ID:', inventoryId.value)
-    const response = await PurchaseService.getAll({
-      inventory_id: inventoryId.value,
-    })
-
-    purchases.value = response.results || []
-  } catch (error) {
-    toast.error('Failed to load purchases data')
-    purchases.value = []
-  } finally {
-    purchasesLoading.value = false
-  }
-}
-
 // Watch tab changes to load data on demand
-const switchTab = (tab: 'sales' | 'purchases') => {
-  activeTab.value = tab
-  if (tab === 'purchases' && purchases.value.length === 0) {
-    loadPurchases()
-  }
-}
-
-// Update the button click handlers
 const onTabClick = (tab: 'sales' | 'purchases') => {
-  switchTab(tab)
+  activeTab.value = tab
+  if (tab === 'purchases' && purchasesDataTable.data.value.length === 0) {
+    purchasesDataTable.refresh()
+  }
 }
 
 const formatDate = (dateString: string) => {
