@@ -86,26 +86,6 @@
             </p>
           </div>
 
-          <!-- Current Balance -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Current Balance
-            </label>
-            <input
-              v-model.number="form.current_balance"
-              type="number"
-              min="0"
-              :disabled="form.processing"
-              :class="inputClasses('current_balance')"
-            />
-            <p
-              v-if="form.hasError('current_balance')"
-              class="mt-1 text-xs text-red-600 dark:text-red-400"
-            >
-              {{ form.getError('current_balance') }}
-            </p>
-          </div>
-
           <!-- Status -->
           <div v-if="isEdit" class="flex items-center gap-2">
             <input type="checkbox" v-model="form.is_active" :disabled="form.processing" />
@@ -181,7 +161,7 @@ const form = reactive(
       name: '',
       phone: '',
       address: '',
-      current_balance: 0,
+
       is_active: true,
     },
     {
@@ -215,7 +195,7 @@ watch(
         name: customer.name,
         phone: customer.phone,
         address: customer.address,
-        current_balance: customer.current_balance || 0,
+
         is_active: customer.is_active ?? true,
       })
     } else {
@@ -234,7 +214,7 @@ const handleSubmit = async () => {
       name: form.name,
       phone: form.phone,
       address: form.address,
-      current_balance: form.current_balance,
+
       is_active: form.is_active,
     }
 

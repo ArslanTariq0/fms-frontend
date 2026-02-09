@@ -23,20 +23,19 @@
         @page-size-change="tableData.changePageSize"
       >
         <template #actions>
-         <button
-  @click="openCreateModal"
-  class="px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition-colors"
->
-  <span class="mr-2">+</span>
-  Add Product
-</button>
-
+          <button
+            @click="openCreateModal"
+            class="px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition-colors"
+          >
+            <span class="mr-2">+</span>
+            Add Product
+          </button>
         </template>
       </DataTable>
 
       <!-- Create/Edit Modal -->
       <ProductCatalogsModal
-        v-if="showModal "
+        v-if="showModal"
         :productCatalog="selectedProductCatalog"
         :is-edit="isEditMode"
         @close="closeModal"
@@ -76,31 +75,31 @@ const showPermissionDenied = ref(false)
 // const { canViewProductCatalogs, canAddProductCatalogs, canEditProductCatalogs, hasPermission } = usePermissions()
 
 // Table setup
- const {
-   data,
-   loading,
-   pagination,
-   sort,
-   goToPage,
-   handleSearch,
-   handleSort,
-   refresh,
-   changePageSize,
- } = useDataTable<ProductCatalog>({
-   fetchData: async (params) => {
-     try {
-    const response = await ProductCatalogService.getAll(params)
-       return {
+const {
+  data,
+  loading,
+  pagination,
+  sort,
+  goToPage,
+  handleSearch,
+  handleSort,
+  refresh,
+  changePageSize,
+} = useDataTable<ProductCatalog>({
+  fetchData: async (params) => {
+    try {
+      const response = await ProductCatalogService.getAll(params)
+      return {
         results: response.results,
         count: response.count,
         total_pages: response.total_pages,
-       }
-     } catch (error) {
-       toast.error('Failed to load Product Catalogs')
-       throw error
-     }
-   },
- })
+      }
+    } catch (error) {
+      toast.error('Failed to load Product Catalogs')
+      throw error
+    }
+  },
+})
 
 const tableData = {
   data,
@@ -124,7 +123,7 @@ const columns: TableColumn[] = [
   {
     key: 'product_name',
     label: 'Product Name',
-    
+
     width: 'w-2/10',
   },
   {
@@ -147,16 +146,10 @@ const columns: TableColumn[] = [
     render: (value: string) => value.toUpperCase(),
   },
   {
-    key: 'product_price',
-    label: 'Price',
-    width: 'w-2/10',
-    render: (value: number) => `Rs. ${value}`
-  },
-  {
     key: 'quantity',
     label: 'Quantity',
     width: 'w-2/10',
-    render: (value: number) => `${value}`
+    render: (value: number) => `${value}`,
   },
   {
     key: 'is_active',
@@ -168,7 +161,6 @@ const columns: TableColumn[] = [
         : '<span class="text-red-500 font-medium">Inactive</span>',
   },
 ]
-
 
 const baseActions: TableAction[] = [
   {
@@ -183,7 +175,6 @@ const baseActions: TableAction[] = [
 const filteredActions = computed(() => {
   return [...baseActions]
 })
-
 
 // Modified refresh handler to prevent duplicate calls
 const handleRefresh = () => {
@@ -202,7 +193,6 @@ const openEditModal = (product: ProductCatalog) => {
   selectedProductCatalog.value = product
   showModal.value = true
 }
-
 
 const closeModal = () => {
   showModal.value = false

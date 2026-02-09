@@ -756,14 +756,8 @@ const totalPaid = computed(() => {
 })
 
 const remainingAmount = computed(() => {
-  if (purchase.value?.payments?.length) {
-    const lastPayment = purchase.value.payments[purchase.value.payments.length - 1]
-    return Number(lastPayment.remaining_amount || 0)
-  }
-  if (purchase.value?.payment_status === 'FULL') {
-    return 0
-  }
-  return Number(purchase.value?.total || 0) - totalPaid.value
+  if (!purchase.value) return 0
+  return Number(purchase.value.remaining_amount || 0)
 })
 
 const togglePayFull = () => {

@@ -123,18 +123,19 @@ const columns: TableColumn[] = [
     key: 'phone',
     label: 'Phone',
     width: 'w-2/10',
-    render: (value: string) => (value ? value : '<span class="text-gray-400 italic">N/A</span>'),
+    render: (value: string) => (value ? value : '<span class="text-gray-400 italic">-</span>'),
   },
   {
     key: 'email',
     label: 'Email',
     width: 'w-2/10',
-    render: (value: string) => (value ? value : '<span class="text-gray-400 italic">N/A</span>'),
+    render: (value: string) => (value ? value : '<span class="text-gray-400 italic">-</span>'),
   },
   {
     key: 'address',
     label: 'Address',
     width: 'w-3/10',
+    render: (value: string) => (value ? value : '<span class="text-gray-400 italic">-</span>'),
   },
   {
     key: 'is_active',
@@ -150,17 +151,16 @@ const columns: TableColumn[] = [
 // Actions
 const baseActions: TableAction[] = [
   { label: 'Edit', icon: '✏️', variant: 'primary', onClick: (row: Supplier) => openEditModal(row) },
-   {
+  {
     label: 'View',
     icon: '👁️',
     variant: 'secondary',
     onClick: (row: Supplier) => viewSupplier(row),
-  }
+  },
 ]
 
 const filteredActions = computed(() => [...baseActions])
 const viewSupplier = (supplier: Supplier) => {
- 
   router.push({
     name: 'SupplierDetail',
     params: { id: supplier.id },

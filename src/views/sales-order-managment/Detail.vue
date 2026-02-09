@@ -594,27 +594,7 @@
                   Payment Date
                   <span class="text-red-500">*</span>
                 </label>
-                <BaseDateInput
-                  v-model="form.payment_date"
-                  :disabled="form.processing"
-                  :class="[
-                    inputClasses('payment_date'),
-                    form.hasError('payment_date') ? 'ring-2 ring-red-500 border-red-500' : '',
-                  ]"
-                />
-                <p
-                  v-if="form.hasError('payment_date')"
-                  class="mt-1 text-xs text-red-600 dark:text-red-400 flex items-center gap-1"
-                >
-                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fill-rule="evenodd"
-                      d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                      clip-rule="evenodd"
-                    />
-                  </svg>
-                  {{ form.getError('payment_date') }}
-                </p>
+                <BaseDateInput v-model="paymentForm.payment_date" class="w-full" />
               </div>
 
               <!-- Pay Full Amount Box -->
@@ -748,8 +728,10 @@ const route = useRoute()
 const sale = ref<any>({})
 const loading = ref(true)
 const showPaymentModal = ref(false)
+const today = new Date()
+today.setMinutes(today.getMinutes() - today.getTimezoneOffset())
 const paymentForm = ref({
-  payment_date: new Date().toISOString().split('T')[0],
+  payment_date: today.toISOString().split('T')[0],
   amount_paid: '',
   payment_method: 'CASH',
 })
@@ -799,9 +781,12 @@ const formatDate = (dateString: string) => {
 
 const openPaymentModal = () => {
   if (sale.value.remaining_amount > 0) {
+    const today = new Date()
+    today.setMinutes(today.getMinutes() - today.getTimezoneOffset())
+
     showPaymentModal.value = true
     paymentForm.value = {
-      payment_date: new Date().toISOString().split('T')[0],
+      payment_date: today.toISOString().split('T')[0],
       amount_paid: '',
       payment_method: 'CASH',
     }

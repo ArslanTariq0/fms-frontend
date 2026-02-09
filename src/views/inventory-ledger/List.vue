@@ -117,9 +117,24 @@ const isEditMode = computed(() => selectedLedger.value !== null)
 
 // Table columns
 const columns: TableColumn[] = [
-  { key: 'inventory_name', label: 'Name', width: 'w-2/10' },
-  { key: 'description', label: 'Description', width: 'w-4/10' },
-  { key: 'location', label: 'Location', width: 'w-2/10' },
+  {
+    key: 'inventory_name',
+    label: 'Name',
+    width: 'w-2/10',
+    render: (value: string) => (value ? value : '<span class="text-gray-400 italic">_</span>'),
+  },
+  {
+    key: 'description',
+    label: 'Description',
+    width: 'w-4/10',
+    render: (value: string) => (value ? value : '<span class="text-gray-400 italic">_</span>'),
+  },
+  {
+    key: 'location',
+    label: 'Location',
+    width: 'w-2/10',
+    render: (value: string) => (value ? value : '<span class="text-gray-400 italic">_</span>'),
+  },
 ]
 
 // Table actions

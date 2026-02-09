@@ -138,24 +138,15 @@ const columns: TableColumn[] = [
       value && value.trim() !== ''
         ? value
         : '<span class="text-gray-400 italic">N/A</span>',
+        render: (value: string) => (value ? value : '<span class="text-gray-400 italic">_</span>'),
   },
   {
     key: 'address',
     label: 'Address',
     width: 'w-3/10',
+    render: (value: string) => (value ? value : '<span class="text-gray-400 italic">_</span>'),
   },
-  {
-    key: 'current_balance',
-    label: 'Current Balance',
-    width: 'w-2/10',
-    render: (value: string | number) => {
-      const amount = Number(value) || 0
-      return amount > 0
-        ? `<span class="text-red-600 font-medium">Rs. ${amount}</span>`
-        : `<span class="text-green-600 font-medium">Rs. 0</span>`
-    },
-  },
-  {
+   {
     key: 'is_active',
     label: 'Status',
     width: 'w-1/10',

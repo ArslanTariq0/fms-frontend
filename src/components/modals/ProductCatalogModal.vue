@@ -103,9 +103,9 @@
               :class="inputClasses('unit_of_measure')"
             >
               <option value="" disabled>Select unit</option>
-              <option value="kg">Kg</option>
-
-              <option value="packet">Packet</option>
+              <option v-for="unit in units" :key="unit.value" :value="unit.value">
+                {{ unit.label }}
+              </option>
             </select>
 
             <p
@@ -113,25 +113,6 @@
               class="mt-1 text-xs text-red-600 dark:text-red-400"
             >
               {{ form.getError('unit_of_measure') }}
-            </p>
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Product Price *
-            </label>
-            <input
-              v-model="form.product_price"
-              type="number"
-              step="0.01"
-              min="0"
-              :disabled="form.processing"
-              :class="inputClasses('product_price')"
-            />
-            <p
-              v-if="form.hasError('product_price')"
-              class="mt-1 text-xs text-red-600 dark:text-red-400"
-            >
-              {{ form.getError('product_price') }}
             </p>
           </div>
 
@@ -218,7 +199,6 @@ const form = reactive(
       product_category: '', // Category
       unit_of_measure: '', // Unit
       is_active: true, // Active by default
-      product_price: 0, // Product price
     },
     {
       resetOnSuccess: false,
@@ -242,6 +222,16 @@ const getButtonText = (): string => {
   if (form.processing) return isEdit.value ? 'Updating...' : 'Creating...'
   return isEdit.value ? 'Update Product' : 'Create Product'
 }
+const units = [
+  { value: 'gram', label: 'Gram' },
+  { value: 'kg', label: 'Kg' },
+  { value: 'halfkg', label: 'Half Kg' },
+  { value: 'packet', label: 'Packet' },
+  { value: '40kg', label: '40 Kg' },
+  { value: 'liter', label: 'Liter' },
+  { value: 'bag', label: 'Bag' },
+  { value: 'bottle', label: 'Bottle' },
+]
 
 // Watch for edit / populate form
 watch(
@@ -252,7 +242,7 @@ watch(
         product_name: productCatalog.product_name || '',
         product_category: productCatalog.product_category || '',
         unit_of_measure: productCatalog.unit_of_measure || '',
-        product_price: productCatalog.product_price || 0,
+
         is_active: productCatalog.is_active ?? true,
         quantity: 0, // Quantity is not populated on edit
       })
@@ -261,7 +251,7 @@ watch(
       form.product_name = ''
       form.product_category = ''
       form.unit_of_measure = ''
-      form.product_price = 0
+
       form.is_active = true
       form.quantity = 0
     }
@@ -278,7 +268,7 @@ const handleSubmit = async (): Promise<void> => {
       product_name: form.product_name,
       product_category: form.product_category,
       unit_of_measure: form.unit_of_measure,
-      product_price: form.product_price,
+
       is_active: form.is_active,
     }
 
