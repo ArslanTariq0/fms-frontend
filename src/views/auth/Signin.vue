@@ -80,7 +80,7 @@
               <!-- Email -->
               <div>
                 <label for="email" class="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-300">
-                  Email Address<span class="text-red-500 ml-1">*</span>
+                  Username<span class="text-red-500 ml-1">*</span>
                 </label>
                 <div class="relative">
                   <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -142,21 +142,21 @@
               </div>
 
               <!-- Remember Me & Forgot Password -->
-              <div class="flex items-center justify-between">
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    class="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-2 focus:ring-green-500 focus:ring-offset-0 dark:border-gray-600 dark:bg-gray-800"
-                  />
-                  <span class="text-sm text-gray-600 dark:text-gray-400">Remember me</span>
-                </label>
-                <router-link
-                  to="/forgot-password"
-                  class="text-sm font-medium text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300 transition-colors"
-                >
-                  Forgot password?
-                </router-link>
-              </div>
+<!--              <div class="flex items-center justify-between">-->
+<!--                <label class="flex items-center gap-2 cursor-pointer">-->
+<!--                  <input-->
+<!--                    type="checkbox"-->
+<!--                    class="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-2 focus:ring-green-500 focus:ring-offset-0 dark:border-gray-600 dark:bg-gray-800"-->
+<!--                  />-->
+<!--                  <span class="text-sm text-gray-600 dark:text-gray-400">Remember me</span>-->
+<!--                </label>-->
+<!--                <router-link-->
+<!--                  to="/forgot-password"-->
+<!--                  class="text-sm font-medium text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300 transition-colors"-->
+<!--                >-->
+<!--                  Forgot password?-->
+<!--                </router-link>-->
+<!--              </div>-->
 
               <!-- Submit Button -->
               <button
