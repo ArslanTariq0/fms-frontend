@@ -40,7 +40,7 @@
             <button
               @click="handleClose"
               class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors p-1 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700"
-              :disabled="form.processing"
+              :disabled="form.processing || loadingStock"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -176,10 +176,23 @@
             <!-- Items Table Section -->
             <div
               :class="[
-                'transition-all duration-300',
-                isSaleFormLocked ? 'opacity-50 pointer-events-none' : 'opacity-100',
+                'relative transition-all duration-300',
+                isSaleFormLocked || loadingStock ? 'opacity-50 pointer-events-none' : 'opacity-100',
               ]"
             >
+              <!-- Loading Overlay for Stock Fetch -->
+              <div
+                v-if="loadingStock"
+                class="absolute inset-0 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm z-10 flex items-center justify-center rounded-lg"
+              >
+                <div class="text-center">
+                  <div
+                    class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto mb-2"
+                  ></div>
+                  <p class="text-sm text-gray-600 dark:text-gray-400">Loading stock...</p>
+                </div>
+              </div>
+
               <!-- Items Table -->
               <ItemTable
                 title="Sale Items"
@@ -286,8 +299,8 @@
                 </div>
               </div>
 
-              <!-- Payment Status & Method -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+              <!-- Payment Status & Method (Only show in Create mode) -->
+              <div v-if="!isEdit" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                 <!-- Payment Status -->
                 <div>
                   <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -321,7 +334,7 @@
                   </p>
                 </div>
 
-                <!-- Payment Method (Only for PARTIAL) -->
+                <!-- Payment Method  -->
                 <Transition
                   enter-active-class="transition-all duration-300 ease-out"
                   enter-from-class="opacity-0 -translate-x-4"
@@ -330,7 +343,7 @@
                   leave-from-class="opacity-100 translate-x-0"
                   leave-to-class="opacity-0 -translate-x-4"
                 >
-                  <div v-if="form.payment_status === 'PARTIAL'">
+                  <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Payment Method
                       <span class="text-red-500">*</span>
@@ -366,7 +379,7 @@
                 </Transition>
               </div>
 
-              <!-- Amount Paid Section (Animated) -->
+              <!-- Amount Paid Section (Animated) - Only show in Create mode -->
               <Transition
                 enter-active-class="transition-all duration-300 ease-out"
                 enter-from-class="opacity-0 scale-95 -translate-y-2"
@@ -375,7 +388,7 @@
                 leave-from-class="opacity-100 scale-100 translate-y-0"
                 leave-to-class="opacity-0 scale-95 -translate-y-2"
               >
-                <div v-if="showAmountPaidField" class="mt-4">
+                <div v-if="!isEdit && showAmountPaidField" class="mt-4">
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <!-- Paid Amount -->
                     <div>
@@ -511,7 +524,7 @@
             <button
               type="button"
               @click="handleClose"
-              :disabled="form.processing"
+              :disabled="form.processing || loadingStock"
               class="w-full sm:w-auto px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Cancel
@@ -670,6 +683,9 @@ const loading = ref({
   products: false,
 })
 
+// Loading state for stock fetching
+const loadingStock = ref(false)
+
 // Inventory change warning state
 const showInventoryWarning = ref(false)
 const pendingInventoryId = ref<number | null>(null)
@@ -734,6 +750,7 @@ const remainingBalance = computed(() => {
 
 const isSubmitDisabled = computed(() => {
   return (
+    loadingStock.value ||
     !form.inventory_id ||
     !form.customer_id ||
     !form.sale_date ||
@@ -747,9 +764,9 @@ const hasSelectedProducts = computed(() => {
   return form.items.some((item) => item.product !== '')
 })
 
-// Show amount paid field based on payment status
+// Show amount paid field based on payment status (only in create mode)
 const showAmountPaidField = computed(() => {
-  return form.payment_status === 'PARTIAL'
+  return !isEdit.value && form.payment_status === 'PARTIAL'
 })
 
 // Lock sale form until inventory and customer are selected
@@ -778,6 +795,8 @@ const onProductSelect = async (item: any) => {
   if (!form.inventory_id || !item.product) return
 
   try {
+    loadingStock.value = true
+
     const res = await ProductInventoryService.getStock(
       Number(item.product),
       Number(form.inventory_id),
@@ -793,6 +812,8 @@ const onProductSelect = async (item: any) => {
   } catch (e) {
     console.error(e)
     item.available_stock = 0
+  } finally {
+    loadingStock.value = false
   }
 }
 
@@ -852,7 +873,7 @@ const cancelInventoryChange = () => {
 
 // Handle close with animation
 const handleClose = () => {
-  if (form.processing) return
+  if (form.processing || loadingStock.value) return
   show.value = false
   setTimeout(() => {
     emit('close')
@@ -908,6 +929,24 @@ const fetchProducts = async () => {
   }
 }
 
+// Fetch stock for all items in edit mode
+const fetchStockForItems = async () => {
+  if (!form.inventory_id || !form.items.length) return
+
+  loadingStock.value = true
+
+  try {
+    // Fetch stock for each item
+    for (const item of form.items) {
+      if (item.product) {
+        await onProductSelect(item)
+      }
+    }
+  } finally {
+    loadingStock.value = false
+  }
+}
+
 // Watch for changes
 watch(subtotal, (value) => {
   form.subtotal = value
@@ -930,9 +969,9 @@ watch(
   },
 )
 
-// Auto-update amount paid when total changes and status is FULL
+// Auto-update amount paid when total changes and status is FULL (only in create mode)
 watch(totalAmount, (newTotal) => {
-  if (form.payment_status === 'FULL') {
+  if (!isEdit.value && form.payment_status === 'FULL') {
     form.paid_amount = newTotal
   }
 })
@@ -940,7 +979,7 @@ watch(totalAmount, (newTotal) => {
 // Watch for edit / populate form
 watch(
   () => props.sales,
-  (sales) => {
+  async (sales) => {
     if (sales) {
       form.populate({
         inventory_id: sales.inventory || null,
@@ -962,6 +1001,10 @@ watch(
 
       // Set previous inventory ID when editing
       previousInventoryId.value = sales.inventory || null
+
+      // Fetch stock for all items after a short delay to ensure data is loaded
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      await fetchStockForItems()
     } else {
       form.reset()
       form.sale_date = new Date().toISOString().split('T')[0]
@@ -992,7 +1035,6 @@ const handleSubmit = async (): Promise<void> => {
       inventory: form.inventory_id,
       customer: form.customer_id,
       sale_date: form.sale_date,
-      payment_status: form.payment_status,
       items: validItems.map((item) => ({
         product: item.product,
         quantity: item.quantity,
@@ -1000,18 +1042,23 @@ const handleSubmit = async (): Promise<void> => {
       })),
       subtotal: form.subtotal,
       discount: form.discount,
-      amount_paid: form.paid_amount,
-      payment_method: form.payment_method,
       total: totalAmount.value,
     }
 
-    // Add payment fields if applicable
-    if (form.payment_status === 'PARTIAL') {
-      payload.paid_amount = form.paid_amount
-      payload.payment_method = form.payment_method
-    } else if (form.payment_status === 'FULL') {
-      payload.paid_amount = totalAmount.value
-      payload.payment_method = form.payment_method || 'CASH'
+    // Only add payment fields in create mode
+    if (!isEdit.value) {
+      payload.payment_status = form.payment_status
+
+      if (form.payment_status === 'PARTIAL') {
+        payload.amount_paid = form.paid_amount
+        payload.payment_method = form.payment_method
+      } else if (form.payment_status === 'FULL') {
+        payload.amount_paid = totalAmount.value
+        payload.payment_method = form.payment_method || 'CASH'
+      } else if (form.payment_status === 'PENDING') {
+        payload.amount_paid = 0
+        payload.payment_method = form.payment_method
+      }
     }
 
     let result: Sales

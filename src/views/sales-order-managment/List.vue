@@ -267,7 +267,6 @@ const columns: TableColumn[] = [
     render: (value: number) => {
       return `Rs. ${value?.toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}`
     },
-    sortable: true,
   },
   {
     key: 'items_count',
@@ -290,7 +289,6 @@ const columns: TableColumn[] = [
         year: 'numeric',
       })
     },
-    sortable: true,
   },
 ]
 

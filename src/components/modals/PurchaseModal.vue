@@ -279,7 +279,7 @@
               </div>
 
               <!-- Payment Status & Method -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+              <div v-if="!isEdit" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                 <!-- Payment Status -->
                 <div>
                   <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -313,7 +313,7 @@
                   </p>
                 </div>
 
-                <!-- Payment Method (Only for PARTIAL) -->
+                <!-- Payment Method  -->
                 <Transition
                   enter-active-class="transition-all duration-300 ease-out"
                   enter-from-class="opacity-0 -translate-x-4"
@@ -322,7 +322,7 @@
                   leave-from-class="opacity-100 translate-x-0"
                   leave-to-class="opacity-0 -translate-x-4"
                 >
-                  <div v-if="form.payment_status === 'PARTIAL'">
+                  <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Payment Method
                       <span class="text-red-500">*</span>

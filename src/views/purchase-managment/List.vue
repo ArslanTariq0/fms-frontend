@@ -132,53 +132,79 @@ const showModal = ref(false)
 const selectedPurchase = ref<Purchase | null>(null)
 const isEditMode = computed(() => selectedPurchase.value !== null)
 
-// Table columns
 const columns: TableColumn[] = [
   {
     key: 'supplier_name',
     label: 'Supplier',
-    width: 'w-2/10',
-  },
-
-  {
-    key: 'items',
-    label: 'Product',
-    width: 'w-2/10',
-    render: (items: any[]) => {
-      if (!items || !items.length) return '-'
-      return items.map((item) => item.product_name).join(', ')
+    width: 'w-3/12',
+    render: (value: string, row: any) => {
+      if (!value && row.supplier) {
+        return row.supplier?.name || '-'
+      }
+      return value || '-'
     },
   },
   {
-    key: 'items',
-    label: 'Quantity',
-    width: 'w-1/10',
-    render: (items: any[]) => {
-      if (!items || !items.length) return '-'
-      return items.map((item) => item.quantity).join(', ')
+    key: 'inventory_name',
+    label: 'Inventory',
+    width: 'w-2/12',
+    render: (value: string, row: any) => {
+      if (!value && row.inventory) {
+        return row.inventory?.name || '-'
+      }
+      return value || '-'
+    },
+  },
+
+  {
+    key: 'payment_status',
+    label: 'Payment Status',
+    width: 'w-2/12',
+    render: (value: string) => {
+      const map: Record<string, string> = {
+        FULL: 'Full Paid',
+        PARTIAL: 'Partial',
+        PENDING: 'Pending',
+        DUE: 'Due',
+      }
+      const colorMap: Record<string, string> = {
+        FULL: 'text-green-600 bg-green-50 dark:bg-green-900/20',
+        PARTIAL: 'text-yellow-600 bg-yellow-50 dark:bg-yellow-900/20',
+        PENDING: 'text-orange-600 bg-orange-50 dark:bg-orange-900/20',
+        DUE: 'text-red-600 bg-red-50 dark:bg-red-900/20',
+      }
+      return `<span class="px-2 py-1 rounded-full text-xs font-medium ${colorMap[value] || 'bg-gray-100'}">${map[value] || value}</span>`
     },
   },
   {
     key: 'total',
     label: 'Total Amount',
-    width: 'w-2/10',
-    render: (value: string) => `Rs. ${Number(value).toLocaleString()}`,
+    width: 'w-2/12',
+    render: (value: number) => {
+      return `Rs. ${value?.toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}`
+    },
   },
   {
-    key: 'payment_status',
-    label: 'Payment Status',
-    width: 'w-2/10',
-    render: (value: string) =>
-      value === 'FULL'
-        ? '<span class="text-green-600 font-medium">Full</span>'
-        : value === 'PARTIAL'
-          ? '<span class="text-yellow-600 font-medium">Partial</span>'
-          : '<span class="text-red-500 font-medium">Pending/Due</span>',
+    key: 'items_count',
+    label: 'Items',
+    width: 'w-1/12',
+    render: (value: number, row: any) => {
+      const count = row.items?.length || value || 0
+      return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 text-xs">${count}</span>`
+    },
   },
   {
     key: 'purchase_date',
-    label: 'Date',
-    width: 'w-2/10',
+    label: 'Purchase Date',
+    width: 'w-2/12',
+    render: (value: string) => {
+      if (!value) return '-'
+      return new Date(value).toLocaleDateString('en-PK', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      })
+    },
   },
 ]
 
