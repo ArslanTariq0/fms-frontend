@@ -120,8 +120,8 @@
           <tr v-if="expandedRowId === row.id" class="bg-gray-50 dark:bg-gray-800/40">
             <td :colspan="totalColumns" class="p-4">
               <div class="relative w-[95%] mx-auto bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-                <button @click="expandedRowId = null" class="absolute top-2 right-2 text-gray-500 hover:text-red-500">✖</button>
-                <div class="p-4 max-h-[220px] overflow-y-auto">
+                <button @click="expandedRowId = null" class="absolute  right-5 top-1 text-gray-500 hover:text-red-500">✖</button>
+                <div class="p-6 max-h-[350px] overflow-y-auto">
                   <slot name="expanded-row" :row="row" />
                 </div>
               </div>

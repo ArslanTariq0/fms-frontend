@@ -34,270 +34,17 @@
 
         <!-- History Expanded Row -->
         <template #expanded-row="{ row }">
-          <div v-if="activePurchaseId === row.id" class="p-4 bg-gray-50 dark:bg-gray-900/50">
-            <!-- Loading -->
-            <div v-if="historyLoading" class="flex items-center gap-2 text-sm text-gray-500">
-              <svg
-                class="animate-spin h-4 w-4"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle
-                  class="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  stroke-width="4"
-                ></circle>
-                <path
-                  class="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                ></path>
-              </svg>
-              Loading history...
-            </div>
-
-            <!-- Empty State -->
-            <div v-else-if="!historyData.length" class="text-center py-6">
-              <svg
-                class="mx-auto h-12 w-12 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
-              <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">No history found</p>
-            </div>
-
-            <!-- History Timeline -->
-            <div v-else class="space-y-4">
-              <div
-                v-for="item in historyData"
-                :key="item.id"
-                class="relative pl-8 pb-4 border-l-2 border-gray-300 dark:border-gray-700 last:border-0"
-              >
-                <!-- Timeline Dot -->
-                <div
-                  class="absolute left-0 top-0 -translate-x-1/2 w-4 h-4 rounded-full bg-blue-500 border-2 border-white dark:border-gray-800"
-                ></div>
-
-                <!-- Card -->
-                <div
-                  class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 shadow-sm hover:shadow-md transition-shadow"
-                >
-                  <!-- Header -->
-                   <!-- header -->
-                  <div class="flex justify-between items-start mb-3">
-                    <div>
-                      <h4 class="font-semibold text-gray-900 dark:text-white">
-                        {{ item.action }}
-                      </h4>
-
-                      <p
-                        class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 flex items-center gap-1"
-                      >
-                        👤
-                        <span>
-                          {{ item.action === 'CREATED' ? 'Created by' : 'Changed by' }}
-                        </span>
-                        <span class="font-medium text-gray-700 dark:text-gray-300">
-                          {{ item.performed_by_name || 'System' }}
-                        </span>
-                      </p>
-                    </div>
-
-                    <span class="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap ml-2">
-                      {{ new Date(item.created_at).toLocaleString() }}
-                    </span>
-                  </div>
-
-                  <!-- Description -->
-                  <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
-                    {{ item.change_description }}
-                  </p>
-
-                  <!-- Changes -->
-                  <div
-                    v-if="hasChanges(item)"
-                    class="space-y-2 text-sm border-t border-gray-100 dark:border-gray-700 pt-3"
-                  >
-                    <!-- Simple Fields -->
-                    <div
-                      v-if="item.old_supplier !== item.new_supplier"
-                      class="flex items-center gap-2"
-                    >
-                      <span class="text-gray-500 dark:text-gray-400 min-w-[100px]">Supplier:</span>
-                      <span class="text-red-600 dark:text-red-400 line-through">{{
-                        item.old_supplier_name
-                      }}</span>
-                      <span class="text-gray-400">→</span>
-                      <span class="text-green-600 dark:text-green-400 font-medium">{{
-                        item.new_supplier_name
-                      }}</span>
-                    </div>
-
-                    <div
-                      v-if="item.old_inventory !== item.new_inventory"
-                      class="flex items-center gap-2"
-                    >
-                      <span class="text-gray-500 dark:text-gray-400 min-w-[100px]">Inventory:</span>
-                      <span class="text-red-600 dark:text-red-400 line-through">{{
-                        item.old_inventory_name
-                      }}</span>
-
-                      <span class="text-gray-400">→</span>
-                      <span class="text-green-600 dark:text-green-400 font-medium">{{
-                        item.new_inventory_name
-                      }}</span>
-                    </div>
-
-                    <div
-                      v-if="item.old_purchase_date !== item.new_purchase_date"
-                      class="flex items-center gap-2"
-                    >
-                      <span class="text-gray-500 dark:text-gray-400 min-w-[100px]">Date:</span>
-                      <span class="text-red-600 dark:text-red-400 line-through">{{
-                        item.old_purchase_date
-                      }}</span>
-                      <span class="text-gray-400">→</span>
-                      <span class="text-green-600 dark:text-green-400 font-medium">{{
-                        item.new_purchase_date
-                      }}</span>
-                    </div>
-
-                    <div
-                      v-if="item.old_payment_method !== item.new_payment_method"
-                      class="flex items-center gap-2"
-                    >
-                      <span class="text-gray-500 dark:text-gray-400 min-w-[100px]"
-                        >Payment Method:</span
-                      >
-                      <span class="text-red-600 dark:text-red-400 line-through">{{
-                        item.old_payment_method
-                      }}</span>
-                      <span class="text-gray-400">→</span>
-                      <span class="text-green-600 dark:text-green-400 font-medium">{{
-                        item.new_payment_method
-                      }}</span>
-                    </div>
-
-                    <div
-                      v-if="item.old_payment_status !== item.new_payment_status"
-                      class="flex items-center gap-2"
-                    >
-                      <span class="text-gray-500 dark:text-gray-400 min-w-[100px]"
-                        >Payment Status:</span
-                      >
-                      <span class="text-red-600 dark:text-red-400 line-through">{{
-                        item.old_payment_status
-                      }}</span>
-                      <span class="text-gray-400">→</span>
-                      <span class="text-green-600 dark:text-green-400 font-medium">{{
-                        item.new_payment_status
-                      }}</span>
-                    </div>
-
-                    <div
-                      v-if="item.old_subtotal !== item.new_subtotal"
-                      class="flex items-center gap-2"
-                    >
-                      <span class="text-gray-500 dark:text-gray-400 min-w-[100px]">Subtotal:</span>
-                      <span class="text-red-600 dark:text-red-400 line-through"
-                        > {{ item.old_subtotal }}</span
-                      >
-                      <span class="text-gray-400">→</span>
-                      <span class="text-green-600 dark:text-green-400 font-medium"
-                        >Rs. {{ item.new_subtotal }}</span
-                      >
-                    </div>
-
-                    <div
-                      v-if="item.old_discount !== item.new_discount"
-                      class="flex items-center gap-2"
-                    >
-                      <span class="text-gray-500 dark:text-gray-400 min-w-[100px]">Discount:</span>
-                      <span class="text-red-600 dark:text-red-400 line-through"
-                        > {{ item.old_discount }}</span
-                      >
-                      <span class="text-gray-400">→</span>
-                      <span class="text-green-600 dark:text-green-400 font-medium"
-                        > {{ item.new_discount }}</span
-                      >
-                    </div>
-
-                    <div v-if="item.old_total !== item.new_total" class="flex items-center gap-2">
-                      <span class="text-gray-500 dark:text-gray-400 min-w-[100px]">Total:</span>
-                      <span class="text-red-600 dark:text-red-400 line-through"
-                        > {{ item.old_total }}</span
-                      >
-                      <span class="text-gray-400">→</span>
-                      <span class="text-green-600 dark:text-green-400 font-medium"
-                        >Rs. {{ item.new_total }}</span
-                      >
-                    </div>
-
-                    <!-- Items Changed -->
-                    <div
-                      v-if="item.old_items && item.new_items"
-                      class="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700"
-                    >
-                      <p class="font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        📦 Items Changed:
-                      </p>
-                      <div class="space-y-3 ml-4">
-                        <div
-                          v-for="(newItem, index) in item.new_items"
-                          :key="index"
-                          class="bg-gray-50 dark:bg-gray-900 rounded p-3"
-                        >
-                          <div class="font-medium text-gray-800 dark:text-gray-200 mb-2">
-                            {{ newItem.product_name }}
-                          </div>
-
-                          <div
-                            v-if="item.old_items?.[index]?.quantity !== newItem.quantity"
-                            class="flex items-center gap-2 text-sm"
-                          >
-                            <span class="text-gray-500 dark:text-gray-400 min-w-[60px]">Qty:</span>
-                            <span class="text-red-600 dark:text-red-400 line-through">
-                              {{ item.old_items?.[index]?.quantity }}
-                            </span>
-                            <span class="text-gray-400">→</span>
-                            <span class="text-green-600 dark:text-green-400 font-medium">{{
-                              newItem.quantity
-                            }}</span>
-                          </div>
-
-                          <div
-                            v-if="item.old_items?.[index]?.price !== newItem.price"
-                            class="flex items-center gap-2 text-sm"
-                          >
-                            <span class="text-gray-500 dark:text-gray-400 min-w-[60px]"
-                              >Price:</span
-                            >
-                            <span class="text-red-600 dark:text-red-400 line-through"
-                              >Rs. {{ item.old_items?.[index]?.price }}</span
-                            >
-                            <span class="text-gray-400">→</span>
-                            <span class="text-green-600 dark:text-green-400 font-medium"
-                              >Rs. {{ newItem.price }}</span
-                            >
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+          <div
+            v-if="activePurchaseId === row.id"
+            class="relative bg-gradient-to-b from-gray-50 to-white dark:from-gray-900/50 dark:to-gray-900/30 min-h-[400px]"
+          >
+            <!-- Timeline Content -->
+            <div class="px-8 py-6">
+              <HistoryTimeline
+                :history-items="historyData"
+                :loading="historyLoading"
+                type="purchase"
+              />
             </div>
           </div>
         </template>
@@ -320,6 +67,7 @@ import { ref, computed } from 'vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import DataTable from '@/components/common/DataTable.vue'
+import HistoryTimeline from '@/components/common/HistoryTimeline.vue'
 import PurchaseModal from '@/components/modals/PurchaseModal.vue'
 import { useDataTable } from '@/composables/useDataTable'
 import { useToast } from '@/composables/useToast'
@@ -391,7 +139,7 @@ const columns: TableColumn[] = [
     label: 'Supplier',
     width: 'w-2/10',
   },
- 
+
   {
     key: 'items',
     label: 'Product',
@@ -427,7 +175,7 @@ const columns: TableColumn[] = [
           ? '<span class="text-yellow-600 font-medium">Partial</span>'
           : '<span class="text-red-500 font-medium">Pending/Due</span>',
   },
-   {
+  {
     key: 'purchase_date',
     label: 'Date',
     width: 'w-2/10',
@@ -438,21 +186,6 @@ const columns: TableColumn[] = [
 const historyLoading = ref(false)
 const historyData = ref<any[]>([])
 const activePurchaseId = ref<number | null>(null)
-
-// Helper function to check if item has changes
-const hasChanges = (item: any) => {
-  return (
-    item.old_supplier !== item.new_supplier ||
-    item.old_inventory !== item.new_inventory ||
-    item.old_purchase_date !== item.new_purchase_date ||
-    item.old_payment_method !== item.new_payment_method ||
-    item.old_payment_status !== item.new_payment_status ||
-    item.old_subtotal !== item.new_subtotal ||
-    item.old_discount !== item.new_discount ||
-    item.old_total !== item.new_total ||
-    (item.old_items && item.new_items)
-  )
-}
 
 // Fetch history
 const fetchHistory = async (purchaseId: number) => {
@@ -513,6 +246,11 @@ const openHistory = async (row: Purchase) => {
   if (activePurchaseId.value === row.id) return
   activePurchaseId.value = row.id
   await fetchHistory(row.id)
+}
+
+const closeHistory = () => {
+  activePurchaseId.value = null
+  historyData.value = []
 }
 
 const closeModal = () => {

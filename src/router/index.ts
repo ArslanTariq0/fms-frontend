@@ -14,9 +14,9 @@ const router = createRouter({
       name: 'Ecommerce',
       component: () => import('../views/Dashboard.vue'),
       meta: {
-        title: 'eCommerce Dashboard',
-        requiresAuth: true,
-      },
+        title: 'Dashboard',
+        requiresAuth: true
+      }
     },
     // {
     //   path: '/notifications',
@@ -34,18 +34,18 @@ const router = createRouter({
       meta: {
         title: 'Forgot Password',
         guestOnly: true
-      },
+      }
     },
 
-   
-       {
+
+    {
       path: '/unauthorized',
       name: 'Unauthorized',
       component: () => import('@/views/errors/Unauthorized.vue'),
       meta: {
         title: 'Unauthorized',
-        requiresAuth: true,
-      },
+        requiresAuth: true
+      }
     },
     {
       path: '/signin',
@@ -53,8 +53,8 @@ const router = createRouter({
       component: () => import('../views/auth/Signin.vue'),
       meta: {
         title: 'Signin',
-        requiresAuth: false,
-      },
+        requiresAuth: false
+      }
     },
     {
       path: '/reset-password/:uid/:token',
@@ -63,7 +63,7 @@ const router = createRouter({
       meta: {
         title: 'Reset Password',
         requiresAuth: false
-      },
+      }
     },
     {
       path: '/change-password',
@@ -72,131 +72,135 @@ const router = createRouter({
       meta: {
         title: 'Change Password',
         requiresAuth: true
-      },
+      }
     },
-    
-   {
-  path: '/product-catalogs',
-  name: 'ProductCatalogs',
-  component: () => import('@/views/product-catalog/List.vue'),
-},
-    {
-  path: '/suppliers',
-  name: 'Suppliers',
-  component: () => import('@/views/supplier-managemet/List.vue'),
-  meta: {
-    title: 'Supplier Management',
-    requiresAuth: true
-  }
-},
-{
-  path: '/suppliers/:id',
-  name: 'SupplierDetail',
-  component: () => import('@/views/supplier-managemet/Detail.vue'),
-  meta: {
-    title: 'Supplier Detail',
-    requiresAuth: true
-  },
-  props: true
-},
 
     {
-  path: '/customers',
-  name: 'Customers',
-  component: () => import('@/views/customer-managment/List.vue'),
-  meta: {
-    title: 'Customer Management',
-    // requiresAuth: true
-  }
-},
-{
-  path: '/customers/:id',
-  name: 'CustomerDetail',
-  component: () => import('@/views/customer-managment/Detail.vue'),
-  meta: {
-    title: 'Customer Detail',
-    requiresAuth: true
-  },
-  props: true
-},
+      path: '/product-catalogs',
+      name: 'Product',
+      component: () => import('@/views/product-catalog/List.vue'),
+      meta: {
+        title: 'Products Catalogs',
+        requiresAuth: true
+      }
+    },
     {
-  path: '/inventory',
-  name: 'InventoryLedger',
-  component: () => import('@/views/inventory-ledger/List.vue'),
-  meta: {
-    title: 'Inventory Ledger',
-    // requiresAuth: true
-  }
-},
-{
-  path: '/inventory/:id',
-  name: 'InventoryLedgerDetail',
-  component: () => import('@/views/inventory-ledger/Detail.vue'),
-  meta: {
-    title: 'Inventory Ledger Detail',
-    // requiresAuth: true
-  },
-  props: true
-},
+      path: '/suppliers',
+      name: 'Suppliers',
+      component: () => import('@/views/supplier-managemet/List.vue'),
+      meta: {
+        title: 'Supplier Management',
+        requiresAuth: true
+      }
+    },
     {
-  path: '/purchases',
-  name: 'Purchase',
-  component: () => import('@/views/purchase-managment/List.vue'),
-  meta: {
-    title: 'Purchase',
-    requiresAuth: true
-  }
-},
-{
-  path: '/purchases/:id',
-  name: 'PurchaseDetail',
-  component: () => import('@/views/purchase-managment/Detail.vue'),
-  meta: {
-    title: 'Purchase Detail',
-    requiresAuth: true
-  },
-  props: true
-},
-
-{
-  path: '/sales',
-  name: 'Sales',
-  component: () => import('@/views/sales-order-managment/List.vue'),
-  meta: { title: 'Sales Orders Management' },
-},
-{
-  path: '/sales/:id',
-  name: 'SaleDetail',
-  component: () => import('@/views/sales-order-managment/Detail.vue'),
-  meta: { title: 'Sale Detail' },
-  props: true,
-},
+      path: '/suppliers/:id',
+      name: 'SupplierDetail',
+      component: () => import('@/views/supplier-managemet/Detail.vue'),
+      meta: {
+        title: 'Supplier Detail',
+        requiresAuth: true
+      },
+      props: true
+    },
 
     {
-  path: '/payments',
-  name: 'Payments',
-  component: () => import('@/views/payment-collection/List.vue'),
-  meta: {
-    title: 'Payments',
-    // requiresAuth: true
-  }
-},
+      path: '/customers',
+      name: 'Customers',
+      component: () => import('@/views/customer-managment/List.vue'),
+      meta: {
+        title: 'Customer Management',
+        requiresAuth: true
+      }
+    },
+    {
+      path: '/customers/:id',
+      name: 'CustomerDetail',
+      component: () => import('@/views/customer-managment/Detail.vue'),
+      meta: {
+        title: 'Customer Detail',
+        requiresAuth: true
+      },
+      props: true
+    },
+    {
+      path: '/inventory',
+      name: 'Inventory',
+      component: () => import('@/views/inventory-ledger/List.vue'),
+      meta: {
+        title: 'Inventory Ledger',
+        requiresAuth: true
+      }
+    },
+    {
+      path: '/inventory/:id',
+      name: 'InventoryDetail',
+      component: () => import('@/views/inventory-ledger/Detail.vue'),
+      meta: {
+        title: 'Inventory Ledger Detail',
+        requiresAuth: true
+      },
+      props: true
+    },
+    {
+      path: '/purchases',
+      name: 'Purchase',
+      component: () => import('@/views/purchase-managment/List.vue'),
+      meta: {
+        title: 'Purchase',
+        requiresAuth: true
+      }
+    },
+    {
+      path: '/purchases/:id',
+      name: 'PurchaseDetail',
+      component: () => import('@/views/purchase-managment/Detail.vue'),
+      meta: {
+        title: 'Purchase Detail',
+        requiresAuth: true
+      },
+      props: true
+    },
+
+    {
+      path: '/sales',
+      name: 'Sales',
+      component: () => import('@/views/sales-order-managment/List.vue'),
+      meta: { title: 'Sales Orders Management' }
+    },
+    {
+      path: '/sales/:id',
+      name: 'SaleDetail',
+      component: () => import('@/views/sales-order-managment/Detail.vue'),
+      meta: { title: 'Sale Detail' },
+      props: true
+    },
+
+    {
+      path: '/payments',
+      name: 'Payments',
+      component: () => import('@/views/payment-collection/List.vue'),
+      meta: {
+        title: 'Payments',
+        requiresAuth: true
+      }
+    },
     {
       path: '/:pathMatch(.*)*',
       name: 'NotFound',
       component: () => import('@/views/errors/notFound.vue'),
       meta: {
         title: 'Page Not Found',
-        requiresAuth: false,
-      },
-    },
-  ],
+        requiresAuth: false
+      }
+    }
+  ]
 })
 
 // Navigation guard with proper auth initialization
 router.beforeEach(async (to, from, next) => {
   try {
-    document.title = `Vue.js ${to.meta.title} | TailAdmin - Vue.js Tailwind CSS Dashboard Template`
+    document.title = `FMS - ${to.meta.title}`
 
     const userStore = useUserStore()
 
@@ -235,7 +239,7 @@ router.beforeEach(async (to, from, next) => {
       if (!hasAccess) {
         return next({
           name: 'Unauthorized',
-          query: { redirect: to.fullPath },
+          query: { redirect: to.fullPath }
         })
       }
     }
