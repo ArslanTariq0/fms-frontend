@@ -71,7 +71,6 @@
         <input
           type="number"
           min="1"
-         
           v-model.number="item.quantity"
           class="w-full px-3 py-2 border rounded-md text-center bg-white dark:bg-gray-700 dark:text-white border-gray-300 dark:border-gray-600"
         />
@@ -92,10 +91,13 @@
         <!-- Price -->
         <input
           type="number"
-          min="0"
+          min="0.01"
           step="0.01"
           v-model.number="item.price"
           class="w-full px-3 py-2 border rounded-md text-right bg-white dark:bg-gray-700 dark:text-white border-gray-300 dark:border-gray-600"
+          :class="{
+            'border-red-500 bg-red-50 dark:bg-red-900/20': item.price <= 0,
+          }"
         />
 
         <!-- Total -->

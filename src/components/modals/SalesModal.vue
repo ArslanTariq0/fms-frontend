@@ -331,9 +331,7 @@
                   leave-to-class="opacity-0 -translate-x-4"
                 >
                   <div v-if="form.payment_status === 'PARTIAL'">
-                    <label
-                      class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                    >
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Payment Method
                       <span class="text-red-500">*</span>
                     </label>
@@ -341,9 +339,7 @@
                       v-model="form.payment_method"
                       :class="[
                         inputClasses('payment_method'),
-                        form.hasError('payment_method')
-                          ? 'ring-2 ring-red-500 border-red-500'
-                          : '',
+                        form.hasError('payment_method') ? 'ring-2 ring-red-500 border-red-500' : '',
                       ]"
                       :disabled="form.processing"
                     >
@@ -487,10 +483,10 @@
                     class="flex justify-between items-center py-2 px-4 bg-gray-50 dark:bg-gray-900 rounded-lg"
                   >
                     <span class="text-sm font-medium text-gray-700 dark:text-gray-300"
-                    >Subtotal:</span
+                      >Subtotal:</span
                     >
                     <span class="text-base font-semibold text-gray-900 dark:text-white tabular-nums"
-                    >Rs {{ formatCurrency(subtotal) }}</span
+                      >Rs {{ formatCurrency(subtotal) }}</span
                     >
                   </div>
 
@@ -498,12 +494,9 @@
                   <div
                     class="flex justify-between items-center py-2 px-4 bg-green-50 dark:bg-green-900/20 rounded-lg border-2 border-green-200 dark:border-green-800"
                   >
-                    <span class="text-sm font-bold text-green-700 dark:text-green-300"
-                    >Total:</span
-                    >
-                    <span
-                      class="text-lg font-bold text-green-700 dark:text-green-300 tabular-nums"
-                    >Rs {{ formatCurrency(totalAmount) }}</span
+                    <span class="text-sm font-bold text-green-700 dark:text-green-300">Total:</span>
+                    <span class="text-lg font-bold text-green-700 dark:text-green-300 tabular-nums"
+                      >Rs {{ formatCurrency(totalAmount) }}</span
                     >
                   </div>
                 </div>
@@ -565,11 +558,15 @@
       leave-from-class="opacity-100"
       leave-to-class="opacity-0"
     >
-      <div v-if="showInventoryWarning"
-           class="fixed inset-0 z-[60] flex items-center justify-center">
+      <div
+        v-if="showInventoryWarning"
+        class="fixed inset-0 z-[60] flex items-center justify-center"
+      >
         <!-- Backdrop -->
-        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm"
-             @click="cancelInventoryChange"></div>
+        <div
+          class="absolute inset-0 bg-black/60 backdrop-blur-sm"
+          @click="cancelInventoryChange"
+        ></div>
 
         <!-- Warning Dialog -->
         <Transition
@@ -670,7 +667,7 @@ const products = ref<Product[]>([])
 const loading = ref({
   inventories: false,
   customers: false,
-  products: false
+  products: false,
 })
 
 // Inventory change warning state
@@ -692,20 +689,19 @@ const form = reactive(
           product: '',
           quantity: 1,
           price: 0,
-          available_stock: 0
-        }
+          available_stock: 0,
+        },
       ],
       subtotal: 0,
       discount: 0,
       total: 0,
       paid_amount: 0,
-      
     },
     {
       resetOnSuccess: false,
-      http: api
-    }
-  )
+      http: api,
+    },
+  ),
 )
 
 const isEdit = computed(() => props.isEdit || !!props.sales)
@@ -714,7 +710,7 @@ const inputClasses = (fieldName: string) => [
   'w-full px-3 py-2 text-sm border rounded-md focus:ring-2 focus:ring-green-500 focus:border-transparent dark:bg-gray-700 dark:text-white dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors',
   form.hasError(fieldName)
     ? 'border-red-500 focus:border-red-500 focus:ring-red-500/10 dark:border-red-600'
-    : 'border-gray-300 focus:border-green-300 focus:ring-green-500/10 dark:border-gray-600'
+    : 'border-gray-300 focus:border-green-300 focus:ring-green-500/10 dark:border-gray-600',
 ]
 
 // Computed
@@ -771,7 +767,7 @@ const addItem = () => {
     product: '',
     quantity: 1,
     price: 0,
-    available_stock: 0
+    available_stock: 0,
   })
 }
 
@@ -784,7 +780,7 @@ const onProductSelect = async (item: any) => {
   try {
     const res = await ProductInventoryService.getStock(
       Number(item.product),
-      Number(form.inventory_id)
+      Number(form.inventory_id),
     )
 
     const quantity = res.results?.[0]?.inventories?.[0]?.quantity ?? 0
@@ -833,8 +829,8 @@ const confirmInventoryChange = () => {
       product: '',
       quantity: 1,
       price: 0,
-      available_stock: 0
-    }
+      available_stock: 0,
+    },
   ]
 
   // Update inventory
@@ -869,7 +865,7 @@ const fetchInventories = async () => {
     loading.value.inventories = true
     const response = await InventoryLedgerService.getAll({
       page_size: 100,
-      ordering: 'inventory_name'
+      ordering: 'inventory_name',
     })
     inventories.value = response.results || []
   } catch (error) {
@@ -885,7 +881,7 @@ const fetchCustomers = async () => {
     loading.value.customers = true
     const response = await CustomerService.getAll({
       page_size: 100,
-      ordering: 'name'
+      ordering: 'name',
     })
     customers.value = response.results || []
   } catch (error) {
@@ -901,7 +897,7 @@ const fetchProducts = async () => {
     loading.value.products = true
     const response = await ProductCatalogService.getAll({
       page_size: 100,
-      ordering: 'name'
+      ordering: 'name',
     })
     products.value = response.results || []
   } catch (error) {
@@ -928,7 +924,7 @@ watch(
       form.paid_amount = 0
     }
     // For PARTIAL, let user enter amount manually
-  }
+  },
 )
 
 // Auto-update amount paid when total changes and status is FULL
@@ -949,17 +945,16 @@ watch(
         sale_date: sales.sale_date || new Date().toISOString().split('T')[0],
         payment_method: sales.payment_method || 'CASH',
         payment_status: sales.payment_status || 'FULL',
-        items:
-          sales.items?.map((item) => ({
-            product: item.product || '',
-            quantity: item.quantity || 1,
-            price: item.price || 0,
-            available_stock: 0
-          })) || [{ product: '', quantity: 1, price: 0, available_stock: 0 }],
+        items: sales.items?.map((item) => ({
+          product: item.product || '',
+          quantity: item.quantity || 1,
+          price: item.price || 0,
+          available_stock: 0,
+        })) || [{ product: '', quantity: 1, price: 0, available_stock: 0 }],
         subtotal: sales.subtotal || 0,
         discount: sales.discount || 0,
         total: sales.total || 0,
-        paid_amount: sales.paid_amount || 0
+        paid_amount: sales.paid_amount || 0,
       })
 
       // Set previous inventory ID when editing
@@ -973,7 +968,7 @@ watch(
       previousInventoryId.value = null
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 const handleSubmit = async (): Promise<void> => {
@@ -998,12 +993,12 @@ const handleSubmit = async (): Promise<void> => {
       items: validItems.map((item) => ({
         product: item.product,
         quantity: item.quantity,
-        price: item.price
+        price: item.price,
       })),
       subtotal: form.subtotal,
       discount: form.discount,
       paid_amount: form.paid_amount,
-      total: totalAmount.value
+      total: totalAmount.value,
     }
 
     // Add payment fields if applicable
@@ -1019,10 +1014,8 @@ const handleSubmit = async (): Promise<void> => {
 
     if (isEdit.value && props.sales) {
       result = await SalesService.update(props.sales.id, payload)
-     
     } else {
       result = await SalesService.create(payload)
-    
     }
 
     emit('save', result)
@@ -1077,7 +1070,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-
 /* Tabular numbers for consistent width */
 .tabular-nums {
   font-variant-numeric: tabular-nums;

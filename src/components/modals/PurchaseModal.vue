@@ -67,11 +67,7 @@
           </div>
 
           <!-- Form Content - Scrollable -->
-          <form
-            v-else
-            @submit.prevent="handleSubmit"
-            class="flex-1 overflow-y-auto p-6 space-y-6"
-          >
+          <form v-else @submit.prevent="handleSubmit" class="flex-1 overflow-y-auto p-6 space-y-6">
             <!-- General Error Display -->
             <div
               v-if="form.errors.has('non_field_errors')"
@@ -327,9 +323,7 @@
                   leave-to-class="opacity-0 -translate-x-4"
                 >
                   <div v-if="form.payment_status === 'PARTIAL'">
-                    <label
-                      class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                    >
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Payment Method
                       <span class="text-red-500">*</span>
                     </label>
@@ -337,9 +331,7 @@
                       v-model="form.payment_method"
                       :class="[
                         inputClasses('payment_method'),
-                        form.hasError('payment_method')
-                          ? 'ring-2 ring-red-500 border-red-500'
-                          : '',
+                        form.hasError('payment_method') ? 'ring-2 ring-red-500 border-red-500' : '',
                       ]"
                       :disabled="form.processing"
                     >
@@ -483,10 +475,10 @@
                     class="flex justify-between items-center py-2 px-4 bg-gray-50 dark:bg-gray-900 rounded-lg"
                   >
                     <span class="text-sm font-medium text-gray-700 dark:text-gray-300"
-                    >Subtotal:</span
+                      >Subtotal:</span
                     >
                     <span class="text-base font-semibold text-gray-900 dark:text-white tabular-nums"
-                    >Rs {{ formatCurrency(subtotal) }}</span
+                      >Rs {{ formatCurrency(subtotal) }}</span
                     >
                   </div>
 
@@ -494,12 +486,9 @@
                   <div
                     class="flex justify-between items-center py-2 px-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border-2 border-blue-200 dark:border-blue-800"
                   >
-                    <span class="text-sm font-bold text-blue-700 dark:text-blue-300"
-                    >Total:</span
-                    >
-                    <span
-                      class="text-lg font-bold text-blue-700 dark:text-blue-300 tabular-nums"
-                    >Rs {{ formatCurrency(totalAmount) }}</span
+                    <span class="text-sm font-bold text-blue-700 dark:text-blue-300">Total:</span>
+                    <span class="text-lg font-bold text-blue-700 dark:text-blue-300 tabular-nums"
+                      >Rs {{ formatCurrency(totalAmount) }}</span
                     >
                   </div>
                 </div>
@@ -590,7 +579,7 @@ const products = ref<ProductCatalog[]>([])
 const loading = ref({
   suppliers: false,
   inventories: false,
-  products: false
+  products: false,
 })
 
 // Form
@@ -604,19 +593,19 @@ const form = reactive(
         {
           product: null,
           quantity: 1,
-          price: 0
-        }
+          price: 0,
+        },
       ],
       discount: 0,
       payment_method: 'CASH',
       payment_status: 'FULL',
-      amount_paid: 0
+      amount_paid: 0,
     },
     {
       resetOnSuccess: false,
-      http: api
-    }
-  )
+      http: api,
+    },
+  ),
 )
 
 const isEdit = computed(() => props.isEdit || !!props.purchase)
@@ -625,7 +614,7 @@ const inputClasses = (fieldName: string) => [
   'w-full px-3 py-2 text-sm border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors',
   form.hasError(fieldName)
     ? 'border-red-500 focus:border-red-500 focus:ring-red-500/10 dark:border-red-600'
-    : 'border-gray-300 focus:border-blue-300 focus:ring-blue-500/10 dark:border-gray-600'
+    : 'border-gray-300 focus:border-blue-300 focus:ring-blue-500/10 dark:border-gray-600',
 ]
 
 // Computed
@@ -676,7 +665,7 @@ const addItem = () => {
   form.items.push({
     product: null,
     quantity: 1,
-    price: 0
+    price: 0,
   })
 }
 
@@ -709,7 +698,7 @@ const fetchSuppliers = async () => {
     loading.value.suppliers = true
     const response = await SupplierService.getAll({
       page_size: 100,
-      ordering: 'name'
+      ordering: 'name',
     })
     suppliers.value = response.results || []
   } catch (error) {
@@ -725,7 +714,7 @@ const fetchInventories = async () => {
     loading.value.inventories = true
     const response = await InventoryLedgerService.getAll({
       page_size: 100,
-      ordering: 'inventory_name'
+      ordering: 'inventory_name',
     })
     inventories.value = response.results || []
   } catch (error) {
@@ -741,7 +730,7 @@ const fetchProducts = async () => {
     loading.value.products = true
     const response = await ProductCatalogService.getAll({
       page_size: 100,
-      ordering: 'product_name'
+      ordering: 'product_name',
     })
     products.value = response.results || []
   } catch (error) {
@@ -767,7 +756,7 @@ watch(
       form.amount_paid = 0
     }
     // For PARTIAL, let user enter amount manually
-  }
+  },
 )
 
 // Auto-update amount paid when total changes and status is FULL
@@ -786,16 +775,15 @@ watch(
         supplier: purchase.supplier || null,
         inventory: purchase.inventory || null,
         purchase_date: purchase.purchase_date || new Date().toISOString().split('T')[0],
-        items:
-          purchase.items?.map((item) => ({
-            product: item.product || null,
-            quantity: item.quantity || 1,
-            price: Number(item.price) || 0
-          })) || [{ product: null, quantity: 1, price: 0 }],
+        items: purchase.items?.map((item) => ({
+          product: item.product || null,
+          quantity: item.quantity || 1,
+          price: Number(item.price) || 0,
+        })) || [{ product: null, quantity: 1, price: 0 }],
         discount: purchase.discount || 0,
         payment_method: purchase.payment_method || 'CASH',
         payment_status: purchase.payment_status || 'FULL',
-        amount_paid: purchase.amount_paid || 0
+        amount_paid: purchase.amount_paid || 0,
       })
     } else {
       form.reset()
@@ -805,7 +793,7 @@ watch(
       form.payment_status = 'FULL'
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 const handleSubmit = async (): Promise<void> => {
@@ -830,9 +818,9 @@ const handleSubmit = async (): Promise<void> => {
       items: validItems.map((item) => ({
         product: item.product,
         quantity: item.quantity,
-        price: item.price
+        price: item.price,
       })),
-      discount: form.discount
+      discount: form.discount,
     }
 
     // Add payment fields if applicable
@@ -848,10 +836,8 @@ const handleSubmit = async (): Promise<void> => {
 
     if (isEdit.value && props.purchase) {
       result = await PurchaseService.update(props.purchase.id, payload)
-      
     } else {
       result = await PurchaseService.create(payload)
-   
     }
 
     emit('save', result)
