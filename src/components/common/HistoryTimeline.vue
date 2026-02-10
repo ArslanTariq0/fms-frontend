@@ -50,9 +50,7 @@
         </svg>
       </div>
       <p class="text-sm font-medium text-gray-900 dark:text-white mb-1">No History Available</p>
-      <p class="text-xs text-gray-500 dark:text-gray-400">
-        Changes and updates will appear here
-      </p>
+      <p class="text-xs text-gray-500 dark:text-gray-400">Changes and updates will appear here</p>
     </div>
 
     <!-- History Timeline -->
@@ -136,6 +134,12 @@
                   <p class="text-sm text-gray-600 dark:text-gray-400">
                     {{ item.change_description }}
                   </p>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    Performed by:
+                    <span class="font-medium text-gray-700 dark:text-gray-300">
+                      {{ item.performed_by_name || '' }}
+                    </span>
+                  </p>
                 </div>
                 <time
                   class="flex-shrink-0 text-xs text-gray-500 dark:text-gray-400 font-medium whitespace-nowrap px-2.5 py-1 rounded-full bg-gray-50 dark:bg-gray-900"
@@ -183,7 +187,7 @@
                       </svg>
                     </div>
                     <span class="text-sm font-semibold text-gray-700 dark:text-gray-300"
-                    >Items Modified</span
+                      >Items Modified</span
                     >
                   </div>
 

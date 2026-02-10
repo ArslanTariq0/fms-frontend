@@ -156,7 +156,7 @@ const baseActions: TableAction[] = [
 const filteredActions = computed(() => [...baseActions])
 const viewLedger = (ledger: InventoryLedger) => {
   router.push({
-    name: 'InventoryLedgerDetail',
+    name: 'InventoryDetail',
     params: { id: ledger.id },
   })
 }

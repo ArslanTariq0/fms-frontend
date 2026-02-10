@@ -52,33 +52,29 @@
             class="relative bg-gradient-to-b from-gray-50 to-white dark:from-gray-900/50 dark:to-gray-900/30 min-h-[600px]"
           >
             <!-- Close Button -->
-<!--            <button-->
-<!--              @click="closeHistory"-->
-<!--              class="absolute top-3 right-1 z-10 w-8 h-8 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-all duration-200"-->
-<!--              aria-label="Close history"-->
-<!--            >-->
-<!--              <svg-->
-<!--                class="w-4 h-4"-->
-<!--                fill="none"-->
-<!--                stroke="currentColor"-->
-<!--                viewBox="0 0 24 24"-->
-<!--              >-->
-<!--                <path-->
-<!--                  stroke-linecap="round"-->
-<!--                  stroke-linejoin="round"-->
-<!--                  stroke-width="2"-->
-<!--                  d="M6 18L18 6M6 6l12 12"-->
-<!--                />-->
-<!--              </svg>-->
-<!--            </button>-->
+            <!--            <button-->
+            <!--              @click="closeHistory"-->
+            <!--              class="absolute top-3 right-1 z-10 w-8 h-8 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-all duration-200"-->
+            <!--              aria-label="Close history"-->
+            <!--            >-->
+            <!--              <svg-->
+            <!--                class="w-4 h-4"-->
+            <!--                fill="none"-->
+            <!--                stroke="currentColor"-->
+            <!--                viewBox="0 0 24 24"-->
+            <!--              >-->
+            <!--                <path-->
+            <!--                  stroke-linecap="round"-->
+            <!--                  stroke-linejoin="round"-->
+            <!--                  stroke-width="2"-->
+            <!--                  d="M6 18L18 6M6 6l12 12"-->
+            <!--                />-->
+            <!--              </svg>-->
+            <!--            </button>-->
 
             <!-- Timeline Content -->
             <div class="px-8 py-6">
-              <HistoryTimeline
-                :history-items="historyData"
-                :loading="historyLoading"
-                type="sale"
-              />
+              <HistoryTimeline :history-items="historyData" :loading="historyLoading" type="sale" />
             </div>
           </div>
         </template>
@@ -243,21 +239,7 @@ const columns: TableColumn[] = [
       return value || '-'
     },
   },
-  {
-    key: 'payment_method',
-    label: 'Payment Method',
-    width: 'w-2/12',
-    render: (value: string) => {
-      const map: Record<string, string> = {
-        CASH: 'Cash',
-        CARD: 'Card',
-        BANK_TRANSFER: 'Bank Transfer',
-        CHEQUE: 'Cheque',
-        OTHER: 'Other',
-      }
-      return map[value] || value
-    },
-  },
+
   {
     key: 'payment_status',
     label: 'Payment Status',

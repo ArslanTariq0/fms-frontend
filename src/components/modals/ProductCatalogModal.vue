@@ -265,9 +265,10 @@ const handleSubmit = async (): Promise<void> => {
     form.processing = true
 
     const payload: any = {
-      product_name: form.product_name,
-      product_category: form.product_category,
-      unit_of_measure: form.unit_of_measure,
+      product_name: form.product_name.trim(), // string hi rahe
+
+      product_category: form.product_category === '' ? null : form.product_category,
+      unit_of_measure: form.unit_of_measure === '' ? null : form.unit_of_measure,
 
       is_active: form.is_active,
     }
@@ -317,7 +318,7 @@ function handleFormSuccess(data: ProductCatalog) {
 }
 
 function handleFormError(error: any) {
-  const errorMessage = 'Failed to save ProductCatalog. Please try again.'
+  const errorMessage = 'Failed to save Product. Please try again.'
   toast.error(errorMessage)
 }
 

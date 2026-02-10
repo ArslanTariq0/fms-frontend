@@ -95,7 +95,7 @@ const {
         total_pages: response.total_pages,
       }
     } catch (error) {
-      toast.error('Failed to load Product Catalogs')
+      toast.error('Failed to load Products')
       throw error
     }
   },
@@ -207,20 +207,20 @@ const handleSave = async (productCatalogData: Partial<ProductCatalog>) => {
     if (productCatalogData) {
       if (editMode) {
         // NEW: Use the simple success method
-        toast.success('ProductCatalog updated successfully!')
+        toast.success('Product updated successfully!')
       } else {
         // NEW: Use the simple success method
-        toast.success('ProductCatalog created successfully!')
+        toast.success('Product created successfully!')
       }
     }
 
     closeModal()
     handleRefresh()
   } catch (error: any) {
-    console.error('Failed to save ProductCatalog:', error)
+    console.error('Failed to save Product:', error)
 
     // NEW: Better error handling with the new toast system
-    const errorMessage = 'Failed to save ProductCatalog. Please try again.'
+    const errorMessage = 'Failed to save Product. Please try again.'
     toast.error(errorMessage)
   }
 }
