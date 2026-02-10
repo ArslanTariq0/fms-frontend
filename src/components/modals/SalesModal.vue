@@ -914,7 +914,6 @@ watch(subtotal, (value) => {
   form.total = totalAmount.value
 })
 
-// Watch payment status to auto-set amount paid
 watch(
   () => form.payment_status,
   (status) => {
@@ -922,8 +921,12 @@ watch(
       form.paid_amount = totalAmount.value
     } else if (status === 'PENDING') {
       form.paid_amount = 0
+    } else if (status === 'PARTIAL') {
+      // Only set if currently 0 or null (don't overwrite existing value)
+      if (!form.paid_amount) {
+        form.paid_amount = 0
+      }
     }
-    // For PARTIAL, let user enter amount manually
   },
 )
 
@@ -954,7 +957,7 @@ watch(
         subtotal: sales.subtotal || 0,
         discount: sales.discount || 0,
         total: sales.total || 0,
-        paid_amount: sales.paid_amount || 0,
+        paid_amount: sales.amount_paid || 0,
       })
 
       // Set previous inventory ID when editing
@@ -997,7 +1000,8 @@ const handleSubmit = async (): Promise<void> => {
       })),
       subtotal: form.subtotal,
       discount: form.discount,
-      paid_amount: form.paid_amount,
+      amount_paid: form.paid_amount,
+      payment_method: form.payment_method,
       total: totalAmount.value,
     }
 

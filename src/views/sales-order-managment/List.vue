@@ -107,11 +107,26 @@
                 <div
                   class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 shadow-sm hover:shadow-md transition-shadow"
                 >
-                  <!-- Header -->
+                  <!-- header -->
                   <div class="flex justify-between items-start mb-3">
-                    <h4 class="font-semibold text-gray-900 dark:text-white">
-                      {{ item.action }}
-                    </h4>
+                    <div>
+                      <h4 class="font-semibold text-gray-900 dark:text-white">
+                        {{ item.action }}
+                      </h4>
+
+                      <p
+                        class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 flex items-center gap-1"
+                      >
+                        👤
+                        <span>
+                          {{ item.action === 'CREATED' ? 'Created by' : 'Changed by' }}
+                        </span>
+                        <span class="font-medium text-gray-700 dark:text-gray-300">
+                          {{ item.performed_by_name || 'System' }}
+                        </span>
+                      </p>
+                    </div>
+
                     <span class="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap ml-2">
                       {{ new Date(item.created_at).toLocaleString() }}
                     </span>
@@ -212,8 +227,8 @@
                       class="flex items-center gap-2"
                     >
                       <span class="text-gray-500 dark:text-gray-400 min-w-[100px]">Subtotal:</span>
-                      <span class="text-red-600 dark:text-red-400 line-through"
-                        >Rs. {{ item.old_subtotal }}</span
+                      <span class="text-red-600 dark:text-red-400 line-through">
+                        {{ item.old_subtotal }}</span
                       >
                       <span class="text-gray-400">→</span>
                       <span class="text-green-600 dark:text-green-400 font-medium"
@@ -227,8 +242,8 @@
                       class="flex items-center gap-2"
                     >
                       <span class="text-gray-500 dark:text-gray-400 min-w-[100px]">Discount:</span>
-                      <span class="text-red-600 dark:text-red-400 line-through"
-                        >Rs. {{ item.old_discount }}</span
+                      <span class="text-red-600 dark:text-red-400 line-through">
+                        {{ item.old_discount }}</span
                       >
                       <span class="text-gray-400">→</span>
                       <span class="text-green-600 dark:text-green-400 font-medium"
@@ -239,8 +254,8 @@
                     <!-- Total -->
                     <div v-if="item.old_total !== item.new_total" class="flex items-center gap-2">
                       <span class="text-gray-500 dark:text-gray-400 min-w-[100px]">Total:</span>
-                      <span class="text-red-600 dark:text-red-400 line-through"
-                        >Rs. {{ item.old_total }}</span
+                      <span class="text-red-600 dark:text-red-400 line-through">
+                        {{ item.old_total }}</span
                       >
                       <span class="text-gray-400">→</span>
                       <span class="text-green-600 dark:text-green-400 font-medium"
