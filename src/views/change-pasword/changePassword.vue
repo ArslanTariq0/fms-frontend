@@ -5,18 +5,14 @@
     <div
       class="max-w-md mx-auto mt-10 bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 transition-all"
     >
-      <h2
-        class="text-2xl font-semibold text-center text-gray-800 dark:text-gray-100 mb-6"
-      >
+      <h2 class="text-2xl font-semibold text-center text-gray-800 dark:text-gray-100 mb-6">
         🔐 Change Password
       </h2>
 
       <form @submit.prevent="handleSubmit" class="space-y-5">
         <!-- Current Password -->
         <div>
-          <label
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-          >
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Current Password
           </label>
           <div class="relative">
@@ -26,7 +22,9 @@
               placeholder="Enter current password"
               :class="[
                 'w-full border rounded-lg p-3 pr-10 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white transition',
-                form.errors.current_password ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 dark:border-gray-600'
+                form.errors.current_password
+                  ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                  : 'border-gray-300 dark:border-gray-600',
               ]"
               required
             />
@@ -44,9 +42,7 @@
 
         <!-- New Password -->
         <div>
-          <label
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-          >
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             New Password
           </label>
           <div class="relative">
@@ -56,7 +52,9 @@
               placeholder="Enter new password"
               :class="[
                 'w-full border rounded-lg p-3 pr-10 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white transition',
-                form.errors.new_password ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 dark:border-gray-600'
+                form.errors.new_password
+                  ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                  : 'border-gray-300 dark:border-gray-600',
               ]"
               required
             />
@@ -74,9 +72,7 @@
 
         <!-- Confirm Password -->
         <div>
-          <label
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-          >
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Confirm Password
           </label>
           <div class="relative">
@@ -86,7 +82,9 @@
               placeholder="Re-enter new password"
               :class="[
                 'w-full border rounded-lg p-3 pr-10 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white transition',
-                form.errors.confirm_password ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 dark:border-gray-600'
+                form.errors.confirm_password
+                  ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                  : 'border-gray-300 dark:border-gray-600',
               ]"
               required
             />
@@ -115,12 +113,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, inject,type Ref } from 'vue'
+import { ref, inject, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import { UserService } from '@/services/UserService'
 import Form from '@/utils/form/Form'
+import { useToast } from '@/composables/useToast'
 
 const currentPageTitle = ref('Change Password')
 const router = useRouter()
@@ -129,8 +128,8 @@ const router = useRouter()
 interface Toast {
   showToast: (message: string, type?: 'success' | 'error' | 'warning') => void
 }
-const toast = inject<Ref<Toast> | null>('toast', null)
 
+const toast = useToast()
 
 // Form fields + error tracking
 const form = ref({
@@ -146,49 +145,61 @@ const showNew = ref(false)
 const showConfirm = ref(false)
 
 // Handle form submit
+// Handle form submit
 const handleSubmit = async () => {
   form.value.errors = {}
 
+  // Check if new and confirm password match
   if (form.value.new_password !== form.value.confirm_password) {
     form.value.errors.confirm_password = 'Passwords do not match!'
-    toast?.value?.showToast('Passwords do not match!', 'error')
+    toast.error('Passwords do not match!')
     return
   }
 
   try {
-    await UserService.changePassword({
+    // Call API
+    const response = await UserService.changePassword({
       current_password: form.value.current_password,
       new_password: form.value.new_password,
       confirm_password: form.value.confirm_password,
     })
 
-    toast?.value?.showToast('Password updated successfully!', 'success')
+    // Show success message from backend
+    toast.success(response.detail || 'Password updated successfully!')
 
-    // Clear form
+    // Clear form fields
     form.value.current_password = ''
     form.value.new_password = ''
     form.value.confirm_password = ''
 
-    // ✅ Redirect to Dashboard after success
+    // Redirect to Dashboard after success
     setTimeout(() => {
       router.push('/')
     }, 1000)
   } catch (error: any) {
     const apiErrors = error?.response?.data || {}
 
+    // Map API validation errors to form fields
     if (apiErrors.current_password) {
       form.value.errors.current_password = apiErrors.current_password[0]
     }
     if (apiErrors.new_password) {
       form.value.errors.new_password = apiErrors.new_password[0]
     }
+    if (apiErrors.confirm_password) {
+      form.value.errors.confirm_password = apiErrors.confirm_password[0]
+    }
 
+    // Show first available error or fallback message
     const message =
+      apiErrors.detail ||
       apiErrors.current_password?.[0] ||
       apiErrors.new_password?.[0] ||
+      apiErrors.confirm_password?.[0] ||
       error?.message ||
       'Failed to update password'
-    toast?.value?.showToast(message, 'error')
+
+    toast.error(message)
   }
 }
 </script>

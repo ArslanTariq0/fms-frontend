@@ -58,20 +58,19 @@ static async create(data: Partial<User>): Promise<User> {
   static async bulkStatusUpdate(ids: number[], isActive: boolean): Promise<void> {
     await api.post(`${this.baseUrl}/bulk-status-update/`, { ids, is_active: isActive })
   }
-  static async changePassword(payload: {
-    current_password: string
-    new_password: string
-    confirm_password: string
-  }): Promise<any> {
-    const response = await api.post(`/change-password/`, payload)
-    return response.data
-  }
+ static async changePassword(payload: {
+  current_password: string
+  new_password: string
+  confirm_password: string
+}): Promise<any> {
+  const response = await api.post(`${this.baseUrl}/change-password/`, payload)
+  return response.data
+}
+
   static async forgotPassword(email: string) {
     return await api.post('/password-reset/', { email })
   }
-static async resetPasswordconfirm(data: { token: string; new_password: string; confirm_new_password: string }) {
-    return axios.post('https://api-ams.tylextech.com/password-reset-confirm/', data)
-  }
+
 
 
 }
