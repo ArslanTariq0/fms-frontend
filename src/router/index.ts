@@ -15,8 +15,8 @@ const router = createRouter({
       component: () => import('../views/Dashboard.vue'),
       meta: {
         title: 'Dashboard',
-        requiresAuth: true
-      }
+        requiresAuth: true,
+      },
     },
     // {
     //   path: '/notifications',
@@ -33,10 +33,9 @@ const router = createRouter({
       component: () => import('@/views/auth/forgotPassword.vue'),
       meta: {
         title: 'Forgot Password',
-        guestOnly: true
-      }
+        guestOnly: true,
+      },
     },
-
 
     {
       path: '/unauthorized',
@@ -44,8 +43,8 @@ const router = createRouter({
       component: () => import('@/views/errors/Unauthorized.vue'),
       meta: {
         title: 'Unauthorized',
-        requiresAuth: true
-      }
+        requiresAuth: true,
+      },
     },
     {
       path: '/signin',
@@ -53,8 +52,8 @@ const router = createRouter({
       component: () => import('../views/auth/Signin.vue'),
       meta: {
         title: 'Signin',
-        requiresAuth: false
-      }
+        requiresAuth: false,
+      },
     },
     {
       path: '/reset-password/:uid/:token',
@@ -62,8 +61,8 @@ const router = createRouter({
       component: () => import('@/views/auth/resetPassword.vue'),
       meta: {
         title: 'Reset Password',
-        requiresAuth: false
-      }
+        requiresAuth: false,
+      },
     },
     {
       path: '/change-password',
@@ -71,8 +70,8 @@ const router = createRouter({
       component: () => import('@/views/change-pasword/changePassword.vue'),
       meta: {
         title: 'Change Password',
-        requiresAuth: true
-      }
+        requiresAuth: true,
+      },
     },
 
     {
@@ -81,8 +80,8 @@ const router = createRouter({
       component: () => import('@/views/product-catalog/List.vue'),
       meta: {
         title: 'Products Catalogs',
-        requiresAuth: true
-      }
+        requiresAuth: true,
+      },
     },
     {
       path: '/suppliers',
@@ -90,8 +89,8 @@ const router = createRouter({
       component: () => import('@/views/supplier-managemet/List.vue'),
       meta: {
         title: 'Supplier Management',
-        requiresAuth: true
-      }
+        requiresAuth: true,
+      },
     },
     {
       path: '/suppliers/:id',
@@ -99,9 +98,9 @@ const router = createRouter({
       component: () => import('@/views/supplier-managemet/Detail.vue'),
       meta: {
         title: 'Supplier Detail',
-        requiresAuth: true
+        requiresAuth: true,
       },
-      props: true
+      props: true,
     },
 
     {
@@ -110,8 +109,8 @@ const router = createRouter({
       component: () => import('@/views/customer-managment/List.vue'),
       meta: {
         title: 'Customer Management',
-        requiresAuth: true
-      }
+        requiresAuth: true,
+      },
     },
     {
       path: '/customers/:id',
@@ -119,9 +118,9 @@ const router = createRouter({
       component: () => import('@/views/customer-managment/Detail.vue'),
       meta: {
         title: 'Customer Detail',
-        requiresAuth: true
+        requiresAuth: true,
       },
-      props: true
+      props: true,
     },
     {
       path: '/inventory',
@@ -129,8 +128,8 @@ const router = createRouter({
       component: () => import('@/views/inventory-ledger/List.vue'),
       meta: {
         title: 'Inventory Ledger',
-        requiresAuth: true
-      }
+        requiresAuth: true,
+      },
     },
     {
       path: '/inventory/:id',
@@ -138,9 +137,9 @@ const router = createRouter({
       component: () => import('@/views/inventory-ledger/Detail.vue'),
       meta: {
         title: 'Inventory Ledger Detail',
-        requiresAuth: true
+        requiresAuth: true,
       },
-      props: true
+      props: true,
     },
     {
       path: '/purchases',
@@ -148,8 +147,8 @@ const router = createRouter({
       component: () => import('@/views/purchase-managment/List.vue'),
       meta: {
         title: 'Purchase',
-        requiresAuth: true
-      }
+        requiresAuth: true,
+      },
     },
     {
       path: '/purchases/:id',
@@ -157,23 +156,23 @@ const router = createRouter({
       component: () => import('@/views/purchase-managment/Detail.vue'),
       meta: {
         title: 'Purchase Detail',
-        requiresAuth: true
+        requiresAuth: true,
       },
-      props: true
+      props: true,
     },
 
     {
       path: '/sales',
       name: 'Sales',
       component: () => import('@/views/sales-order-managment/List.vue'),
-      meta: { title: 'Sales Orders Management' }
+      meta: { title: 'Sales Orders Management', requiresAuth: true },
     },
     {
       path: '/sales/:id',
       name: 'SaleDetail',
       component: () => import('@/views/sales-order-managment/Detail.vue'),
-      meta: { title: 'Sale Detail' },
-      props: true
+      meta: { title: 'Sale Detail', requiresAuth: true },
+      props: true,
     },
 
     {
@@ -182,8 +181,8 @@ const router = createRouter({
       component: () => import('@/views/payment-collection/List.vue'),
       meta: {
         title: 'Payments',
-        requiresAuth: true
-      }
+        requiresAuth: true,
+      },
     },
     {
       path: '/:pathMatch(.*)*',
@@ -191,10 +190,10 @@ const router = createRouter({
       component: () => import('@/views/errors/notFound.vue'),
       meta: {
         title: 'Page Not Found',
-        requiresAuth: false
-      }
-    }
-  ]
+        requiresAuth: false,
+      },
+    },
+  ],
 })
 
 // Navigation guard with proper auth initialization
@@ -220,17 +219,16 @@ router.beforeEach(async (to, from, next) => {
 
     // Wait for loading to complete
     while (userStore.isLoading) {
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
     }
 
     // Check authentication
     if (!userStore.isAuthenticated) {
       return next({
         path: '/signin',
-        query: { redirect: to.fullPath }
+        query: { redirect: to.fullPath },
       })
     }
-
 
     // Check route-specific permissions
     const permissions = to.meta.permissions as any
@@ -239,7 +237,7 @@ router.beforeEach(async (to, from, next) => {
       if (!hasAccess) {
         return next({
           name: 'Unauthorized',
-          query: { redirect: to.fullPath }
+          query: { redirect: to.fullPath },
         })
       }
     }

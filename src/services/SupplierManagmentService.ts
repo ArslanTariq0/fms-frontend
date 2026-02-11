@@ -36,7 +36,7 @@ export class    SupplierService {
     return response.data
   }
   static async getDetail(id: number): Promise<Supplier> {
-  const response = await api.get(`/api/supplier-detail/${id}`)
+  const response = await api.get(`/api/supplier-detail/${id}/`)
   return response.data
 }
 

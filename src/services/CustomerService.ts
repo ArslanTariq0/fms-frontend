@@ -39,7 +39,7 @@ static async getById(id: number): Promise<Customer> {
   return response.data
 }
   static async getDetail(id: number): Promise<Customer> {
-  const response = await api.get(`/api/customer-detail/${id}`)
+  const response = await api.get(`/api/customer-detail/${id}/`)
   return response.data
 }
   static async partialUpdate(id: number, data: Partial<Customer>): Promise<Customer> {

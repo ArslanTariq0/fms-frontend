@@ -30,7 +30,7 @@ export class PurchaseService {
     return response.data
   }
   static async getById(id: number): Promise<Purchase> {
-     const response = await api.get(`/api/purchase-detail/${id}`)
+     const response = await api.get(`/api/purchase-detail/${id}/`)
     return response.data
   }
 
