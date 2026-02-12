@@ -3,6 +3,12 @@
     <PageBreadcrumb :pageTitle="currentPageTitle" />
 
     <div class="space-y-5 sm:space-y-6">
+       <FilterBar
+        :filter-config="filterConfig"
+        :quick-date-filters="quickDateFilters"
+        @filters-changed="handleFiltersChanged"
+        @clear-filters="handleClearFilters"
+      />
       <DataTable
         title="Purchase Records"
         :columns="columns"
@@ -73,9 +79,13 @@ import { useDataTable } from '@/composables/useDataTable'
 import { useToast } from '@/composables/useToast'
 import { PurchaseService } from '@/services/PurchaseService'
 import { PurchaseHistoryService } from '../../services/PurchaseHistoryService'
+import FilterBar from '@/components/common/FilterBar.vue'
+import { usePurchaseFilters } from '@/composables/usePurchaseFilters.ts'
 import { useRouter } from 'vue-router'
 const router = useRouter()
+const currentFilters = ref<Record<string, any>>({})
 
+const { filterConfig, quickDateFilters, transformFiltersForAPI } = usePurchaseFilters()
 interface Purchase {
   id: number
   purchaseNo: string
@@ -102,7 +112,11 @@ const {
 } = useDataTable<Purchase>({
   fetchData: async (params) => {
     try {
-      const response = await PurchaseService.getAll(params)
+     const response = await PurchaseService.getAll({
+  ...params,
+  ...transformFiltersForAPI(currentFilters.value),
+})
+
       return {
         results: response.results,
         count: response.count,
@@ -207,7 +221,17 @@ const columns: TableColumn[] = [
     },
   },
 ]
+const handleFiltersChanged = (filters: Record<string, any>) => {
+  currentFilters.value = filters
+  tableData.goToPage(1) // reset page
+  tableData.refresh()
+}
 
+const handleClearFilters = () => {
+  currentFilters.value = {}
+  tableData.goToPage(1)
+  tableData.refresh()
+}
 // History state
 const historyLoading = ref(false)
 const historyData = ref<any[]>([])

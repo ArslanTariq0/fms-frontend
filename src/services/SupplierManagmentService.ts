@@ -1,4 +1,4 @@
-// services/departmentService.ts
+//services\SupplierManagmentService.ts
 import api from '@/api'
 import type {PaginatedResponse, Supplier } from '@/types/api'
 
