@@ -11,33 +11,33 @@ export function usePurchaseFilters(options?: { compact?: boolean }) {
   const paymentStatusOptions = ref([
     { value: 'FULL', label: 'Full Payment' },
     { value: 'PARTIAL', label: 'Partial Payment' },
-    { value: 'PENDING', label: 'Pending' }
+    { value: 'PENDING', label: 'Pending' },
   ])
 
   const paymentMethodOptions = ref([
     { value: 'CASH', label: 'Cash' },
-    { value: 'BANK_TRANSFER', label: 'Bank Transfer' },
-    { value: 'ONLINE_APP', label: 'Online App' }
+    { value: 'CHEQUE', label: 'Cheque' },
+    { value: 'CARD', label: 'Card' },
   ])
 
   onMounted(async () => {
     try {
       const [suppliersRes, inventoryRes] = await Promise.all([
         SupplierService.getAll({ page_size: 100 }),
-        InventoryLedgerService.getAll({ page_size: 100 })
+        InventoryLedgerService.getAll({ page_size: 100 }),
       ])
 
       if (suppliersRes?.results) {
         supplierOptions.value = suppliersRes.results.map((s: any) => ({
           value: s.id,
-          label: s.name
+          label: s.name,
         }))
       }
 
       if (inventoryRes?.results) {
         inventoryOptions.value = inventoryRes.results.map((inv: any) => ({
           value: inv.id,
-          label: inv.inventory_name || inv.name
+          label: inv.inventory_name || inv.name,
         }))
       }
     } catch (error) {
@@ -53,41 +53,41 @@ export function usePurchaseFilters(options?: { compact?: boolean }) {
         label: 'Supplier',
         type: 'select',
         placeholder: 'Select Supplier',
-        options: supplierOptions.value
+        options: supplierOptions.value,
       },
       {
         key: 'inventory',
         label: 'Inventory',
         type: 'select',
         placeholder: 'Select Inventory',
-        options: inventoryOptions.value
+        options: inventoryOptions.value,
       },
       {
         key: 'payment_method',
         label: 'Payment Method',
         type: 'select',
         placeholder: 'All Methods',
-        options: paymentMethodOptions.value
+        options: paymentMethodOptions.value,
       },
       {
         key: 'payment_status',
         label: 'Payment Status',
         type: 'select',
         placeholder: 'All Statuses',
-        options: paymentStatusOptions.value
+        options: paymentStatusOptions.value,
       },
       {
         key: 'purchase_date',
         label: 'Purchase Date',
-        type: 'date'
+        type: 'date',
       },
       {
         key: 'purchase_date_range',
         label: 'Purchase Date Range',
         type: 'dateRange',
         fromKey: 'purchase_date_from',
-        toKey: 'purchase_date_to'
-      }
+        toKey: 'purchase_date_to',
+      },
     ]
   })
 
@@ -95,7 +95,7 @@ export function usePurchaseFilters(options?: { compact?: boolean }) {
   const quickDateFilters = computed<QuickDateFilter[]>(() => [
     { key: 'today', label: 'Today', value: 'today' },
     { key: 'this_week', label: 'This Week', value: 'this_week' },
-    { key: 'this_month', label: 'This Month', value: 'this_month' }
+    { key: 'this_month', label: 'This Month', value: 'this_month' },
   ])
 
   // 🔹 Transform filters → API payload
@@ -122,10 +122,10 @@ export function usePurchaseFilters(options?: { compact?: boolean }) {
     })
 
     console.log('Purchase API Filters:', apiFilters)
-     if ('payment_method' in apiFilters) {
-      apiFilters['method_of_payment'] = apiFilters['payment_method']
-      delete apiFilters['payment_method']
-    }
+    //  if ('payment_method' in apiFilters) {
+    //   apiFilters['method_of_payment'] = apiFilters['payment_method']
+    //   delete apiFilters['payment_method']
+    // }
     return apiFilters
   }
 
@@ -136,6 +136,6 @@ export function usePurchaseFilters(options?: { compact?: boolean }) {
     supplierOptions,
     inventoryOptions,
     paymentStatusOptions,
-    paymentMethodOptions
+    paymentMethodOptions,
   }
 }

@@ -183,7 +183,7 @@
             </svg>
           </div>
           <div class="text-lg font-bold text-orange-900 dark:text-orange-100">
-            {{ getLastSaleDate() }}
+           {{ lastSaleDate }}
           </div>
         </div>
       </div>
@@ -396,12 +396,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted,computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import { CustomerService } from '@/services/CustomerService'
 import { useToast } from '@/composables/useToast'
+import { formatDate } from '@/utils/form/util/date'
 
 const route = useRoute()
 const router = useRouter()
@@ -457,13 +458,19 @@ const calculateTotalItems = () => {
   }, 0)
 }
 
-const getLastSaleDate = () => {
-  if (!customer.value.sales || customer.value.sales.length === 0) return 'N/A'
-  const sortedSales = [...customer.value.sales].sort(
-    (a, b) => new Date(b.sale_date).getTime() - new Date(a.sale_date).getTime(),
-  )
-  return formatDate(sortedSales[0].sale_date)
-}
+const lastSaleDate = computed(() => {
+  const sales = customer.value?.sales
+
+  if (!sales || sales.length === 0) return 'N/A'
+
+  const latestSale = [...sales].sort(
+    (a, b) =>
+      new Date(b.sale_date).getTime() -
+      new Date(a.sale_date).getTime(),
+  )[0]
+
+  return formatDate(latestSale.sale_date)
+})
 
 const formatDate = (dateString: string) => {
   if (!dateString) return '-'

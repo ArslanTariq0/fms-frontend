@@ -82,6 +82,9 @@ import { PurchaseHistoryService } from '../../services/PurchaseHistoryService'
 import FilterBar from '@/components/common/FilterBar.vue'
 import { usePurchaseFilters } from '@/composables/usePurchaseFilters.ts'
 import { useRouter } from 'vue-router'
+import { formatDate } from '@/utils/form/util/date'
+
+
 const router = useRouter()
 const currentFilters = ref<Record<string, any>>({})
 
@@ -208,18 +211,12 @@ const columns: TableColumn[] = [
     },
   },
   {
-    key: 'purchase_date',
-    label: 'Purchase Date',
-    width: 'w-2/12',
-    render: (value: string) => {
-      if (!value) return '-'
-      return new Date(value).toLocaleDateString('en-PK', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      })
-    },
-  },
+  key: 'purchase_date',
+  label: 'Purchase Date',
+  width: 'w-2/12',
+  render: (value: string) => formatDate(value),
+}
+
 ]
 const handleFiltersChanged = (filters: Record<string, any>) => {
   currentFilters.value = filters

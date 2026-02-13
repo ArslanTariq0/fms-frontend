@@ -113,6 +113,7 @@ import { useToast } from '@/composables/useToast'
 import { SalesHistoryService } from '@/services/SaleHistoryService'
 import FilterBar from '@/components/common/FilterBar.vue'
 import { useSalesFilters } from '@/composables/useSaleFilters'
+import { formatDate } from '@/utils/form/util/date'
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
@@ -281,14 +282,7 @@ const columns: TableColumn[] = [
     key: 'sale_date',
     label: 'Sale Date',
     width: 'w-2/12',
-    render: (value: string) => {
-      if (!value) return '-'
-      return new Date(value).toLocaleDateString('en-PK', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      })
-    },
+    render: (value: string) => formatDate(value),
   },
 ]
 

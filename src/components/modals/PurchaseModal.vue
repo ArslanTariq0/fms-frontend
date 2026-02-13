@@ -337,7 +337,7 @@
                     >
                       <option value="CASH">Cash</option>
                       <option value="CARD">Card</option>
-                      <option value="BANK_TRANSFER">Bank Transfer</option>
+                      
                       <option value="CHEQUE">Cheque</option>
                       <option value="OTHER">Other</option>
                     </select>

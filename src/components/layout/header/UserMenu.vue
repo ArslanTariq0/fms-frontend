@@ -4,11 +4,20 @@
       class="flex items-center text-gray-700 dark:text-gray-400"
       @click.prevent="toggleDropdown"
     >
-      <span class="mr-3 overflow-hidden rounded-full h-11 w-11">
-        <img src="/images/user/owner.jpg" alt="User" />
-      </span>
+      <div class="flex items-center gap-2 px-3 py-1.5 bg-gray-100 dark:bg-gray-800 rounded-full">
+        <div
+          class="w-8 h-8 flex items-center justify-center rounded-full bg-green-600 text-white text-sm font-semibold"
+        >
+          {{ userStore.user?.username?.charAt(0).toUpperCase() }}
+        </div>
+        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">
+          {{ userStore.user?.username }}
+        </span>
+      </div>
 
-      <span class="block mr-1 font-medium text-theme-sm">{{userStore.user?.first_name}} </span>
+      <!-- <span class="mr-3 overflow-hidden rounded-full h-11 w-11">
+        <img src="/images/user/owner.jpg" alt="User" />
+      </span> -->
 
       <ChevronDownIcon :class="{ 'rotate-180': dropdownOpen }" />
     </button>
@@ -58,7 +67,7 @@
 </template>
 
 <script setup>
-import { UserCircleIcon, ChevronDownIcon, LogoutIcon,PasswordChangeIcon  } from '@/icons'
+import { UserCircleIcon, ChevronDownIcon, LogoutIcon, PasswordChangeIcon } from '@/icons'
 import { RouterLink } from 'vue-router'
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useUserStore } from '@/stores/user.js'
@@ -68,9 +77,8 @@ const dropdownOpen = ref(false)
 const dropdownRef = ref(null)
 const userStore = useUserStore()
 const menuItems = [
- { href: '/profile', icon: UserCircleIcon, text: 'User profile' },
-{ href: '/change-password', icon: PasswordChangeIcon, text: 'Change Password' }
-
+  //  { href: '/profile', icon: UserCircleIcon, text: 'User profile' },
+  { href: '/change-password', icon: PasswordChangeIcon, text: 'Change Password' },
 ]
 
 const toggleDropdown = () => {
@@ -82,7 +90,6 @@ const closeDropdown = () => {
 }
 
 const signOut = () => {
-
   userStore.logout()
   router.push('/signin')
   closeDropdown()
