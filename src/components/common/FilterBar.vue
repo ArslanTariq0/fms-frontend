@@ -1,5 +1,7 @@
 <template>
-  <div class="bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-gray-800 rounded-lg p-4 mb-4">
+  <div
+    class="bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-gray-800 rounded-lg p-4 mb-4"
+  >
     <div class="flex items-center justify-between mb-4">
       <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 pt-3">Filters</h4>
       <div class="flex items-center gap-2">
@@ -43,7 +45,7 @@
                   'px-3 py-1.5 text-xs font-medium rounded-md transition-colors border',
                   isQuickFilterActive(quickFilter)
                     ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800'
-                    : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:bg-gray-700'
+                    : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:bg-gray-700',
                 ]"
               >
                 {{ quickFilter.label }}
@@ -69,9 +71,9 @@
 
             <!-- Select Dropdown -->
             <div v-else-if="filter.type === 'select'" class="flex flex-col">
-              <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+              <!-- <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
                 {{ filter.label }}
-              </label>
+              </label>  
               <select
                 :value="filters[filter.key]"
                 @change="updateFilter(filter.key, ($event.target as HTMLSelectElement).value)"
@@ -85,7 +87,14 @@
                 >
                   {{ option.label }}
                 </option>
-              </select>
+              </select> -->
+              <SelectableInput
+                :label="filter.label"
+                :model-value="filters[filter.key]"
+                @update:model-value="updateFilter(filter.key, $event)"
+                :options="transformOptionsForSelectableInput(filter.options || [])"
+                :placeholder="filter.placeholder"
+              />
             </div>
 
             <!-- Date Input -->
@@ -120,11 +129,11 @@
 
             <!-- Date Range -->
             <div v-else-if="filter.type === 'dateRange'" class="flex flex-col sm:col-span-2">
-              <div style="display: flex;">
+              <div style="display: flex">
                 <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
                   {{ filter.label }}
                 </label>
-                <div style="display: flex; justify-content: space-around; width: 70%;">
+                <div style="display: flex; justify-content: space-around; width: 70%">
                   <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
                     from
                   </label>
@@ -139,7 +148,9 @@
                   <input
                     :ref="(el) => setDateInputRef(el as HTMLInputElement, filter.fromKey + 'Input')"
                     :value="filters[filter.fromKey!]"
-                    @input="updateFilter(filter.fromKey!, ($event.target as HTMLInputElement).value)"
+                    @input="
+                      updateFilter(filter.fromKey!, ($event.target as HTMLInputElement).value)
+                    "
                     type="date"
                     placeholder="From"
                     class="px-3 py-2 pr-10 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-600 dark:text-white w-full"
@@ -220,8 +231,18 @@
                   <span v-else class="truncate">
                     {{ getSelectedMultiOptions(filter.key).join(', ') }}
                   </span>
-                  <svg class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  <svg
+                    class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 9l-7 7-7-7"
+                    />
                   </svg>
                 </button>
                 <div
@@ -248,9 +269,14 @@
         </div>
 
         <!-- Active Filters Display -->
-        <div v-if="activeFilterTags.length > 0" class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+        <div
+          v-if="activeFilterTags.length > 0"
+          class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700"
+        >
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Active filters:</span>
+            <span class="text-xs font-medium text-gray-600 dark:text-gray-400"
+              >Active filters:</span
+            >
             <span
               v-for="tag in activeFilterTags"
               :key="tag.key"
@@ -262,7 +288,12 @@
                 class="ml-1 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
               >
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               </button>
             </span>
@@ -275,7 +306,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
-
+import SelectableInput from '../common/SelectableInput.vue'
 export interface FilterOption {
   value: string | number
   label: string
@@ -309,7 +340,7 @@ const props = withDefaults(defineProps<Props>(), {
   quickDateFilters: () => [],
   initialFilters: () => ({}),
   persistFilters: false,
-  storageKey: 'table-filters'
+  storageKey: 'table-filters',
 })
 
 const emit = defineEmits<{
@@ -321,7 +352,13 @@ const showFilters = ref(false)
 const filters = ref<Record<string, any>>({})
 const openMultiSelects = ref<string[]>([])
 const activeQuickFilter = ref<string | null>(null)
-
+// Transform FilterOption[] to SelectableInput format
+const transformOptionsForSelectableInput = (options: FilterOption[]) => {
+  return options.map((opt) => ({
+    id: opt.value,
+    name: opt.label,
+  }))
+}
 // List of quick filter keys to track
 const QUICK_FILTER_KEYS = ['today', 'this_week', 'this_month']
 
@@ -351,7 +388,7 @@ const saveFilters = () => {
 
 onMounted(() => {
   const persistedFilters = loadPersistedFilters()
-  filters.value = { ...props.initialFilters, }
+  filters.value = { ...props.initialFilters }
 
   if (hasActiveFilters.value) {
     showFilters.value = true
@@ -361,22 +398,25 @@ onMounted(() => {
 const hasQuickDateFilters = computed(() => props.quickDateFilters.length > 0)
 
 const hasActiveFilters = computed(() => {
-  return Object.values(filters.value).some(value =>
-    value !== null && value !== undefined && value !== '' &&
-    !(Array.isArray(value) && value.length === 0)
+  return Object.values(filters.value).some(
+    (value) =>
+      value !== null &&
+      value !== undefined &&
+      value !== '' &&
+      !(Array.isArray(value) && value.length === 0),
   )
 })
 
 const activeFilterTags = computed(() => {
   const tags: Array<{ key: string; label: string; value: string }> = []
 
-  props.filterConfig.forEach(config => {
+  props.filterConfig.forEach((config) => {
     const value = filters.value[config.key]
     if (value !== null && value !== undefined && value !== '') {
       let displayValue = value
 
       if (config.type === 'select' && config.options) {
-        const option = config.options.find(opt => opt.value == value)
+        const option = config.options.find((opt) => opt.value == value)
         displayValue = option ? option.label : value
       } else if (config.type === 'boolean') {
         displayValue = value === 'true' ? 'Yes' : 'No'
@@ -387,12 +427,12 @@ const activeFilterTags = computed(() => {
       tags.push({
         key: config.key,
         label: config.label,
-        value: String(displayValue)
+        value: String(displayValue),
       })
     }
   })
 
-  props.filterConfig.forEach(config => {
+  props.filterConfig.forEach((config) => {
     if (config.type === 'dateRange' && config.fromKey && config.toKey) {
       const fromValue = filters.value[config.fromKey]
       const toValue = filters.value[config.toKey]
@@ -400,7 +440,7 @@ const activeFilterTags = computed(() => {
         tags.push({
           key: `${config.fromKey}-${config.toKey}`,
           label: config.label,
-          value: `${fromValue || ''} - ${toValue || ''}`
+          value: `${fromValue || ''} - ${toValue || ''}`,
         })
       }
     }
@@ -417,7 +457,7 @@ const updateFilter = (key: string, value: any) => {
   // Agar date field update ho raha hai, toh quick filter clear karo
   // Agar koi aur field (employee, email, etc.) update ho raha hai, quick filter preserve rakho
   if (isDateRelatedKey(key)) {
-    QUICK_FILTER_KEYS.forEach(quickKey => {
+    QUICK_FILTER_KEYS.forEach((quickKey) => {
       delete filters.value[quickKey]
     })
     activeQuickFilter.value = null
@@ -439,20 +479,19 @@ const updateFilter = (key: string, value: any) => {
 // Helper function: Check if key is date-related
 const isDateRelatedKey = (key: string): boolean => {
   // Direct date keys
-  if (key === 'date_from' || key === 'date_to' || 
-      key.includes('date') || key.includes('Date')) {
+  if (key === 'date_from' || key === 'date_to' || key.includes('date') || key.includes('Date')) {
     return true
   }
-  
+
   // Check if it's a date field from filter config
-  const field = props.filterConfig.find(f => 
-    f.key === key || f.fromKey === key || f.toKey === key
+  const field = props.filterConfig.find(
+    (f) => f.key === key || f.fromKey === key || f.toKey === key,
   )
-  
+
   if (field) {
     return field.type === 'date' || field.type === 'dateRange'
   }
-  
+
   return false
 }
 
@@ -486,12 +525,12 @@ const applyQuickFilter = (quickFilter: QuickDateFilter) => {
   }
 
   // Clear only quick filter related fields, not all filters
-  QUICK_FILTER_KEYS.forEach(key => {
+  QUICK_FILTER_KEYS.forEach((key) => {
     delete filters.value[key]
   })
-  
+
   // Clear date range filters specifically
-  props.filterConfig.forEach(config => {
+  props.filterConfig.forEach((config) => {
     if (config.type === 'dateRange') {
       if (config.fromKey) delete filters.value[config.fromKey]
       if (config.toKey) delete filters.value[config.toKey]
@@ -501,7 +540,7 @@ const applyQuickFilter = (quickFilter: QuickDateFilter) => {
   // Apply new quick filter
   if (typeof quickFilter.value === 'object' && !Array.isArray(quickFilter.value)) {
     // Example: { today: true } for attendance
-    Object.keys(quickFilter.value).forEach(key => {
+    Object.keys(quickFilter.value).forEach((key) => {
       filters.value[key] = quickFilter.value[key]
     })
   } else {
@@ -519,20 +558,20 @@ const applyQuickFilter = (quickFilter: QuickDateFilter) => {
 // Helper function: Sirf quick filter clear kare
 const clearQuickFilterOnly = () => {
   // Sirf quick filter and date-related fields clear karo
-  QUICK_FILTER_KEYS.forEach(key => {
+  QUICK_FILTER_KEYS.forEach((key) => {
     delete filters.value[key]
   })
-  
+
   // Clear date range filters
-  props.filterConfig.forEach(config => {
+  props.filterConfig.forEach((config) => {
     if (config.type === 'dateRange') {
       if (config.fromKey) delete filters.value[config.fromKey]
       if (config.toKey) delete filters.value[config.toKey]
     }
   })
-  
+
   activeQuickFilter.value = null
-  
+
   // Emit updated filters (baaki filters preserve rahenge)
   filters.value = { ...filters.value }
   saveFilters()
@@ -608,12 +647,12 @@ const openDatePicker = (refName: string) => {
       input.click()
 
       const events = ['mousedown', 'click', 'mouseup']
-      events.forEach(eventType => {
+      events.forEach((eventType) => {
         const event = new MouseEvent(eventType, {
           view: window,
           bubbles: true,
           cancelable: true,
-          buttons: 1
+          buttons: 1,
         })
         input.dispatchEvent(event)
       })
@@ -629,17 +668,21 @@ onUnmounted(() => {
   document.removeEventListener('click', closeMultiSelects)
 })
 
-watch(() => props.initialFilters, (newFilters) => {
-  filters.value = { ...filters.value, ...newFilters }
-}, { deep: true })
+watch(
+  () => props.initialFilters,
+  (newFilters) => {
+    filters.value = { ...filters.value, ...newFilters }
+  },
+  { deep: true },
+)
 </script>
 
 <style>
-input[type="date"] {
+input[type='date'] {
   cursor: pointer;
 }
 
-input[type="date"]::-webkit-calendar-picker-indicator {
+input[type='date']::-webkit-calendar-picker-indicator {
   opacity: 0;
   position: absolute;
   right: 0;
@@ -648,11 +691,11 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
 }
 
-input[type="date"]::-webkit-inner-spin-button {
+input[type='date']::-webkit-inner-spin-button {
   display: none;
 }
 
-input[type="date"]::-webkit-clear-button {
+input[type='date']::-webkit-clear-button {
   display: none;
 }
 

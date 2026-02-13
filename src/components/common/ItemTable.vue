@@ -14,7 +14,12 @@
 
     <!-- Column Headers -->
     <div
-      class="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] gap-4 mb-4 pb-3 border-b-2 border-gray-200 dark:border-gray-700"
+      :class="[
+        'grid gap-4 mb-4 pb-3 border-b-2 border-gray-200 dark:border-gray-700',
+        showStock 
+          ? 'grid-cols-[2fr_1fr_1fr_1fr_1fr_auto]' 
+          : 'grid-cols-[2fr_1fr_1fr_1fr_auto]'
+      ]"
     >
       <span class="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide">
         Product *
@@ -27,8 +32,8 @@
       </span>
 
       <span
-        class="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide text-center"
         v-if="showStock"
+        class="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide text-center"
       >
         Stock
       </span>
@@ -53,19 +58,20 @@
       <div
         v-for="(item, index) in items"
         :key="index"
-        class="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] gap-4 items-center bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-200"
+        :class="[
+          'grid gap-4 items-center bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-200',
+          showStock 
+            ? 'grid-cols-[2fr_1fr_1fr_1fr_1fr_auto]' 
+            : 'grid-cols-[2fr_1fr_1fr_1fr_auto]'
+        ]"
       >
         <!-- Product -->
-        <select
-          v-model="item.product"
-          @change="$emit('product-change', item, index)"
-          class="w-full px-3 py-2 border rounded-md bg-white dark:bg-gray-700 dark:text-white border-gray-300 dark:border-gray-600"
-        >
-          <option value="">Select Product</option>
-          <option v-for="p in products" :key="p.id" :value="p.id">
-            {{ p.product_name }}
-          </option>
-        </select>
+        <SelectableInput
+          :model-value="item.product"
+          @update:model-value="handleProductChange($event, item, index)"
+          :options="productsForSelect"
+          placeholder="Select Product"
+        />
 
         <!-- Quantity -->
         <input
@@ -75,10 +81,10 @@
           class="w-full px-3 py-2 border rounded-md text-center bg-white dark:bg-gray-700 dark:text-white border-gray-300 dark:border-gray-600"
         />
 
-        <!-- Available Stock -->
+        <!-- Available Stock (conditional) -->
         <input
-          disabled
           v-if="showStock"
+          disabled
           :value="item.available_stock ?? 0"
           class="w-full px-3 py-2 border rounded-md text-center bg-gray-100 dark:bg-gray-800 border-gray-300 dark:border-gray-600 font-semibold"
           :class="{
@@ -131,7 +137,10 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+import { computed } from 'vue'
+import SelectableInput from '@/components/common/SelectableInput.vue'
+
+const props = defineProps<{
   title: string
   items: {
     product: number | string | null
@@ -146,9 +155,23 @@ defineProps<{
   showStock?: boolean
 }>()
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'add'): void
   (e: 'remove', index: number): void
   (e: 'product-change', item: any, index: number): void
 }>()
+
+// Transform products to SelectableInput format
+const productsForSelect = computed(() => {
+  return props.products.map(p => ({
+    id: p.id,
+    name: p.product_name
+  }))
+})
+
+// Handle product change
+const handleProductChange = (value: any, item: any, index: number) => {
+  item.product = value
+  emit('product-change', item, index)
+}
 </script>

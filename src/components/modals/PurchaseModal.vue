@@ -95,73 +95,23 @@
 
             <!-- Supplier & Inventory -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <!-- Supplier -->
-              <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Supplier
-                  <span class="text-red-500">*</span>
-                </label>
-                <select
-                  v-model="form.supplier"
-                  :class="[
-                    inputClasses('supplier'),
-                    form.hasError('supplier') ? 'ring-2 ring-red-500 border-red-500' : '',
-                  ]"
-                  :disabled="form.processing"
-                >
-                  <option :value="null">Select Supplier</option>
-                  <option v-for="supplier in suppliers" :key="supplier.id" :value="supplier.id">
-                    {{ supplier.name }}
-                  </option>
-                </select>
-                <p
-                  v-if="form.hasError('supplier')"
-                  class="mt-1 text-xs text-red-600 dark:text-red-400 flex items-center gap-1"
-                >
-                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fill-rule="evenodd"
-                      d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                      clip-rule="evenodd"
-                    />
-                  </svg>
-                  {{ form.getError('supplier') }}
-                </p>
-              </div>
+              <SelectableInput
+                label="Supplier"
+                v-model="form.supplier"
+                :options="suppliers"
+                :error="form.getError('supplier')"
+                required
+                :loading="form.processing"
+              />
 
-              <!-- Inventory -->
-              <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Inventory
-                  <span class="text-red-500">*</span>
-                </label>
-                <select
-                  v-model="form.inventory"
-                  :class="[
-                    inputClasses('inventory'),
-                    form.hasError('inventory') ? 'ring-2 ring-red-500 border-red-500' : '',
-                  ]"
-                  :disabled="form.processing"
-                >
-                  <option :value="null">Select Inventory</option>
-                  <option v-for="inv in inventories" :key="inv.id" :value="inv.id">
-                    {{ inv.inventory_name || inv.name }}
-                  </option>
-                </select>
-                <p
-                  v-if="form.hasError('inventory')"
-                  class="mt-1 text-xs text-red-600 dark:text-red-400 flex items-center gap-1"
-                >
-                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fill-rule="evenodd"
-                      d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                      clip-rule="evenodd"
-                    />
-                  </svg>
-                  {{ form.getError('inventory') }}
-                </p>
-              </div>
+              <SelectableInput
+                label="Inventory"
+                v-model="form.inventory"
+                :options="inventories"
+                :error="form.getError('inventory')"
+                required
+                :loading="form.processing"
+              />
             </div>
 
             <!-- Items Table Section -->
@@ -337,7 +287,7 @@
                     >
                       <option value="CASH">Cash</option>
                       <option value="CARD">Card</option>
-                      
+
                       <option value="CHEQUE">Cheque</option>
                       <option value="OTHER">Other</option>
                     </select>
@@ -555,7 +505,7 @@ import { InventoryLedgerService } from '@/services/InventoryLedgerService'
 import { ProductCatalogService } from '@/services/ProductCatalogService'
 import BaseDateInput from '../common/BaseDateInput.vue'
 import ItemTable from '../common/ItemTable.vue'
-
+import SelectableInput from '../common/SelectableInput.vue'
 const toast = useToast()
 
 interface Props {

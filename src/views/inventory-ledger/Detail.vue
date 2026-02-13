@@ -119,7 +119,7 @@
             @refresh="handleSalesRefresh"
             @page-size-change="handleSalesPageSizeChange"
           />
-          
+
           <div v-else class="text-center py-8">
             <svg
               class="animate-spin h-8 w-8 text-blue-600 mx-auto mb-2"
@@ -166,7 +166,7 @@
             @refresh="handlePurchasesRefresh"
             @page-size-change="handlePurchasesPageSizeChange"
           />
-          
+
           <div v-else class="text-center py-8">
             <svg
               class="animate-spin h-8 w-8 text-blue-600 mx-auto mb-2"
@@ -227,26 +227,26 @@ const salesColumns: TableColumn[] = [
     key: 'id',
     label: 'Sale ID',
     width: 'w-1/12',
-    render: (value: number) => `#${value}`
+    render: (value: number) => `#${value}`,
   },
   {
     key: 'sale_date',
     label: 'Date',
     width: 'w-2/12',
-    render: (value: string) => formatDate(value)
+    render: (value: string) => formatDate(value),
   },
   {
     key: 'customer_name',
     label: 'Customer',
     width: 'w-3/12',
-    render: (value: string) => value || 'Walk-in'
+    render: (value: string) => value || 'Walk-in',
   },
   {
     key: 'total',
     label: 'Total',
     width: 'w-2/12',
     render: (value: number) => `Rs ${formatCurrency(value)}`,
-    align: 'right'
+    align: 'right',
   },
   {
     key: 'payment_status',
@@ -257,8 +257,8 @@ const salesColumns: TableColumn[] = [
         ${formatPaymentStatus(value)}
       </span>
     `,
-    align: 'center'
-  }
+    align: 'center',
+  },
 ]
 
 const salesActions: TableAction[] = [
@@ -266,16 +266,18 @@ const salesActions: TableAction[] = [
     label: 'View Details',
     icon: '👁️',
     variant: 'primary',
-    onClick: (row: any) => viewSaleDetail(row.id)
-  }
+    onClick: (row: any) => viewSaleDetail(row.id),
+  },
 ]
 
 const salesDataTable = useDataTable({
   fetchData: async (params) => {
+    if (!inventoryId.value) return { results: [], count: 0, total_pages: 1 }
+
     try {
       const response = await SalesService.getAll({
         ...params,
-        inventory_id: inventoryId.value,
+        inventory: inventoryId.value,
       })
       return {
         results: response.results || [],
@@ -284,9 +286,9 @@ const salesDataTable = useDataTable({
       }
     } catch (error) {
       toast.error('Failed to load sales data')
-      throw error
+      throw error // Error properly handle karein
     }
-  }
+  },
 })
 
 const sales = computed(() => salesDataTable.data.value)
@@ -296,7 +298,7 @@ const salesPagination = {
   totalPages: computed(() => salesDataTable.pagination.totalPages),
   pageSize: computed(() => salesDataTable.pagination.pageSize),
   total: computed(() => salesDataTable.pagination.total),
-  goToPage: salesDataTable.goToPage
+  goToPage: salesDataTable.goToPage,
 }
 
 const handleSalesSearch = (searchTerm: string) => {
@@ -317,26 +319,26 @@ const purchasesColumns: TableColumn[] = [
     key: 'id',
     label: 'Purchase ID',
     width: 'w-1/12',
-    render: (value: number) => `#${value}`
+    render: (value: number) => `#${value}`,
   },
   {
     key: 'purchase_date',
     label: 'Date',
     width: 'w-2/12',
-    render: (value: string) => formatDate(value)
+    render: (value: string) => formatDate(value),
   },
   {
     key: 'supplier_name',
     label: 'Supplier',
     width: 'w-3/12',
-    render: (value: string) => value || '-'
+    render: (value: string) => value || '-',
   },
   {
     key: 'total',
     label: 'Total',
     width: 'w-2/12',
     render: (value: number) => `Rs ${formatCurrency(value)}`,
-    align: 'right'
+    align: 'right',
   },
   {
     key: 'payment_status',
@@ -347,8 +349,8 @@ const purchasesColumns: TableColumn[] = [
         ${formatPaymentStatus(value)}
       </span>
     `,
-    align: 'center'
-  }
+    align: 'center',
+  },
 ]
 
 const purchasesActions: TableAction[] = [
@@ -356,16 +358,22 @@ const purchasesActions: TableAction[] = [
     label: 'View Details',
     icon: '👁️',
     variant: 'primary',
-    onClick: (row: any) => viewPurchaseDetail(row.id)
-  }
+    onClick: (row: any) => viewPurchaseDetail(row.id),
+  },
 ]
 
 const purchasesDataTable = useDataTable({
   fetchData: async (params) => {
+    // 1. Extra request fix: Jab tak active tab 'purchases' na ho, request na jaye
+    // Ya phir simply inventoryId ka check lagayein
+    if (!inventoryId.value || activeTab.value !== 'purchases') {
+      return { results: [], count: 0, total_pages: 1 }
+    }
+
     try {
       const response = await PurchaseService.getAll({
         ...params,
-        inventory_id: inventoryId.value,
+        inventory: inventoryId.value,
       })
       return {
         results: response.results || [],
@@ -376,7 +384,7 @@ const purchasesDataTable = useDataTable({
       toast.error('Failed to load purchases data')
       throw error
     }
-  }
+  },
 })
 
 const purchases = computed(() => purchasesDataTable.data.value)
@@ -386,7 +394,7 @@ const purchasesPagination = {
   totalPages: computed(() => purchasesDataTable.pagination.totalPages),
   pageSize: computed(() => purchasesDataTable.pagination.pageSize),
   total: computed(() => purchasesDataTable.pagination.total),
-  goToPage: purchasesDataTable.goToPage
+  goToPage: purchasesDataTable.goToPage,
 }
 
 const handlePurchasesSearch = (searchTerm: string) => {
@@ -432,7 +440,11 @@ const loadInventoryData = async () => {
 // Watch tab changes to load data on demand
 const onTabClick = (tab: 'sales' | 'purchases') => {
   activeTab.value = tab
-  if (tab === 'purchases' && purchasesDataTable.data.value.length === 0) {
+
+  // Condition hata kar direct refresh call karo
+  if (tab === 'sales') {
+    salesDataTable.refresh()
+  } else if (tab === 'purchases') {
     purchasesDataTable.refresh()
   }
 }

@@ -99,78 +99,26 @@
 
             <!-- Inventory & Customer -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <!-- Inventory -->
-              <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Inventory
-                  <span class="text-red-500">*</span>
-                </label>
-                <select
-                  v-model="form.inventory_id"
-                  @change="handleInventoryChange"
-                  :class="[
-                    inputClasses('inventory_id'),
-                    form.hasError('inventory') || form.hasError('inventory_id')
-                      ? 'ring-2 ring-red-500 border-red-500'
-                      : '',
-                  ]"
-                  :disabled="form.processing"
-                >
-                  <option value="">Select Inventory</option>
-                  <option v-for="inv in inventories" :key="inv.id" :value="inv.id">
-                    {{ inv.inventory_name || inv.name }}
-                  </option>
-                </select>
-                <p
-                  v-if="form.hasError('inventory') || form.hasError('inventory_id')"
-                  class="mt-1 text-xs text-red-600 dark:text-red-400 flex items-center gap-1"
-                >
-                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fill-rule="evenodd"
-                      d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                      clip-rule="evenodd"
-                    />
-                  </svg>
-                  {{ form.getError('inventory') || form.getError('inventory_id') }}
-                </p>
-              </div>
+              <SelectableInput
+                label="Inventory"
+                v-model="form.inventory_id"
+                :options="inventories"
+                required
+                :processing="form.processing"
+                :has-error="form.hasError('inventory') || form.hasError('inventory_id')"
+                :error-message="form.getError('inventory') || form.getError('inventory_id')"
+                @change="handleInventoryChange"
+              />
 
-              <!-- Customer -->
-              <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Customer
-                  <span class="text-red-500">*</span>
-                </label>
-                <select
-                  v-model="form.customer_id"
-                  :class="[
-                    inputClasses('customer_id'),
-                    form.hasError('customer') || form.hasError('customer_id')
-                      ? 'ring-2 ring-red-500 border-red-500'
-                      : '',
-                  ]"
-                  :disabled="form.processing"
-                >
-                  <option value="">Select Customer</option>
-                  <option v-for="c in customers" :key="c.id" :value="c.id">
-                    {{ c.name }}
-                  </option>
-                </select>
-                <p
-                  v-if="form.hasError('customer') || form.hasError('customer_id')"
-                  class="mt-1 text-xs text-red-600 dark:text-red-400 flex items-center gap-1"
-                >
-                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fill-rule="evenodd"
-                      d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                      clip-rule="evenodd"
-                    />
-                  </svg>
-                  {{ form.getError('customer') || form.getError('customer_id') }}
-                </p>
-              </div>
+              <SelectableInput
+                label="Customer"
+                v-model="form.customer_id"
+                :options="customers"
+                required
+                :processing="form.processing"
+                :has-error="form.hasError('customer') || form.hasError('customer_id')"
+                :error-message="form.getError('customer') || form.getError('customer_id')"
+              />
             </div>
 
             <!-- Items Table Section -->
@@ -656,7 +604,7 @@ import { ProductCatalogService } from '@/services/ProductCatalogService.ts'
 import ItemTable from '@/components/common/ItemTable.vue'
 import BaseDateInput from '@/components/common/BaseDateInput.vue'
 import { ProductInventoryService } from '@/services/ProductInventoryService'
-
+import SelectableInput from '@/components/common/SelectableInput.vue'
 const toast = useToast()
 
 interface Props {
