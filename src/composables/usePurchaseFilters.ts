@@ -3,10 +3,11 @@ import { ref, computed, onMounted } from 'vue'
 import type { FilterField, QuickDateFilter } from '@/components/common/FilterBar.vue'
 import { SupplierService } from '@/services/SupplierManagmentService'
 import { InventoryLedgerService } from '@/services/InventoryLedgerService'
-
+import { ProductCatalogService } from '@/services/ProductCatalogService'
 export function usePurchaseFilters(options?: { compact?: boolean }) {
   const supplierOptions = ref<{ value: number; label: string }[]>([])
   const inventoryOptions = ref<{ value: number; label: string }[]>([])
+  const productOptions = ref<{ value: number; label: string }[]>([])
 
   const paymentStatusOptions = ref([
     { value: 'FULL', label: 'Full Payment' },
@@ -22,11 +23,21 @@ export function usePurchaseFilters(options?: { compact?: boolean }) {
 
   onMounted(async () => {
     try {
-      const [suppliersRes, inventoryRes] = await Promise.all([
+      const [suppliersRes, inventoryRes, productsRes] = await Promise.all([
         SupplierService.getAll({ page_size: 100 }),
         InventoryLedgerService.getAll({ page_size: 100 }),
+        ProductCatalogService.getAll({ page_size: 100 }),
       ])
-
+      // const [suppliersRes, inventoryRes] = await Promise.all([
+      //   SupplierService.getAll({ page_size: 100 }),
+      //   InventoryLedgerService.getAll({ page_size: 100 }),
+      // ])
+      if (productsRes?.results) {
+        productOptions.value = productsRes.results.map((p: any) => ({
+          value: p.id,
+          label: p.product_name || p.name,
+        }))
+      }
       if (suppliersRes?.results) {
         supplierOptions.value = suppliersRes.results.map((s: any) => ({
           value: s.id,
@@ -51,17 +62,25 @@ export function usePurchaseFilters(options?: { compact?: boolean }) {
       {
         key: 'supplier',
         label: 'Supplier',
-        type: 'select',
+        type: 'multiSelect',
         placeholder: 'Select Supplier',
         options: supplierOptions.value,
       },
       {
         key: 'inventory',
         label: 'Inventory',
-        type: 'select',
+        type: 'multiSelect',
         placeholder: 'Select Inventory',
         options: inventoryOptions.value,
       },
+      {
+        key: 'products',
+        label: 'Products',
+        type: 'multiSelect',
+        placeholder: 'Select Products',
+        options: productOptions.value, // yaha tumhara reactive array of options
+      },
+
       {
         key: 'payment_method',
         label: 'Payment Method',
@@ -137,5 +156,6 @@ export function usePurchaseFilters(options?: { compact?: boolean }) {
     inventoryOptions,
     paymentStatusOptions,
     paymentMethodOptions,
+    productOptions,
   }
 }

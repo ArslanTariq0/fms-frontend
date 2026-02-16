@@ -3,10 +3,11 @@ import { ref, computed, onMounted } from 'vue'
 import type { FilterField, QuickDateFilter } from '@/components/common/FilterBar.vue'
 import { CustomerService } from '@/services/CustomerService'
 import { InventoryLedgerService } from '@/services/InventoryLedgerService'
-
+import { ProductCatalogService } from '@/services/ProductCatalogService'
 export function useSalesFilters(options?: { compact?: boolean }) {
   const customerOptions = ref<{ value: number; label: string }[]>([])
   const inventoryOptions = ref<{ value: number; label: string }[]>([])
+  const productOptions = ref<{ value: number; label: string }[]>([])
 
   const paymentStatusOptions = ref([
     { value: 'FULL', label: 'Full Payment' },
@@ -16,15 +17,23 @@ export function useSalesFilters(options?: { compact?: boolean }) {
 
   onMounted(async () => {
     try {
-      const [customersRes, inventoryRes] = await Promise.all([
+      const [customersRes, inventoryRes, productsRes] = await Promise.all([
         CustomerService.getAll({ page_size: 100 }),
-        InventoryLedgerService.getAll({ page_size: 100 })
+        InventoryLedgerService.getAll({ page_size: 100 }),
+        ProductCatalogService.getAll({ page_size: 100 })
       ])
 
       if (customersRes?.results) {
         customerOptions.value = customersRes.results.map((c: any) => ({
           value: c.id,
           label: c.name
+        }))
+      }
+
+      if (productsRes?.results) {
+        productOptions.value = productsRes.results.map((p: any) => ({
+          value: p.id,
+          label: p.product_name || p.name,
         }))
       }
 
@@ -42,26 +51,35 @@ export function useSalesFilters(options?: { compact?: boolean }) {
   // 🔹 Filter UI config
   const filterConfig = computed<FilterField[]>(() => {
     const filters: FilterField[] = [
-      {
-        key: 'payment_status',
-        label: 'Payment Status',
-        type: 'select',
-        placeholder: 'All Statuses',
-        options: paymentStatusOptions.value
-      },
+      
       {
         key: 'customer',
         label: 'Customer',
-        type: 'select',
+        type: 'multiSelect',
         placeholder: 'Select Customer',
         options: customerOptions.value
       },
       {
         key: 'inventory',
         label: 'Inventory',
-        type: 'select',
+        type: 'multiSelect',
         placeholder: 'Select Inventory',
         options: inventoryOptions.value
+      },
+      {
+        key: 'products',
+        label: 'Products',
+        type: 'multiSelect',
+        placeholder: 'Select Products',
+        options: productOptions.value
+      },
+      
+      {
+        key: 'payment_status',
+        label: 'Payment Status',
+        type: 'select',
+        placeholder: 'All Statuses',
+        options: paymentStatusOptions.value
       },
       {
         key: 'sale_date',
@@ -120,6 +138,7 @@ export function useSalesFilters(options?: { compact?: boolean }) {
     transformFiltersForAPI,
     customerOptions,
     inventoryOptions,
-    paymentStatusOptions
+    paymentStatusOptions,
+    productOptions
   }
 }
