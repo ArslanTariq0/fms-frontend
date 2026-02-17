@@ -67,7 +67,7 @@ export function useSalesFilters(options?: { compact?: boolean }) {
         options: inventoryOptions.value
       },
       {
-        key: 'products',
+        key: 'product',
         label: 'Products',
         type: 'multiSelect',
         placeholder: 'Select Products',
