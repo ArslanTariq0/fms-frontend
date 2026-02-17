@@ -406,7 +406,7 @@
             Payment History
           </h2>
 
-          <button
+          <!-- <button
             v-if="sale.remaining_amount > 0"
             @click="openPaymentModal"
             class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors flex items-center gap-2"
@@ -420,7 +420,16 @@
               />
             </svg>
             Add Payment
-          </button>
+          </button> -->
+          <BaseButton
+            v-if="sale.remaining_amount > 0"
+            @click="openPaymentModal"
+            variant="primary"
+            size="sm"
+            class="flex items-center gap-2"
+          >
+            + Add Payment
+          </BaseButton>
         </div>
 
         <div class="overflow-x-auto">
@@ -578,17 +587,6 @@
 
             <form @submit.prevent="submitPayment" class="space-y-4">
               <!-- Payment Date -->
-              <!-- <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Payment Date
-                </label>
-                <input
-                  type="date"
-                  v-model="paymentForm.payment_date"
-                  required
-                  class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white transition-colors"
-                />
-              </div> -->
               <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Payment Date
@@ -670,41 +668,13 @@
               </div>
 
               <!-- Action Buttons -->
-              <div class="flex gap-3 pt-4">
-                <button
-                  type="button"
-                  @click="closePaymentModal"
-                  class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                >
+              <div class="flex gap-40 pt-4">
+                <BaseButton variant="outline" @click="closePaymentModal" class="flex-1">
                   Cancel
-                </button>
-                <button
-                  type="submit"
-                  :disabled="submittingPayment"
-                  class="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
-                >
-                  <svg
-                    v-if="submittingPayment"
-                    class="w-4 h-4 animate-spin"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      class="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      stroke-width="4"
-                    />
-                    <path
-                      class="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                    />
-                  </svg>
+                </BaseButton>
+                <BaseButton type="submit" :loading="submittingPayment" variant="primary">
                   {{ submittingPayment ? 'Adding...' : 'Add Payment' }}
-                </button>
+                </BaseButton>
               </div>
             </form>
           </div>
@@ -722,6 +692,7 @@ import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import { SalesService } from '@/services/SalesOrderServices.ts'
 import { useToast } from '@/composables/useToast.ts'
 import BaseDateInput from '@/components/common/BaseDateInput.vue'
+import BaseButton from '../../components/common/BaseButton.vue'
 const toast = useToast()
 const route = useRoute()
 

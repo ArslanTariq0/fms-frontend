@@ -23,13 +23,10 @@
         @page-size-change="tableData.changePageSize"
       >
         <template #actions>
-          <button
-            @click="openCreateModal"
-            class="px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition-colors"
-          >
+          <BaseButton variant="primary" type="button" @click="openCreateModal">
             <span class="mr-2">+</span>
             Add Inventory
-          </button>
+          </BaseButton>
         </template>
       </DataTable>
 
@@ -62,6 +59,7 @@ import { InventoryLedgerService } from '@/services/InventoryLedgerService'
 import InventoryLedgerModal from '@/components/modals/InventoryLedgerModal.vue'
 import ModelPermissionDenied from '@/components/common/ModelPermissionDenied.vue'
 import { useToast } from '@/composables/useToast'
+import BaseButton from '../../components/common/BaseButton.vue'
 import { useRouter } from 'vue-router'
 const router = useRouter()
 const toast = useToast()

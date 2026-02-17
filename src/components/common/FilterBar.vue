@@ -71,23 +71,8 @@
 
             <!-- Select Dropdown -->
             <div v-else-if="filter.type === 'select'" class="flex flex-col">
-              <!-- <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                {{ filter.label }}
-              </label>  
-              <select
-                :value="filters[filter.key]"
-                @change="updateFilter(filter.key, ($event.target as HTMLSelectElement).value)"
-                class="px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-600 dark:text-white"
-              >
-                <option value="">{{ filter.placeholder || 'All' }}</option>
-                <option
-                  v-for="option in filter.options"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </option>
-              </select> -->
+            
+             
               <SelectableInput
                 :label="filter.label"
                 :model-value="filters[filter.key]"
@@ -216,7 +201,7 @@
             </div>
 
             <!-- Multi-Select -->
-            <div v-else-if="filter.type === 'multiSelect'" class="flex flex-col">
+            <div v-else-if="filter.type === 'multiSelect'" class="flex flex-col ">
               <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
                 {{ filter.label }}
               </label>
@@ -229,7 +214,8 @@
                     {{ filter.placeholder || 'Select options' }}
                   </span>
                   <span v-else class="truncate">
-                    {{ getSelectedMultiOptions(filter.key).join(', ') }}
+                   {{ getSelectedMultiOptions(filter.key).length }} selected
+
                   </span>
                   <svg
                     class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"
@@ -247,7 +233,7 @@
                 </button>
                 <div
                   v-if="openMultiSelects.includes(filter.key)"
-                  class="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg dark:bg-gray-800 dark:border-gray-600 max-h-60 overflow-auto"
+                  class="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg dark:bg-gray-800 dark:border-gray-600 max-h-30 overflow-auto"
                 >
                   <label
                     v-for="option in filter.options"

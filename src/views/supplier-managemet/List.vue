@@ -22,13 +22,9 @@
         @page-size-change="tableData.changePageSize"
       >
         <template #actions>
-          <button
-            @click="openCreateModal"
-            class="px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition-colors"
-          >
-            <span class="mr-2">+</span>
-            Add Supplier
-          </button>
+          <BaseButton variant="primary" icon="+" @click="openCreateModal">
+          + Add Supplier
+          </BaseButton>
         </template>
       </DataTable>
 
@@ -61,6 +57,7 @@ import SupplierModal from '@/components/modals/SupplierModal.vue'
 import ModelPermissionDenied from '@/components/common/ModelPermissionDenied.vue'
 import { useToast } from '@/composables/useToast'
 import { SupplierService } from '../../services/SupplierManagmentService'
+import BaseButton from '../../components/common/BaseButton.vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()

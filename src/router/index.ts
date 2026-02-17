@@ -75,7 +75,7 @@ const router = createRouter({
     },
 
     {
-      path: '/product-catalogs',
+      path: '/products',
       name: 'Product',
       component: () => import('@/views/product-catalog/List.vue'),
       meta: {

@@ -24,13 +24,10 @@
         @page-size-change="tableData.changePageSize"
       >
         <template #actions>
-          <button
-            @click="openCreateModal"
-            class="px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition-colors"
-          >
+          <BaseButton variant="primary" @click="openCreateModal">
             <span class="mr-2">+</span>
-            Add Customer
-          </button>
+           Add Customer
+          </BaseButton>
         </template>
       </DataTable>
 
@@ -58,7 +55,7 @@ import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import DataTable from '@/components/common/DataTable.vue'
 import CustomerModal from '@/components/modals/CustomerModal.vue'
 import ModelPermissionDenied from '@/components/common/ModelPermissionDenied.vue'
-
+import BaseButton from '../../components/common/BaseButton.vue'
 import { useDataTable } from '@/composables/useDataTable'
 import { useRouter } from 'vue-router'
 const router = useRouter()

@@ -29,15 +29,11 @@
         @page-size-change="tableData.changePageSize"
       >
         <template #actions>
-          <button
-            @click="openCreateModal"
-            class="px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition-colors"
-          >
+          <BaseButton variant="primary" type="button" @click="openCreateModal">
             <span class="mr-2">+</span>
-            Add Purchase Record
-          </button>
+            Add Purchase
+          </BaseButton>
         </template>
-
         <!-- History Expanded Row -->
         <template #expanded-row="{ row }">
           <div
@@ -83,7 +79,7 @@ import FilterBar from '@/components/common/FilterBar.vue'
 import { usePurchaseFilters } from '@/composables/usePurchaseFilters.ts'
 import { useRouter } from 'vue-router'
 import { formatDate } from '@/utils/form/util/date'
-
+import BaseButton from '../../components/common/BaseButton.vue'
 
 const router = useRouter()
 const currentFilters = ref<Record<string, any>>({})

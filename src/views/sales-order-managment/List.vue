@@ -29,20 +29,10 @@
         @page-size-change="tableData.changePageSize"
       >
         <template #actions>
-          <button
-            @click="openCreateModal"
-            class="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
-          >
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 4v16m8-8H4"
-              />
-            </svg>
+          <BaseButton variant="primary" type="button" @click="openCreateModal">
+            <span class="mr-2">+</span>
             Add Sales
-          </button>
+          </BaseButton>
         </template>
 
         <!-- History Expanded Row -->
@@ -51,27 +41,6 @@
             v-if="activeSaleId === row.id"
             class="relative bg-gradient-to-b from-gray-50 to-white dark:from-gray-900/50 dark:to-gray-900/30 min-h-[600px]"
           >
-            <!-- Close Button -->
-            <!--            <button-->
-            <!--              @click="closeHistory"-->
-            <!--              class="absolute top-3 right-1 z-10 w-8 h-8 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-all duration-200"-->
-            <!--              aria-label="Close history"-->
-            <!--            >-->
-            <!--              <svg-->
-            <!--                class="w-4 h-4"-->
-            <!--                fill="none"-->
-            <!--                stroke="currentColor"-->
-            <!--                viewBox="0 0 24 24"-->
-            <!--              >-->
-            <!--                <path-->
-            <!--                  stroke-linecap="round"-->
-            <!--                  stroke-linejoin="round"-->
-            <!--                  stroke-width="2"-->
-            <!--                  d="M6 18L18 6M6 6l12 12"-->
-            <!--                />-->
-            <!--              </svg>-->
-            <!--            </button>-->
-
             <!-- Timeline Content -->
             <div class="px-8 py-6">
               <HistoryTimeline :history-items="historyData" :loading="historyLoading" type="sale" />
@@ -114,7 +83,7 @@ import { SalesHistoryService } from '@/services/SaleHistoryService'
 import FilterBar from '@/components/common/FilterBar.vue'
 import { useSalesFilters } from '@/composables/useSaleFilters'
 import { formatDate } from '@/utils/form/util/date'
-
+import BaseButton from '../../components/common/BaseButton.vue'
 import { useRouter } from 'vue-router'
 const router = useRouter()
 

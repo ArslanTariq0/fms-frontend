@@ -216,7 +216,7 @@ const menuGroups = [
       {
         name: 'Products',
         icon: ProductsIcon,
-        path: '/product-catalogs',
+        path: '/products',
       },
       {
         name: 'Suppliers',

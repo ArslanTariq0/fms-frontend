@@ -23,13 +23,10 @@
         @page-size-change="tableData.changePageSize"
       >
         <template #actions>
-          <button
-            @click="openCreateModal"
-            class="px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition-colors"
-          >
+          <BaseButton variant="primary" type="button" @click="openCreateModal">
             <span class="mr-2">+</span>
             Add Product
-          </button>
+          </BaseButton>
         </template>
       </DataTable>
 
@@ -64,6 +61,7 @@ import ProductCatalogsModal from '@/components/modals/ProductCatalogModal.vue'
 // import { usePermissions } from '@/composables/usePermissions.ts'
 // import PermissionComponent from '@/components/common/PermissionComponent.vue'
 import ModelPermissionDenied from '@/components/common/ModelPermissionDenied.vue'
+import BaseButton from '../../components/common/BaseButton.vue'
 import { useToast } from '@/composables/useToast'
 
 const toast = useToast()

@@ -83,14 +83,26 @@
           <!-- Actions -->
           <div class="flex flex-col-reverse sm:flex-row sm:justify-between pt-5 border-t border-gray-200 dark:border-gray-700 mt-6 gap-3">
             <div class="flex gap-2 sm:gap-3">
-              <button type="button" @click="$emit('close')" :disabled="form.processing" class="w-full sm:w-auto px-4 py-2 text-sm font-medium text-gray-700 bg-white border rounded-md hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
-                Cancel
-              </button>
+             <BaseButton
+    variant="secondary"
+    type="button"
+    :disabled="form.processing"
+    fullWidth
+    @click="$emit('close')"
+  >
+    Cancel
+  </BaseButton>
             </div>
             <div class="flex">
-              <button type="submit" :disabled="form.processing" class="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center">
-                {{ form.processing ? (isEdit ? 'Updating...' : 'Creating...') : (isEdit ? 'Update Inventory' : 'Add Inventory') }}
-              </button>
+              <BaseButton
+                variant="primary"
+                type="submit"
+                :loading="form.processing"
+                :disabled="form.processing"
+                fullWidth
+              >
+                {{ getButtonText() }}
+              </BaseButton>
             </div>
           </div>
         </form>
@@ -105,6 +117,7 @@ import Form from '@/utils/form'
 import { useToast } from '@/composables/useToast'
 import { InventoryLedgerService } from '@/services/InventoryLedgerService'
 import type { InventoryLedger } from '@/types/api'
+import BaseButton from '../common/BaseButton.vue'
 
 const toast = useToast()
 
@@ -154,7 +167,10 @@ watch(
   },
   { immediate: true }
 )
-
+const getButtonText = (): string => {
+  if (form.processing) return isEdit.value ? 'Updating...' : 'Creating...'
+  return isEdit.value ? 'Update Inventory' : 'Create Inventory'
+}
 const handleSubmit = async () => {
   try {
     form.errors.clear()
