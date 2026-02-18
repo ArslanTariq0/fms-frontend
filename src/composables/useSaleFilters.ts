@@ -77,7 +77,7 @@ export function useSalesFilters(options?: { compact?: boolean }) {
       {
         key: 'payment_status',
         label: 'Payment Status',
-        type: 'select',
+        type: 'multiSelect',
         placeholder: 'All Statuses',
         options: paymentStatusOptions.value
       },

@@ -47,7 +47,7 @@ const buttonClasses = computed(() => {
     'px-4 py-2 text-sm font-medium rounded-md transition-colors flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed'
 
   const variants: Record<string, string> = {
-    primary: 'text-white bg-blue-600 hover:bg-blue-700',
+    primary: 'text-white bg-green-600 hover:bg-green-700',
     secondary:
       'text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600',
     danger: 'text-white bg-red-600 hover:bg-red-700'

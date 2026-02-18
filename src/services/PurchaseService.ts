@@ -1,4 +1,4 @@
-// services/departmentService.ts
+// services/PurchaseService.ts
 import api from '@/api'
 import type { PaginatedResponse, Purchase } from '@/types/api'
 export interface PurchaseFilters {
@@ -8,7 +8,11 @@ export interface PurchaseFilters {
   page?: number
   page_size?: number
 }
-
+export interface PurchaseAttachmentData {
+  id?: number
+  purchase: number
+  file: string 
+}
 export class PurchaseService {
   private static readonly baseUrl = '/api/purchase'
 
@@ -38,7 +42,16 @@ export class PurchaseService {
     const response = await api.put(`${this.baseUrl}/${id}/`, data)
     return response.data
   }
+static async addAttachment(formData: FormData): Promise<any> {
+  const response = await api.post('/api/purchase-attachments/', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+  return response.data
+}
 
+static async deleteAttachment(id: number): Promise<void> {
+  await api.delete(`/api/purchase-attachments/${id}/`)
+}
   static async partialUpdate(id: number, data: Partial<Purchase>): Promise<Purchase> {
     const response = await api.patch(`${this.baseUrl}/${id}/`, data)
     return response.data

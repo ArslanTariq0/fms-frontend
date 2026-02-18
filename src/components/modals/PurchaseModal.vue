@@ -163,6 +163,28 @@
                 </svg>
                 {{ form.getError('items') }}
               </p>
+              <!-- Invoice Number -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Invoice Number
+                </label>
+                <input
+                  type="text"
+                  v-model="form.invoice_number"
+                  :class="[
+                    inputClasses('invoice_number'),
+                    form.hasError('invoice_number') ? 'ring-2 ring-red-500 border-red-500' : '',
+                  ]"
+                  placeholder="Enter invoice number"
+                  :disabled="form.processing"
+                />
+                <p
+                  v-if="form.hasError('invoice_number')"
+                  class="mt-1 text-xs text-red-600 dark:text-red-400"
+                >
+                  {{ form.getError('invoice_number') }}
+                </p>
+              </div>
 
               <!-- Purchase Date & Discount -->
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
@@ -517,6 +539,7 @@ const form = reactive(
       supplier: null,
       inventory: null,
       purchase_date: new Date().toISOString().split('T')[0],
+      invoice_number: '',
       items: [
         {
           product: null,
@@ -703,9 +726,11 @@ watch(
         supplier: purchase.supplier || null,
         inventory: purchase.inventory || null,
         purchase_date: purchase.purchase_date || new Date().toISOString().split('T')[0],
+        invoice_number: purchase.invoice_number || '',
         items: purchase.items?.map((item) => ({
           product: item.product || null,
           quantity: item.quantity || 1,
+
           price: Number(item.price) || 0,
         })) || [{ product: null, quantity: 1, price: 0 }],
         discount: purchase.discount || 0,
@@ -717,6 +742,7 @@ watch(
       form.reset()
       form.purchase_date = new Date().toISOString().split('T')[0]
       form.items = [{ product: null, quantity: 1, price: 0 }]
+
       form.payment_method = 'CASH'
       form.payment_status = 'FULL'
     }
@@ -742,7 +768,7 @@ const handleSubmit = async (): Promise<void> => {
       supplier: form.supplier,
       inventory: form.inventory,
       purchase_date: form.purchase_date,
-      payment_status: form.payment_status,
+      invoice_number: form.invoice_number,
       items: validItems.map((item) => ({
         product: item.product,
         quantity: item.quantity,
@@ -751,13 +777,16 @@ const handleSubmit = async (): Promise<void> => {
       discount: form.discount,
     }
 
-    // Add payment fields if applicable
-    if (form.payment_status === 'PARTIAL') {
-      payload.amount_paid = form.amount_paid
+    // Only include payment fields if creating (not editing)
+    if (!isEdit.value) {
+      payload.payment_status = form.payment_status
       payload.payment_method = form.payment_method
-    } else if (form.payment_status === 'FULL') {
-      payload.amount_paid = totalAmount.value
-      payload.payment_method = form.payment_method || 'CASH'
+
+      if (form.payment_status === 'PARTIAL') {
+        payload.amount_paid = form.amount_paid
+      } else if (form.payment_status === 'FULL') {
+        payload.amount_paid = totalAmount.value
+      }
     }
 
     let result: Purchase

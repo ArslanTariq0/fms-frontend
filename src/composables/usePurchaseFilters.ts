@@ -78,20 +78,19 @@ export function usePurchaseFilters(options?: { compact?: boolean }) {
         label: 'Products',
         type: 'multiSelect',
         placeholder: 'Select Products',
-        options: productOptions.value, // yaha tumhara reactive array of options
+        options: productOptions.value,
       },
-
       {
         key: 'payment_method',
         label: 'Payment Method',
-        type: 'select',
+         type: 'multiSelect',
         placeholder: 'All Methods',
         options: paymentMethodOptions.value,
       },
       {
         key: 'payment_status',
         label: 'Payment Status',
-        type: 'select',
+         type: 'multiSelect',
         placeholder: 'All Statuses',
         options: paymentStatusOptions.value,
       },
