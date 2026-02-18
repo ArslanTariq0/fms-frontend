@@ -81,6 +81,12 @@ export function usePurchaseFilters(options?: { compact?: boolean }) {
         options: productOptions.value,
       },
       {
+        key: 'invoice_number',
+        label: 'Invoice Number',
+        type: 'text',
+        placeholder: 'Enter Invoice Number',
+      },
+      {
         key: 'payment_method',
         label: 'Payment Method',
          type: 'multiSelect',

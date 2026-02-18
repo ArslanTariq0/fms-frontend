@@ -422,6 +422,7 @@ const openPaymentModal = () => {
 }
 const closePaymentModal = () => { showPaymentModal.value = false; payFullAmount.value = false }
 
+
 const submitPayment = async () => {
   try {
     submittingPayment.value = true
@@ -451,7 +452,13 @@ const fileInputRef = ref<HTMLInputElement | null>(null)
 interface QueueItem { name: string; progress: number }
 const uploadQueue = ref<QueueItem[]>([])
 
-const isImage    = (url: string) => /\.(jpg|jpeg|png|gif|webp|svg)(\?|$)/i.test(url)
+
+const isImage = (url: string) => {
+  if (!url) return false;
+  const ext = url.toLowerCase();
+  
+  return ext.includes('.jpg') || ext.includes('.jpeg') || ext.includes('.png') || ext.includes('.webp');
+}
 const isPdf      = (url: string) => /\.pdf(\?|$)/i.test(url)
 const getFileName = (url: string) => decodeURIComponent(url.split('/').pop()?.split('?')[0] || url)
 const getFileExt  = (url: string) => getFileName(url).split('.').pop()?.toUpperCase() || 'FILE'
@@ -527,7 +534,11 @@ onMounted(async () => {
     loading.value = true
     const res = await PurchaseService.getById(Number(id))
     purchase.value = res
-    attachments.value = (res.attachments ?? []).map((a: any) => ({ id: a.id, file: a.file }))
+    // Ensure karein ke attachments ka object structure sahi ho
+    attachments.value = (res.attachments ?? []).map((a: any) => ({ 
+      id: a.id, 
+      file: a.file // Yahan direct 'a.file' use karein kyunki API full URL de rahi hai
+    }))
   } catch {
     toast.error('Failed to load purchase details.')
   } finally {

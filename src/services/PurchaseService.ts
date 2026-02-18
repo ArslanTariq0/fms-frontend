@@ -44,11 +44,16 @@ export class PurchaseService {
   }
 static async addAttachment(formData: FormData): Promise<any> {
   const response = await api.post('/api/purchase-attachments/', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
+    headers: {
+      'Content-Type': undefined,  // default override hata do
+    },
   })
   return response.data
 }
-
+static async getAttachments(purchaseId: number): Promise<PurchaseAttachmentData[]> {
+  const response = await api.get(`/api/purchase-attachments/?purchase=${purchaseId}`)
+  return response.data.results
+}
 static async deleteAttachment(id: number): Promise<void> {
   await api.delete(`/api/purchase-attachments/${id}/`)
 }
