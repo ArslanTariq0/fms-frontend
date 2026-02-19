@@ -207,6 +207,11 @@ const columns: TableColumn[] = [
     },
   },
   {
+    key: 'invoice_number',
+    label: 'Invoice Number',
+    width: 'w-1/12',
+  },
+  {
   key: 'purchase_date',
   label: 'Purchase Date',
   width: 'w-2/12',
