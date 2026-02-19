@@ -163,6 +163,7 @@
                 </svg>
                 {{ form.getError('items') }}
               </p>
+
               <!-- Invoice Number -->
               <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -285,7 +286,7 @@
                   </p>
                 </div>
 
-                <!-- Payment Method  -->
+                <!-- Payment Method -->
                 <Transition
                   enter-active-class="transition-all duration-300 ease-out"
                   enter-from-class="opacity-0 -translate-x-4"
@@ -309,7 +310,6 @@
                     >
                       <option value="CASH">Cash</option>
                       <option value="CARD">Card</option>
-
                       <option value="CHEQUE">Cheque</option>
                       <option value="OTHER">Other</option>
                     </select>
@@ -439,6 +439,129 @@
                 </div>
               </Transition>
 
+              <!-- ============================================ -->
+              <!-- ATTACHMENTS SECTION (NEW)                    -->
+              <!-- ============================================ -->
+              <div class="border-t dark:border-gray-700 pt-6 mt-6">
+                <div class="mb-4">
+                  <label
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none"
+                         stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                    </svg>
+                    Attachments
+                    <span
+                      class="text-xs font-normal text-gray-400 dark:text-gray-500">(Optional)</span>
+                  </label>
+
+                  <!-- Drop Zone -->
+                  <div
+                    class="relative border-2 border-dashed rounded-lg transition-all duration-200 cursor-pointer"
+                    :class="isDragging
+                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/10'
+                      : 'border-gray-300 dark:border-gray-600 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-gray-50 dark:hover:bg-gray-700/20'"
+                    @click="fileInputRef?.click()"
+                    @dragover.prevent="isDragging = true"
+                    @dragleave.prevent="isDragging = false"
+                    @drop.prevent="handleDrop"
+                  >
+                    <input
+                      ref="fileInputRef"
+                      type="file"
+                      class="hidden"
+                      multiple
+                      accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"
+                      @change="handleFileChange"
+                      :disabled="form.processing"
+                    />
+                    <div
+                      class="flex flex-col items-center justify-center py-8 px-4 text-center pointer-events-none">
+                      <div
+                        class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mb-3">
+                        <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none"
+                             stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                      </div>
+                      <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Drop files here or <span class="text-blue-600 dark:text-blue-400">click to browse</span>
+                      </p>
+                      <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                        Images, PDF, Word, Excel — max 10MB each
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Error Display -->
+                  <p v-if="attachmentError"
+                     class="mt-2 text-xs text-red-600 dark:text-red-400 flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd"
+                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    {{ attachmentError }}
+                  </p>
+                </div>
+
+                <!-- Preview Selected Files -->
+                <div v-if="selectedFiles.length" class="space-y-2">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-400">
+                      Selected Files ({{ selectedFiles.length }})
+                    </span>
+                    <button
+                      type="button"
+                      @click="clearAllFiles"
+                      class="text-xs text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 font-medium"
+                      :disabled="form.processing"
+                    >
+                      Clear All
+                    </button>
+                  </div>
+                  <div
+                    v-for="(file, index) in selectedFiles"
+                    :key="index"
+                    class="flex items-center gap-3 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2"
+                  >
+                    <div class="flex-shrink-0">
+                      <svg v-if="isImageFile(file)" class="w-5 h-5 text-blue-500"
+                           fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                              d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"
+                              clip-rule="evenodd" />
+                      </svg>
+                      <svg v-else class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor"
+                           viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <p class="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">
+                        {{ file.name }}</p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        {{ formatFileSize(file.size) }}</p>
+                    </div>
+                    <button
+                      type="button"
+                      @click="removeFile(index)"
+                      class="flex-shrink-0 p-1 rounded text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                      :disabled="form.processing"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <!-- ============================================ -->
+
               <!-- Summary Section -->
               <div class="border-t dark:border-gray-700 pt-4 mt-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -447,10 +570,10 @@
                     class="flex justify-between items-center py-2 px-4 bg-gray-50 dark:bg-gray-900 rounded-lg"
                   >
                     <span class="text-sm font-medium text-gray-700 dark:text-gray-300"
-                      >Subtotal:</span
+                    >Subtotal:</span
                     >
                     <span class="text-base font-semibold text-gray-900 dark:text-white tabular-nums"
-                      >Rs {{ formatCurrency(subtotal) }}</span
+                    >Rs {{ formatCurrency(subtotal) }}</span
                     >
                   </div>
 
@@ -460,7 +583,7 @@
                   >
                     <span class="text-sm font-bold text-blue-700 dark:text-blue-300">Total:</span>
                     <span class="text-lg font-bold text-blue-700 dark:text-blue-300 tabular-nums"
-                      >Rs {{ formatCurrency(totalAmount) }}</span
+                    >Rs {{ formatCurrency(totalAmount) }}</span
                     >
                   </div>
                 </div>
@@ -506,6 +629,7 @@ import BaseDateInput from '../common/BaseDateInput.vue'
 import ItemTable from '../common/ItemTable.vue'
 import SelectableInput from '../common/SelectableInput.vue'
 import BaseButton from '../common/BaseButton.vue'
+
 const toast = useToast()
 
 interface Props {
@@ -529,8 +653,14 @@ const products = ref<ProductCatalog[]>([])
 const loading = ref({
   suppliers: false,
   inventories: false,
-  products: false,
+  products: false
 })
+
+// Attachments state
+const selectedFiles = ref<File[]>([])
+const fileInputRef = ref<HTMLInputElement | null>(null)
+const isDragging = ref(false)
+const attachmentError = ref('')
 
 // Form
 const form = reactive(
@@ -544,19 +674,19 @@ const form = reactive(
         {
           product: null,
           quantity: 1,
-          price: 0,
-        },
+          price: 0
+        }
       ],
       discount: 0,
       payment_method: 'CASH',
       payment_status: 'FULL',
-      amount_paid: 0,
+      amount_paid: 0
     },
     {
       resetOnSuccess: false,
-      http: api,
-    },
-  ),
+      http: api
+    }
+  )
 )
 
 const isEdit = computed(() => props.isEdit || !!props.purchase)
@@ -565,7 +695,7 @@ const inputClasses = (fieldName: string) => [
   'w-full px-3 py-2 text-sm border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors',
   form.hasError(fieldName)
     ? 'border-red-500 focus:border-red-500 focus:ring-red-500/10 dark:border-red-600'
-    : 'border-gray-300 focus:border-blue-300 focus:ring-blue-500/10 dark:border-gray-600',
+    : 'border-gray-300 focus:border-blue-300 focus:ring-blue-500/10 dark:border-gray-600'
 ]
 
 // Computed
@@ -593,16 +723,15 @@ const isSubmitDisabled = computed(() => {
     !form.inventory ||
     !form.purchase_date ||
     form.items.every((item) => !item.product) ||
-    form.items.some((item) => item.quantity <= 0)
+    form.items.some((item) => item.quantity <= 0) ||
+    form.processing  // Add this to prevent double submission
   )
 })
 
-// Show amount paid field based on payment status
 const showAmountPaidField = computed(() => {
   return form.payment_status === 'PARTIAL' || form.payment_status === 'PENDING'
 })
 
-// Lock form until supplier and inventory are selected
 const isFormLocked = computed(() => {
   return !(Boolean(form.supplier) && Boolean(form.inventory))
 })
@@ -616,7 +745,7 @@ const addItem = () => {
   form.items.push({
     product: null,
     quantity: 1,
-    price: 0,
+    price: 0
   })
 }
 
@@ -634,7 +763,66 @@ const removeItem = (index: number) => {
   }
 }
 
-// Handle close with animation
+// Attachment methods
+const isImageFile = (file: File) => {
+  return file.type.startsWith('image/')
+}
+
+const formatFileSize = (bytes: number) => {
+  if (bytes === 0) return '0 Bytes'
+  const k = 1024
+  const sizes = ['Bytes', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i]
+}
+
+const handleFileChange = (e: Event) => {
+  const input = e.target as HTMLInputElement
+  if (!input.files) return
+
+  attachmentError.value = ''
+  const newFiles = Array.from(input.files)
+
+  // Validate file sizes
+  const oversizedFiles = newFiles.filter(f => f.size > 10 * 1024 * 1024)
+  if (oversizedFiles.length > 0) {
+    attachmentError.value = `${oversizedFiles[0].name} exceeds 10MB limit`
+    input.value = ''
+    return
+  }
+
+  selectedFiles.value = [...selectedFiles.value, ...newFiles]
+  input.value = ''
+}
+
+const handleDrop = (e: DragEvent) => {
+  isDragging.value = false
+  const files = e.dataTransfer?.files
+  if (!files) return
+
+  attachmentError.value = ''
+  const newFiles = Array.from(files)
+
+  // Validate file sizes
+  const oversizedFiles = newFiles.filter(f => f.size > 10 * 1024 * 1024)
+  if (oversizedFiles.length > 0) {
+    attachmentError.value = `${oversizedFiles[0].name} exceeds 10MB limit`
+    return
+  }
+
+  selectedFiles.value = [...selectedFiles.value, ...newFiles]
+}
+
+const removeFile = (index: number) => {
+  selectedFiles.value.splice(index, 1)
+  attachmentError.value = ''
+}
+
+const clearAllFiles = () => {
+  selectedFiles.value = []
+  attachmentError.value = ''
+}
+
 const handleClose = () => {
   if (form.processing) return
   show.value = false
@@ -649,7 +837,7 @@ const fetchSuppliers = async () => {
     loading.value.suppliers = true
     const response = await SupplierService.getAll({
       page_size: 100,
-      ordering: 'name',
+      ordering: 'name'
     })
     suppliers.value = response.results || []
   } catch (error) {
@@ -665,7 +853,7 @@ const fetchInventories = async () => {
     loading.value.inventories = true
     const response = await InventoryLedgerService.getAll({
       page_size: 100,
-      ordering: 'inventory_name',
+      ordering: 'inventory_name'
     })
     inventories.value = response.results || []
   } catch (error) {
@@ -681,7 +869,7 @@ const fetchProducts = async () => {
     loading.value.products = true
     const response = await ProductCatalogService.getAll({
       page_size: 100,
-      ordering: 'product_name',
+      ordering: 'product_name'
     })
     products.value = response.results || []
   } catch (error) {
@@ -692,11 +880,6 @@ const fetchProducts = async () => {
   }
 }
 
-// Watch for changes
-watch(subtotal, (value) => {
-  // Subtotal changes are handled automatically
-})
-
 // Watch payment status to auto-set amount paid
 watch(
   () => form.payment_status,
@@ -706,8 +889,7 @@ watch(
     } else if (status === 'PENDING') {
       form.amount_paid = 0
     }
-    // For PARTIAL, let user enter amount manually
-  },
+  }
 )
 
 // Auto-update amount paid when total changes and status is FULL
@@ -730,30 +912,35 @@ watch(
         items: purchase.items?.map((item) => ({
           product: item.product || null,
           quantity: item.quantity || 1,
-
-          price: Number(item.price) || 0,
+          price: Number(item.price) || 0
         })) || [{ product: null, quantity: 1, price: 0 }],
         discount: purchase.discount || 0,
         payment_method: purchase.payment_method || 'CASH',
         payment_status: purchase.payment_status || 'FULL',
-        amount_paid: purchase.amount_paid || 0,
+        amount_paid: purchase.amount_paid || 0
       })
     } else {
       form.reset()
       form.purchase_date = new Date().toISOString().split('T')[0]
       form.items = [{ product: null, quantity: 1, price: 0 }]
-
       form.payment_method = 'CASH'
       form.payment_status = 'FULL'
+      selectedFiles.value = []
     }
   },
-  { immediate: true },
+  { immediate: true }
 )
 
 const handleSubmit = async (): Promise<void> => {
+  // Prevent double submission
+  if (form.processing) {
+    return
+  }
+
   try {
     form.errors.clear()
     form.processing = true
+    attachmentError.value = ''
 
     // Filter out empty items
     const validItems = form.items.filter((item) => item.product && item.quantity > 0)
@@ -764,37 +951,96 @@ const handleSubmit = async (): Promise<void> => {
       return
     }
 
-    const payload: any = {
-      supplier: form.supplier,
-      inventory: form.inventory,
-      purchase_date: form.purchase_date,
-      invoice_number: form.invoice_number,
-      items: validItems.map((item) => ({
-        product: item.product,
-        quantity: item.quantity,
-        price: item.price,
-      })),
-      discount: form.discount,
-    }
-
-    // Only include payment fields if creating (not editing)
-    if (!isEdit.value) {
-      payload.payment_status = form.payment_status
-      payload.payment_method = form.payment_method
-
-      if (form.payment_status === 'PARTIAL') {
-        payload.amount_paid = form.amount_paid
-      } else if (form.payment_status === 'FULL') {
-        payload.amount_paid = totalAmount.value
-      }
-    }
-
     let result: Purchase
 
     if (isEdit.value && props.purchase) {
-      result = await PurchaseService.update(props.purchase.id, payload)
+      // ============================================
+      // EDIT MODE: Use FormData if there are new attachments
+      // ============================================
+
+      // Check if we have new attachments to upload
+      if (selectedFiles.value.length > 0) {
+        // Use FormData when there are new attachments
+        const formData = new FormData()
+
+        // Add basic purchase data
+        formData.append('supplier', form.supplier.toString())
+        formData.append('inventory', form.inventory.toString())
+        formData.append('purchase_date', form.purchase_date)
+        formData.append('invoice_number', form.invoice_number || '')
+        formData.append('discount', form.discount.toString())
+
+        // Add items as JSON string
+        formData.append('items', JSON.stringify(
+          validItems.map((item) => ({
+            product: item.product,
+            quantity: item.quantity,
+            price: item.price,
+          }))
+        ))
+
+        // Add new attachments
+        selectedFiles.value.forEach((file, index) => {
+          formData.append(`attachments[${index}]file`, file)
+        })
+
+        // Use the update with FormData method
+        result = await PurchaseService.updateWithAttachments(props.purchase.id, formData)
+      } else {
+        // No new attachments - use regular JSON payload
+        const payload: any = {
+          supplier: form.supplier,
+          inventory: form.inventory,
+          purchase_date: form.purchase_date,
+          invoice_number: form.invoice_number,
+          items: validItems.map((item) => ({
+            product: item.product,
+            quantity: item.quantity,
+            price: item.price,
+          })),
+          discount: form.discount,
+        }
+
+        result = await PurchaseService.update(props.purchase.id, payload)
+      }
     } else {
-      result = await PurchaseService.create(payload)
+      // ============================================
+      // CREATE MODE: Use FormData
+      // ============================================
+      const formData = new FormData()
+
+      // Add basic purchase data
+      formData.append('supplier', form.supplier.toString())
+      formData.append('inventory', form.inventory.toString())
+      formData.append('purchase_date', form.purchase_date)
+      formData.append('invoice_number', form.invoice_number || '')
+      formData.append('discount', form.discount.toString())
+
+      // Add items as JSON string
+      formData.append('items', JSON.stringify(
+        validItems.map((item) => ({
+          product: item.product,
+          quantity: item.quantity,
+          price: item.price,
+        }))
+      ))
+
+      // Add payment fields
+      formData.append('payment_status', form.payment_status)
+      formData.append('payment_method', form.payment_method)
+
+      if (form.payment_status === 'PARTIAL') {
+        formData.append('amount_paid', form.amount_paid.toString())
+      } else if (form.payment_status === 'FULL') {
+        formData.append('amount_paid', totalAmount.value.toString())
+      }
+
+      // Add attachments
+      selectedFiles.value.forEach((file, index) => {
+        formData.append(`attachments[${index}]file`, file)
+      })
+
+      result = await PurchaseService.createWithAttachments(formData)
     }
 
     emit('save', result)
@@ -827,6 +1073,12 @@ const handleSubmit = async (): Promise<void> => {
         // Show items error
         const itemsError = Array.isArray(errors.items) ? errors.items.join(', ') : errors.items
         toast.error(itemsError)
+      } else if (errors.attachments) {
+        // Show attachment errors
+        attachmentError.value = Array.isArray(errors.attachments)
+          ? errors.attachments.join(', ')
+          : errors.attachments
+        toast.error(attachmentError.value)
       } else {
         // Generic error
         toast.error('Failed to save purchase. Please check the form for errors.')
@@ -847,7 +1099,6 @@ onMounted(() => {
   fetchProducts()
 })
 </script>
-
 <style scoped>
 /* Custom scrollbar for the form */
 form::-webkit-scrollbar {
