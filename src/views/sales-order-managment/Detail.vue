@@ -99,6 +99,40 @@
             >
               (Discount: Rs {{ formatCurrency(sale.discount) }})
             </div>
+
+            <div class="flex gap-2 mt-4 justify-end">
+              <!-- Opens PDF in new browser tab -->
+              <BaseButton
+                variant="outline"
+                size="sm"
+                @click="viewInvoice"
+                class="flex items-center gap-1.5"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7
+               -1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                View Invoice
+              </BaseButton>
+
+              <!-- Downloads PDF directly -->
+              <BaseButton
+                variant="primary"
+                size="sm"
+                :loading="downloadingInvoice"
+                @click="downloadInvoice"
+                class="flex items-center gap-1.5"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                {{ downloadingInvoice ? 'Generating...' : 'Download PDF' }}
+              </BaseButton>
+            </div>
           </div>
         </div>
       </div>
@@ -305,79 +339,79 @@
         <div class="overflow-x-auto">
           <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-900">
-              <tr>
-                <th
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                >
-                  #
-                </th>
-                <th
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                >
-                  Product
-                </th>
-                <th
-                  class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                >
-                  Quantity
-                </th>
-                <th
-                  class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                >
-                  Unit Price
-                </th>
-                <th
-                  class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                >
-                  Total
-                </th>
-              </tr>
+            <tr>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+              >
+                #
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+              >
+                Product
+              </th>
+              <th
+                class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+              >
+                Quantity
+              </th>
+              <th
+                class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+              >
+                Unit Price
+              </th>
+              <th
+                class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+              >
+                Total
+              </th>
+            </tr>
             </thead>
             <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-              <tr
-                v-for="(item, index) in sale.items"
-                :key="item.id"
-                class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-              >
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                  {{ index + 1 }}
-                </td>
-                <td class="px-6 py-4">
-                  <div class="text-sm font-medium text-gray-900 dark:text-white">
-                    {{ item.product_name }}
-                  </div>
-                </td>
-                <td class="px-6 py-4 text-center">
+            <tr
+              v-for="(item, index) in sale.items"
+              :key="item.id"
+              class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+            >
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                {{ index + 1 }}
+              </td>
+              <td class="px-6 py-4">
+                <div class="text-sm font-medium text-gray-900 dark:text-white">
+                  {{ item.product_name }}
+                </div>
+              </td>
+              <td class="px-6 py-4 text-center">
                   <span
                     class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
                   >
                     {{ item.quantity }}
                   </span>
-                </td>
-                <td class="px-6 py-4 text-right text-sm text-gray-900 dark:text-white tabular-nums">
-                  Rs {{ formatCurrency(item.price) }}
-                </td>
-                <td
-                  class="px-6 py-4 text-right text-sm font-bold text-gray-900 dark:text-white tabular-nums"
-                >
-                  Rs {{ formatCurrency(item.quantity * item.price) }}
-                </td>
-              </tr>
+              </td>
+              <td class="px-6 py-4 text-right text-sm text-gray-900 dark:text-white tabular-nums">
+                Rs {{ formatCurrency(item.price) }}
+              </td>
+              <td
+                class="px-6 py-4 text-right text-sm font-bold text-gray-900 dark:text-white tabular-nums"
+              >
+                Rs {{ formatCurrency(item.quantity * item.price) }}
+              </td>
+            </tr>
             </tbody>
             <tfoot class="bg-gray-50 dark:bg-gray-900">
-              <tr>
-                <td
-                  colspan="4"
-                  class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300"
-                >
-                  Subtotal:
-                </td>
-                <td
-                  class="px-6 py-3 text-right text-sm font-bold text-gray-900 dark:text-white tabular-nums"
-                >
-                  Rs {{ formatCurrency(sale.subtotal || sale.total) }}
-                </td>
-              </tr>
+            <tr>
+              <td
+                colspan="4"
+                class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300"
+              >
+                Subtotal:
+              </td>
+              <td
+                class="px-6 py-3 text-right text-sm font-bold text-gray-900 dark:text-white tabular-nums"
+              >
+                Rs {{ formatCurrency(sale.subtotal || sale.total) }}
+              </td>
+            </tr>
             </tfoot>
           </table>
         </div>
@@ -435,106 +469,106 @@
         <div class="overflow-x-auto">
           <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-900">
-              <tr>
-                <th
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
-                >
-                  #
-                </th>
-                <th
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
-                >
-                  Date
-                </th>
-                <th
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
-                >
-                  Method
-                </th>
-                <th
-                  class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
-                >
-                  Amount
-                </th>
-              </tr>
+            <tr>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
+              >
+                #
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
+              >
+                Date
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
+              >
+                Method
+              </th>
+              <th
+                class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
+              >
+                Amount
+              </th>
+            </tr>
             </thead>
 
             <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-              <tr
-                v-for="(payment, index) in sale.payments"
-                :key="payment.id"
-                class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-              >
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                  {{ index + 1 }}
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                  {{ formatDate(payment.payment_date) }}
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm">
+            <tr
+              v-for="(payment, index) in sale.payments"
+              :key="payment.id"
+              class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+            >
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                {{ index + 1 }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                {{ formatDate(payment.payment_date) }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm">
                   <span :class="getPaymentMethodClass(payment.payment_method)">
                     {{ formatPaymentMethod(payment.payment_method) }}
                   </span>
-                </td>
-                <td
-                  class="px-6 py-4 whitespace-nowrap text-right text-sm font-semibold text-green-600 dark:text-green-400 tabular-nums"
-                >
-                  Rs {{ formatCurrency(Number(payment.amount_paid)) }}
-                </td>
-              </tr>
+              </td>
+              <td
+                class="px-6 py-4 whitespace-nowrap text-right text-sm font-semibold text-green-600 dark:text-green-400 tabular-nums"
+              >
+                Rs {{ formatCurrency(Number(payment.amount_paid)) }}
+              </td>
+            </tr>
 
-              <tr v-if="!sale.payments || !sale.payments.length">
-                <td colspan="4" class="px-6 py-8 text-center">
-                  <div
-                    class="flex flex-col items-center justify-center text-gray-500 dark:text-gray-400"
+            <tr v-if="!sale.payments || !sale.payments.length">
+              <td colspan="4" class="px-6 py-8 text-center">
+                <div
+                  class="flex flex-col items-center justify-center text-gray-500 dark:text-gray-400"
+                >
+                  <svg
+                    class="w-12 h-12 mb-2"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
                   >
-                    <svg
-                      class="w-12 h-12 mb-2"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
-                      />
-                    </svg>
-                    <p class="text-sm">No payments recorded yet</p>
-                  </div>
-                </td>
-              </tr>
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+                    />
+                  </svg>
+                  <p class="text-sm">No payments recorded yet</p>
+                </div>
+              </td>
+            </tr>
             </tbody>
 
             <!-- Payment Summary Footer -->
             <tfoot v-if="sale.payments && sale.payments.length" class="bg-gray-50 dark:bg-gray-900">
-              <tr>
-                <td
-                  colspan="3"
-                  class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300"
-                >
-                  Total Paid:
-                </td>
-                <td
-                  class="px-6 py-3 text-right text-sm font-bold text-green-600 dark:text-green-400 tabular-nums"
-                >
-                  Rs {{ formatCurrency(totalPaid) }}
-                </td>
-              </tr>
-              <tr v-if="sale.remaining_amount > 0">
-                <td
-                  colspan="3"
-                  class="px-6 py-3 text-right text-sm font-semibold text-amber-700 dark:text-amber-300"
-                >
-                  Remaining Balance:
-                </td>
-                <td
-                  class="px-6 py-3 text-right text-sm font-bold text-amber-700 dark:text-amber-300 tabular-nums"
-                >
-                  Rs {{ formatCurrency(sale.remaining_amount) }}
-                </td>
-              </tr>
+            <tr>
+              <td
+                colspan="3"
+                class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300"
+              >
+                Total Paid:
+              </td>
+              <td
+                class="px-6 py-3 text-right text-sm font-bold text-green-600 dark:text-green-400 tabular-nums"
+              >
+                Rs {{ formatCurrency(totalPaid) }}
+              </td>
+            </tr>
+            <tr v-if="sale.remaining_amount > 0">
+              <td
+                colspan="3"
+                class="px-6 py-3 text-right text-sm font-semibold text-amber-700 dark:text-amber-300"
+              >
+                Remaining Balance:
+              </td>
+              <td
+                class="px-6 py-3 text-right text-sm font-bold text-amber-700 dark:text-amber-300 tabular-nums"
+              >
+                Rs {{ formatCurrency(sale.remaining_amount) }}
+              </td>
+            </tr>
             </tfoot>
           </table>
         </div>
@@ -693,18 +727,20 @@ import { SalesService } from '@/services/SalesOrderServices.ts'
 import { useToast } from '@/composables/useToast.ts'
 import BaseDateInput from '@/components/common/BaseDateInput.vue'
 import BaseButton from '../../components/common/BaseButton.vue'
+
 const toast = useToast()
 const route = useRoute()
 
 const sale = ref<any>({})
 const loading = ref(true)
 const showPaymentModal = ref(false)
+const downloadingInvoice = ref(false)
 const today = new Date()
 today.setMinutes(today.getMinutes() - today.getTimezoneOffset())
 const paymentForm = ref({
   payment_date: today.toISOString().split('T')[0],
   amount_paid: '',
-  payment_method: 'CASH',
+  payment_method: 'CASH'
 })
 const submittingPayment = ref(false)
 
@@ -746,7 +782,7 @@ const formatDate = (dateString: string) => {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
-    day: 'numeric',
+    day: 'numeric'
   })
 }
 
@@ -759,7 +795,7 @@ const openPaymentModal = () => {
     paymentForm.value = {
       payment_date: today.toISOString().split('T')[0],
       amount_paid: '',
-      payment_method: 'CASH',
+      payment_method: 'CASH'
     }
   }
 }
@@ -778,7 +814,7 @@ const submitPayment = async () => {
       sale: sale.value.id,
       payment_date: paymentForm.value.payment_date,
       amount_paid: amount,
-      payment_method: paymentForm.value.payment_method,
+      payment_method: paymentForm.value.payment_method
     }
 
     await SalesService.addPayment(payload)
@@ -802,6 +838,28 @@ const submitPayment = async () => {
   }
 }
 
+const viewInvoice = () => {
+  if (!sale.value.id) return
+  const url = SalesService.getInvoiceUrl(sale.value.id)
+  window.open(url, '_blank', 'noopener,noreferrer')
+}
+
+// Forces a file download via blob — does NOT open a new tab
+const downloadInvoice = async () => {
+  if (!sale.value.id || downloadingInvoice.value) return  // guard against double-click
+  try {
+    downloadingInvoice.value = true
+    await SalesService.downloadInvoice(sale.value.id)
+    toast.success('Invoice downloaded!')
+  } catch (error) {
+    console.error('Invoice download error:', error)
+    toast.error('Failed to generate invoice. Please try again.')
+  } finally {
+    downloadingInvoice.value = false
+  }
+}
+
+
 const formatCurrency = (amount: number) => {
   if (!amount) return '0.00'
   return amount.toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -813,7 +871,7 @@ const formatPaymentMethod = (method: string) => {
     CARD: 'Card',
     ONLINE: 'Bank Transfer',
     CHEQUE: 'Cheque',
-    OTHER: 'Other',
+    OTHER: 'Other'
   }
   return methods[method] || method
 }
@@ -822,7 +880,7 @@ const formatPaymentStatus = (status: string) => {
   const statuses: Record<string, string> = {
     FULL: 'Fully Paid',
     PARTIAL: 'Partially Paid',
-    PENDING: 'Pending Payment',
+    PENDING: 'Pending Payment'
   }
   return statuses[status] || status
 }
@@ -831,7 +889,7 @@ const getStatusBadgeClass = (status: string) => {
   const classes: Record<string, string> = {
     FULL: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
     PARTIAL: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
-    PENDING: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+    PENDING: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
   }
   return classes[status] || classes.PENDING
 }
@@ -845,7 +903,7 @@ const getPaymentMethodClass = (method: string) => {
     CHEQUE:
       'px-2 py-1 rounded-md text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
     OTHER:
-      'px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300',
+      'px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'
   }
   return classes[method] || classes.OTHER
 }

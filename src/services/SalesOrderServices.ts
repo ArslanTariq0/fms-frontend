@@ -48,4 +48,35 @@ export class SalesService {
     const response = await api.patch(`${this.baseUrl}/${id}/`, data)
     return response.data
   }
+
+  static getInvoiceUrl(id: number): string {
+    const baseUrl = import.meta.env.VITE_API_BASE_URL || ''
+    return `${baseUrl}/api/sales/${id}/invoice/`
+  }
+
+  static async downloadInvoice(id: number): Promise<void> {
+    const response = await api.get(`/api/sales/${id}/invoice/`, {
+      responseType: 'blob',
+      headers: {
+        Accept: 'application/pdf',
+      },
+    })
+
+    const blob = new Blob([response.data], { type: 'application/pdf' })
+    const url = URL.createObjectURL(blob)
+
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `invoice_sale_${id}.pdf`
+    link.style.display = 'none'
+
+    document.body.appendChild(link)
+    link.click()
+
+    // Clean up immediately — delay ensures the click has fired
+    setTimeout(() => {
+      document.body.removeChild(link)
+      URL.revokeObjectURL(url)
+    }, 100)
+  }
 }
