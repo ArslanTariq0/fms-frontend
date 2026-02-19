@@ -29,7 +29,7 @@
       leave-from-class="opacity-100 max-h-96"
       leave-to-class="opacity-0 max-h-0"
     >
-      <div v-show="showFilters" class="overflow-hidden">
+      <div v-show="showFilters" class="relative overflow-visible">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           <!-- Quick Date Filters -->
           <div v-if="hasQuickDateFilters" class="col-span-full">
@@ -71,8 +71,6 @@
 
             <!-- Select Dropdown -->
             <div v-else-if="filter.type === 'select'" class="flex flex-col">
-            
-             
               <SelectableInput
                 :label="filter.label"
                 :model-value="filters[filter.key]"
@@ -200,56 +198,19 @@
               </select>
             </div>
 
-            <!-- Multi-Select -->
-            <div v-else-if="filter.type === 'multiSelect'" class="flex flex-col ">
+            <!-- Multi Select -->
+            <div v-else-if="filter.type === 'multiSelect'" class="flex flex-col">
               <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
                 {{ filter.label }}
               </label>
-              <div class="relative">
-                <button
-                  @click="toggleMultiSelect(filter.key)"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md text-left bg-white dark:bg-gray-800 dark:border-gray-600 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                >
-                  <span v-if="!getSelectedMultiOptions(filter.key).length" class="text-gray-400">
-                    {{ filter.placeholder || 'Select options' }}
-                  </span>
-                  <span v-else class="truncate">
-                   {{ getSelectedMultiOptions(filter.key).length }} selected
 
-                  </span>
-                  <svg
-                    class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
-                </button>
-                <div
-                  v-if="openMultiSelects.includes(filter.key)"
-                  class="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg dark:bg-gray-800 dark:border-gray-600 max-h-30 overflow-auto"
-                >
-                  <label
-                    v-for="option in filter.options"
-                    :key="option.value"
-                    class="flex items-center px-3 py-2 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      :checked="isMultiOptionSelected(filter.key, option.value)"
-                      @change="toggleMultiOption(filter.key, option.value, option.label)"
-                      class="mr-2 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <span class="text-sm text-gray-700 dark:text-gray-300">{{ option.label }}</span>
-                  </label>
-                </div>
-              </div>
+              <BaseSelect
+                :model-value="filters[filter.key]"
+                @update:model-value="(val) => updateFilter(filter.key, val)"
+                :options="filter.options"
+                multiple
+                :placeholder="filter.placeholder || 'Select options'"
+              />
             </div>
           </template>
         </div>
@@ -293,7 +254,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import SelectableInput from '../common/SelectableInput.vue'
-
+import BaseSelect from '../common/BaseSelect.vue'
 export interface FilterOption {
   value: string | number
   label: string

@@ -99,25 +99,32 @@
 
             <!-- Inventory & Customer -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <SelectableInput
-                label="Inventory"
+              <BaseSelect
+                label="Inventory *"
                 v-model="form.inventory_id"
-                :options="inventories"
-                required
-                :processing="form.processing"
-                :has-error="form.hasError('inventory') || form.hasError('inventory_id')"
-                :error-message="form.getError('inventory') || form.getError('inventory_id')"
-                @change="handleInventoryChange"
+                :options="inventoriesForSelect"
+                :placeholder="'Select Inventory'"
+                :multiple="false"
+                :disabled="form.processing"
+                @update:modelValue="handleInventoryChange"
               />
 
-              <SelectableInput
-                label="Customer"
+              <!-- Error Message -->
+              <p
+                v-if="form.hasError('inventory') || form.hasError('inventory_id')"
+                class="text-xs text-red-500 mt-1"
+              >
+                {{ form.getError('inventory') || form.getError('inventory_id') }}
+              </p>
+
+              <BaseSelect
+                label="Customer *"
                 v-model="form.customer_id"
-                :options="customers"
-                required
-                :processing="form.processing"
-                :has-error="form.hasError('customer') || form.hasError('customer_id')"
-                :error-message="form.getError('customer') || form.getError('customer_id')"
+                :options="customersForSelect"
+                :placeholder="'Select Customer'"
+                :multiple="false"
+                :disabled="form.processing"
+                @update:modelValue="(val) => (form.customer_id = val)"
               />
             </div>
 
@@ -589,6 +596,7 @@ import { ProductInventoryService } from '@/services/ProductInventoryService'
 import SelectableInput from '@/components/common/SelectableInput.vue'
 import BaseInput from '@/components/common/BaseInput.vue'
 import BaseButton from '../common/BaseButton.vue'
+import BaseSelect from '../common/BaseSelect.vue'
 const toast = useToast()
 
 interface Props {
@@ -690,6 +698,18 @@ const isSubmitDisabled = computed(() => {
     form.items.some((item) => item.quantity <= 0)
   )
 })
+const customersForSelect = computed(() => {
+  return (customers.value || []).map((c) => ({
+    label: c.name || 'Unknown', // safety default
+    value: c.id ?? null,
+  }))
+})
+const inventoriesForSelect = computed(() => {
+  return (inventories.value || []).map((inv) => ({
+    label: inv.inventory_name || 'Unknown', // never undefined
+    value: inv.id ?? null,
+  }))
+})
 
 // Check if any products are selected
 const hasSelectedProducts = computed(() => {
@@ -755,12 +775,8 @@ const removeItem = (index: number) => {
   }
 }
 
-// Handle inventory change with warning
-const handleInventoryChange = (event: Event) => {
-  const target = event.target as HTMLSelectElement
-  const newInventoryId = target.value ? Number(target.value) : null
-
-  // If no products selected, or inventory is being selected for first time, allow change
+const handleInventoryChange = (newInventoryId: number | null) => {
+  // If no products selected, or first selection
   if (!hasSelectedProducts.value || !previousInventoryId.value) {
     previousInventoryId.value = newInventoryId
     return
@@ -770,7 +786,7 @@ const handleInventoryChange = (event: Event) => {
   pendingInventoryId.value = newInventoryId
   showInventoryWarning.value = true
 
-  // Revert to previous value temporarily
+  // Revert temporarily
   form.inventory_id = previousInventoryId.value
 }
 
