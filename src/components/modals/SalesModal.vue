@@ -966,6 +966,9 @@ watch(
 )
 
 const handleSubmit = async (): Promise<void> => {
+  if (form.processing) {
+    return
+  }
   try {
     form.errors.clear()
     form.processing = true

@@ -87,7 +87,10 @@ const kpiData = ref({
   todaysSales: { value: 0, change: 0, previousValue: 0 },
   lowStockItems: { count: 0 },
   inventoryValue: { value: 0 },
-  pendingPayments: { amount: 0, invoiceCount: 0 }
+  pendingPayments: { amount: 0, invoiceCount: 0 },
+  netProfitOverall: { value: 0, revenue: 0, cogs: 0 },
+  netProfitCurrentYear: { value: 0, year: new Date().getFullYear(), change: 0, previousValue: 0 },
+  netProfitLastMonth: { value: 0, month: '' },
 })
 
 const salesTrendData = ref([])
@@ -118,7 +121,22 @@ const fetchDashboardData = async () => {
       pendingPayments: {
         amount: data.kpi_data.pendingPayments.amount || 0,
         invoiceCount: data.kpi_data.pendingPayments.invoiceCount || 0
-      }
+      },
+      netProfitOverall: {
+        value: data.kpi_data.netProfitOverall?.value || 0,
+        revenue: data.kpi_data.netProfitOverall?.revenue || 0,
+        cogs: data.kpi_data.netProfitOverall?.cogs || 0,
+      },
+      netProfitCurrentYear: {
+        value: data.kpi_data.netProfitCurrentYear?.value || 0,
+        year: data.kpi_data.netProfitCurrentYear?.year || new Date().getFullYear(),
+        change: data.kpi_data.netProfitCurrentYear?.change || 0,
+        previousValue: data.kpi_data.netProfitCurrentYear?.previousValue || 0,
+      },
+      netProfitLastMonth: {
+        value: data.kpi_data.netProfitLastMonth?.value || 0,
+        month: data.kpi_data.netProfitLastMonth?.month || '',
+      },
     }
 
     // Map sales trend data

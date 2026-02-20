@@ -18,6 +18,21 @@ export interface KPIData {
     amount: number
     invoiceCount: number
   }
+  netProfitOverall: {
+    value: number
+    revenue: number
+    cogs: number
+  }
+  netProfitCurrentYear: {
+    value: number
+    year: number
+    change: number
+    previousValue: number
+  }
+  netProfitLastMonth: {
+    value: number
+    month: string
+  }
 }
 
 export interface SalesTrendDataPoint {
