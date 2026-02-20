@@ -134,8 +134,7 @@ const columns: TableColumn[] = [
     render: (value: string) =>
       value && value.trim() !== ''
         ? value
-        : '<span class="text-gray-400 italic">N/A</span>',
-        render: (value: string) => (value ? value : '<span class="text-gray-400 italic">_</span>'),
+        : '<span class="text-gray-400 italic">N/A</span>'
   },
   {
     key: 'address',
