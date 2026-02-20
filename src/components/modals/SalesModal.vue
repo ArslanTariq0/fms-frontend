@@ -593,8 +593,6 @@ import { ProductCatalogService } from '@/services/ProductCatalogService.ts'
 import ItemTable from '@/components/common/ItemTable.vue'
 import BaseDateInput from '@/components/common/BaseDateInput.vue'
 import { ProductInventoryService } from '@/services/ProductInventoryService'
-import SelectableInput from '@/components/common/SelectableInput.vue'
-import BaseInput from '@/components/common/BaseInput.vue'
 import BaseButton from '../common/BaseButton.vue'
 import BaseSelect from '../common/BaseSelect.vue'
 const toast = useToast()
