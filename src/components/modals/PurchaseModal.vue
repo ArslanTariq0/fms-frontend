@@ -1,5 +1,6 @@
 <template>
   <div class="fixed inset-0 z-50 overflow-y-auto">
+
     <!-- Backdrop with animation -->
     <Transition
       enter-active-class="transition-opacity duration-300"
@@ -69,6 +70,20 @@
           <!-- Form Content - Scrollable -->
           <form v-else @submit.prevent="handleSubmit" class="flex-1 overflow-y-auto p-6 space-y-6">
             <!-- General Error Display -->
+            <div
+              v-if="isEdit && props.purchase?.is_consumed"
+              class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 flex items-start gap-3"
+            >
+              <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+              </svg>
+              <div>
+                <p class="text-sm font-semibold text-amber-800 dark:text-amber-200">Read-only — Stock Sold</p>
+                <p class="text-xs text-amber-700 dark:text-amber-300 mt-0.5">
+                  Items from this purchase have been used in sales. Edit is locked to preserve inventory integrity.
+                </p>
+              </div>
+            </div>
             <div
               v-if="form.errors.has('non_field_errors')"
               class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 flex items-start gap-3"
@@ -732,6 +747,7 @@ const remainingBalance = computed(() => {
 })
 
 const isSubmitDisabled = computed(() => {
+  if (isEdit.value && props.purchase?.is_consumed) return true
   return (
     !form.supplier ||
     !form.inventory ||

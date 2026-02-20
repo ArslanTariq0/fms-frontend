@@ -80,6 +80,7 @@ import { usePurchaseFilters } from '@/composables/usePurchaseFilters.ts'
 import { useRouter } from 'vue-router'
 import { formatDate } from '@/utils/form/util/date'
 import BaseButton from '../../components/common/BaseButton.vue'
+import type { TableColumn } from '@/types/api.ts'
 
 const router = useRouter()
 const currentFilters = ref<Record<string, any>>({})
@@ -149,13 +150,14 @@ const columns: TableColumn[] = [
   {
     key: 'supplier_name',
     label: 'Supplier',
-    width: 'w-3/12',
     render: (value: string, row: any) => {
-      if (!value && row.supplier) {
-        return row.supplier?.name || '-'
-      }
-      return value || '-'
-    },
+      const lockBadge = row.is_consumed
+        ? `<span class="ml-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">
+           🔒 Sold
+         </span>`
+        : ''
+      return `<span>${value || '-'}</span>${lockBadge}`
+    }
   },
   {
     key: 'inventory_name',
@@ -259,6 +261,11 @@ const baseActions = [
     icon: '✏️',
     variant: 'secondary',
     onClick: (row: Purchase) => openEditModal(row),
+    show: (row: Purchase) => true, // always show
+    disabled: (row: Purchase) => row.is_partially_consumed, // disable if consumed
+    tooltip: (row: Purchase) => row.is_partially_consumed
+      ? 'Cannot edit — stock from this purchase has been sold'
+      : 'Edit purchase',
   },
   {
     label: 'History',
