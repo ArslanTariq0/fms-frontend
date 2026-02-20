@@ -51,7 +51,8 @@ export class SalesService {
 
   static getInvoiceUrl(id: number): string {
     const baseUrl = import.meta.env.VITE_API_BASE_URL || ''
-    return `${baseUrl}/api/sales/${id}/invoice/`
+    const cleanBaseUrl = baseUrl.replace(/\/$/, '')
+    return `${cleanBaseUrl}/api/sales/${id}/invoice/`
   }
 
   static async downloadInvoice(id: number): Promise<void> {
