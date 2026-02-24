@@ -533,12 +533,12 @@ const tabs = computed(() => [
     activeClass: 'border-orange-500 text-orange-600 dark:text-orange-400',
     badgeActiveClass: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300',
   },
-  {
-    key: 'adjustment',
-    label: 'Stock Adjustment',
-    activeClass: 'border-yellow-500 text-yellow-600 dark:text-yellow-400',
-    badgeActiveClass: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300',
-  },
+  // {
+  //   key: 'adjustment',
+  //   label: 'Stock Adjustment',
+  //   activeClass: 'border-yellow-500 text-yellow-600 dark:text-yellow-400',
+  //   badgeActiveClass: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300',
+  // },
 ])
 
 // ── Payment ────────────────────────────────────────────────────────────────────

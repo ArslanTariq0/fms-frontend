@@ -243,11 +243,11 @@ const menuGroups = [
         icon: PurchaseIcon,
         path: '/purchases',
       },
-      {
-        name: 'Returns & Adjustments',
-        icon: ReturnsIcon,   // see icon snippet below
-        path: '/returns-adjustments',
-      },
+      // {
+      //   name: 'Returns & Adjustments',
+      //   icon: ReturnsIcon,   // see icon snippet below
+      //   path: '/returns-adjustments',
+      // },
     ],
   },
 ]
