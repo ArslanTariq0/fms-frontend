@@ -25,95 +25,83 @@
               :disabled="form.processing"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M6 18L18 6M6 6l12 12"
-                />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
         </div>
 
         <!-- Form -->
-        <form @submit.prevent="handleSubmit" class="p-4 sm:p-6 space-y-6">
+        <form @submit.prevent="handleSubmit" class="p-4 sm:p-6 space-y-5">
+
           <!-- Supplier Name -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Supplier Name *
-            </label>
-            <input
-              v-model="form.name"
-              type="text"
-              :disabled="form.processing"
-              :class="inputClasses('name')"
-            />
-            <p v-if="form.hasError('name')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('name') }}
-            </p>
-          </div>
+          <BaseInput
+            label="Supplier Name"
+            v-model="form.name"
+            placeholder="Enter supplier name"
+            required
+            :disabled="form.processing"
+            :error="form.getError('name')"
+          />
 
           <!-- Phone -->
-          <div>
-            <label class="block text-sm font-medium mb-1">Phone</label>
-            <input
-              v-model="form.phone"
-              type="text"
-              :disabled="form.processing"
-              :class="inputClasses('phone')"
-            />
-          </div>
+          <BaseInput
+            label="Phone"
+            v-model="form.phone"
+            placeholder="Enter phone number"
+            :disabled="form.processing"
+            :error="form.getError('phone')"
+          />
 
           <!-- Email -->
-          <div>
-            <label class="block text-sm font-medium mb-1">Email</label>
-            <input
-              v-model="form.email"
-              type="email"
-              :disabled="form.processing"
-              :class="inputClasses('email')"
-            />
-          </div>
+          <BaseInput
+            label="Email"
+            type="email"
+            v-model="form.email"
+            placeholder="Enter email address"
+            :disabled="form.processing"
+            :error="form.getError('email')"
+          />
 
           <!-- Address -->
-          <div>
-            <label class="block text-sm font-medium mb-1">Address</label>
-            <textarea
-              v-model="form.address"
-              rows="2"
-              :disabled="form.processing"
-              :class="inputClasses('address')"
-            ></textarea>
-          </div>
+          <BaseInput
+            label="Address"
+            type="textarea"
+            v-model="form.address"
+            placeholder="Enter address"
+            :rows="2"
+            :disabled="form.processing"
+            :error="form.getError('address')"
+          />
 
           <!-- Status -->
           <div v-if="isEdit" class="flex items-center gap-2">
             <input type="checkbox" v-model="form.is_active" :disabled="form.processing" />
-            <label class="text-sm">Active</label>
+            <label class="text-sm text-gray-700 dark:text-gray-300">Active</label>
           </div>
 
           <!-- Actions -->
           <div
             class="flex flex-col-reverse sm:flex-row sm:justify-between pt-5 border-t border-gray-200 dark:border-gray-700 mt-6 gap-3"
           >
-            <div class="flex gap-2 sm:gap-3">
-              <BaseButton variant="secondary" :disabled="form.processing" @click="$emit('close')">
-                Cancel
-              </BaseButton>
-            </div>
-
-            <div class="flex">
-              <BaseButton
-                type="submit"
-                variant="primary"
-                :loading="form.processing"
-                :disabled="form.processing"
-                fullWidth
-              >
-                {{ getButtonText() }}
-              </BaseButton>
-            </div>
+            <BaseButton
+              variant="secondary"
+              type="button"
+              :disabled="form.processing"
+              @click="$emit('close')"
+            >
+              Cancel
+            </BaseButton>
+            <BaseButton
+              type="submit"
+              variant="primary"
+              :loading="form.processing"
+              :disabled="form.processing"
+              fullWidth
+            >
+              {{ getButtonText() }}
+            </BaseButton>
           </div>
         </form>
       </div>
@@ -128,6 +116,8 @@ import Form from '@/utils/form'
 import { useToast } from '@/composables/useToast'
 import { SupplierService } from '@/services/SupplierManagmentService'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseInput from '@/components/common/BaseInput.vue'
+
 const toast = useToast()
 
 interface Props {
@@ -148,31 +138,23 @@ const form = reactive(
       phone: '',
       email: '',
       address: '',
-      is_active: true,
+      is_active: true
     },
     {
       resetOnSuccess: false,
       onSuccess: handleFormSuccess,
-      onFail: handleFormError,
-    },
-  ),
+      onFail: handleFormError
+    }
+  )
 )
 
 const isEdit = computed(() => props.isEdit || !!props.supplier)
-
-const inputClasses = (fieldName: string) => [
-  'w-full px-3 py-2 text-sm border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors',
-  form.hasError(fieldName)
-    ? 'border-red-500 focus:border-red-500 focus:ring-red-500/10 dark:border-red-600'
-    : 'border-gray-300 focus:border-blue-300 focus:ring-blue-500/10 dark:border-gray-600',
-]
 
 const getButtonText = (): string => {
   if (form.processing) return isEdit.value ? 'Updating...' : 'Creating...'
   return isEdit.value ? 'Update Supplier' : 'Create Supplier'
 }
 
-// Watch for edit / populate form
 watch(
   () => props.supplier,
   (supplier) => {
@@ -182,14 +164,13 @@ watch(
         phone: supplier.phone,
         email: supplier.email,
         address: supplier.address,
-        historicalPurchases: supplier.historicalPurchases,
-        is_active: supplier.is_active ?? true,
+        is_active: supplier.is_active ?? true
       })
     } else {
       form.reset()
     }
   },
-  { immediate: true },
+  { immediate: true }
 )
 
 const handleSubmit = async (): Promise<void> => {
@@ -202,7 +183,7 @@ const handleSubmit = async (): Promise<void> => {
       phone: form.phone,
       email: form.email,
       address: form.address,
-      is_active: form.is_active,
+      is_active: form.is_active
     }
 
     let result: Supplier
@@ -217,21 +198,16 @@ const handleSubmit = async (): Promise<void> => {
   } catch (error: any) {
     if (error.response?.data) {
       const errors = error.response.data
-
-      // 🔥 CASE 1: backend returned array
       if (Array.isArray(errors)) {
         toast.error(errors.join(', '))
         return
       }
-
-      // CASE 2: backend returned object
       form.errors.record(errors)
-
       if (errors.non_field_errors) {
         toast.error(
           Array.isArray(errors.non_field_errors)
             ? errors.non_field_errors.join(', ')
-            : errors.non_field_errors,
+            : errors.non_field_errors
         )
       }
     }
@@ -245,7 +221,7 @@ function handleFormSuccess(data: Supplier) {
   emit('close')
 }
 
-function handleFormError(error: any) {
+function handleFormError(_error: any) {
   toast.error('Failed to save Supplier. Please try again.')
 }
 </script>

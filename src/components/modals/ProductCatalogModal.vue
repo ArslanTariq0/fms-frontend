@@ -25,131 +25,82 @@
               :disabled="form.processing"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M6 18L18 6M6 6l12 12"
-                />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
         </div>
+
+        <!-- Non-field error banner -->
         <div
-          v-if="
-            form.errors.any() &&
-            !form.errors.has('product_name') &&
-            !form.errors.has('description') &&
-            !form.errors.has('type')
-          "
+          v-if="form.errors.any() && !form.errors.has('product_name') && !form.errors.has('product_category') && !form.errors.has('unit_of_measure')"
           class="mx-6 mt-4 p-3 text-sm text-red-700 bg-red-100 border border-red-300 rounded-lg dark:bg-red-900/20 dark:border-red-800 dark:text-red-300"
         >
           {{ form.getError('non_field_errors') || 'Please correct the errors below.' }}
         </div>
 
         <!-- Form -->
-        <form @submit.prevent="handleSubmit" class="p-4 sm:p-6 space-y-6">
-          <!-- Product name -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Product name *
-            </label>
-            <input
-              v-model="form.product_name"
-              type="text"
-              :disabled="form.processing"
-              :class="inputClasses('product_name')"
-            />
-            <p
-              v-if="form.hasError('product_name')"
-              class="mt-1 text-xs text-red-600 dark:text-red-400"
-            >
-              {{ form.getError('product_name') }}
-            </p>
-          </div>
+        <form @submit.prevent="handleSubmit" class="p-4 sm:p-6 space-y-5">
+
+          <!-- Product Name -->
+          <BaseInput
+            label="Product Name"
+            v-model="form.product_name"
+            placeholder="Enter product name"
+            required
+            :disabled="form.processing"
+            :error="form.getError('product_name')"
+          />
 
           <!-- Category -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Category *
-            </label>
-            <select
-              v-model="form.product_category"
-              :disabled="form.processing"
-              :class="inputClasses('product_category')"
-            >
-              <option value="">Select Category</option>
-              <option value="fertilizer">Fertilizer</option>
-              <option value="medicine">Medicine</option>
-              <option value="seeds">Seeds</option>
-            </select>
-            <p
-              v-if="form.hasError('product_category')"
-              class="mt-1 text-xs text-red-600 dark:text-red-400"
-            >
-              {{ form.getError('product_category') }}
-            </p>
-          </div>
+          <BaseSelect
+            label="Category"
+            v-model="form.product_category"
+            :options="categoryOptions"
+            placeholder="Select Category"
+            required
+            :error="form.getError('product_category')"
+          />
 
           <!-- Unit -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Unit *
-            </label>
-
-            <select
-              v-model="form.unit_of_measure"
-              :disabled="form.processing"
-              :class="inputClasses('unit_of_measure')"
-            >
-              <option value="" disabled>Select unit</option>
-              <option v-for="unit in units" :key="unit.value" :value="unit.value">
-                {{ unit.label }}
-              </option>
-            </select>
-
-            <p
-              v-if="form.hasError('unit_of_measure')"
-              class="mt-1 text-xs text-red-600 dark:text-red-400"
-            >
-              {{ form.getError('unit_of_measure') }}
-            </p>
-          </div>
+          <BaseSelect
+            label="Unit"
+            v-model="form.unit_of_measure"
+            :options="unitOptions"
+            placeholder="Select unit"
+            required
+            :error="form.getError('unit_of_measure')"
+          />
 
           <!-- Status -->
           <div v-if="isEdit" class="flex items-center gap-2">
             <input type="checkbox" v-model="form.is_active" :disabled="form.processing" />
-            <label class="text-sm">Active</label>
+            <label class="text-sm text-gray-700 dark:text-gray-300">Active</label>
           </div>
 
           <!-- Actions -->
-
           <div
             class="flex flex-col-reverse sm:flex-row sm:justify-between pt-5 border-t border-gray-200 dark:border-gray-700 mt-6 gap-3"
           >
-            <div class="flex gap-2 sm:gap-3">
-              <BaseButton
-                variant="secondary"
-                type="button"
-                :disabled="form.processing"
-                fullWidth
-                @click="$emit('close')"
-              >
-                Cancel
-              </BaseButton>
-            </div>
-
-            <div class="flex">
-              <BaseButton
-                variant="primary"
-                type="submit"
-                :loading="form.processing"
-                :disabled="form.processing"
-                fullWidth
-              >
-                {{ getButtonText() }}
-              </BaseButton>
-            </div>
+            <BaseButton
+              variant="secondary"
+              type="button"
+              :disabled="form.processing"
+              fullWidth
+              @click="$emit('close')"
+            >
+              Cancel
+            </BaseButton>
+            <BaseButton
+              variant="primary"
+              type="submit"
+              :loading="form.processing"
+              :disabled="form.processing"
+              fullWidth
+            >
+              {{ getButtonText() }}
+            </BaseButton>
           </div>
         </form>
       </div>
@@ -158,14 +109,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch, onMounted, computed } from 'vue'
+import { reactive, watch, computed, onMounted } from 'vue'
 import type { ProductCatalog } from '@/types/api'
 import Form from '@/utils/form'
 import api from '@/api'
 import { useToast } from '@/composables/useToast'
-import BaseButton from '../common/BaseButton.vue'
-
 import { ProductCatalogService } from '@/services/ProductCatalogService'
+import BaseButton from '../common/BaseButton.vue'
+import BaseInput from '../common/BaseInput.vue'
+import BaseSelect from '../common/BaseSelect.vue'
 
 const toast = useToast()
 
@@ -180,37 +132,14 @@ const emit = defineEmits<{
   save: [data: ProductCatalog]
 }>()
 
-const form = reactive(
-  new Form(
-    {
-      product_name: '', // Product product_name
-      product_category: '', // Category
-      unit_of_measure: '', // Unit
-      is_active: true, // Active by default
-    },
-    {
-      resetOnSuccess: false,
-      http: api,
-      onSuccess: handleFormSuccess,
-      onFail: handleFormError,
-    },
-  ),
-)
-
-const isEdit = computed(() => props.isEdit || !!props.productCatalog)
-
-const inputClasses = (fieldName: string) => [
-  'w-full px-3 py-2 text-sm border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors',
-  form.hasError(fieldName)
-    ? 'border-red-500 focus:border-red-500 focus:ring-red-500/10 dark:border-red-600'
-    : 'border-gray-300 focus:border-blue-300 focus:ring-blue-500/10 dark:border-gray-600',
+// ── Static option lists ──────────────────────────────────────────────────────
+const categoryOptions = [
+  { value: 'fertilizer', label: 'Fertilizer' },
+  { value: 'medicine', label: 'Medicine' },
+  { value: 'seeds', label: 'Seeds' }
 ]
 
-const getButtonText = (): string => {
-  if (form.processing) return isEdit.value ? 'Updating...' : 'Creating...'
-  return isEdit.value ? 'Update Product' : 'Create Product'
-}
-const units = [
+const unitOptions = [
   { value: 'gram', label: 'Gram' },
   { value: 'kg', label: 'Kg' },
   { value: 'halfkg', label: 'Half Kg' },
@@ -219,9 +148,36 @@ const units = [
   { value: 'liter', label: 'Liter' },
   { value: 'bag', label: 'Bag' },
   { value: 'bottle', label: 'Bottle' },
+  { value: 'kan', label: 'Kan' }
 ]
 
-// Watch for edit / populate form
+// ── Form ─────────────────────────────────────────────────────────────────────
+const form = reactive(
+  new Form(
+    {
+      product_name: '',
+      product_category: '',
+      unit_of_measure: '',
+      is_active: true,
+      quantity: 0
+    },
+    {
+      resetOnSuccess: false,
+      http: api,
+      onSuccess: handleFormSuccess,
+      onFail: handleFormError
+    }
+  )
+)
+
+const isEdit = computed(() => props.isEdit || !!props.productCatalog)
+
+const getButtonText = (): string => {
+  if (form.processing) return isEdit.value ? 'Updating...' : 'Creating...'
+  return isEdit.value ? 'Update Product' : 'Create Product'
+}
+
+// ── Populate on edit ─────────────────────────────────────────────────────────
 watch(
   () => props.productCatalog,
   (productCatalog) => {
@@ -230,35 +186,32 @@ watch(
         product_name: productCatalog.product_name || '',
         product_category: productCatalog.product_category || '',
         unit_of_measure: productCatalog.unit_of_measure || '',
-
         is_active: productCatalog.is_active ?? true,
-        quantity: 0, // Quantity is not populated on edit
+        quantity: 0
       })
     } else {
       form.reset()
       form.product_name = ''
       form.product_category = ''
       form.unit_of_measure = ''
-
       form.is_active = true
       form.quantity = 0
     }
   },
-  { immediate: true },
+  { immediate: true }
 )
 
+// ── Submit ───────────────────────────────────────────────────────────────────
 const handleSubmit = async (): Promise<void> => {
   try {
     form.errors.clear()
     form.processing = true
 
     const payload: any = {
-      product_name: form.product_name.trim(), // string hi rahe
-
+      product_name: form.product_name.trim(),
       product_category: form.product_category === '' ? null : form.product_category,
       unit_of_measure: form.unit_of_measure === '' ? null : form.unit_of_measure,
-
-      is_active: form.is_active,
+      is_active: form.is_active
     }
 
     if (!isEdit.value) {
@@ -277,21 +230,16 @@ const handleSubmit = async (): Promise<void> => {
   } catch (error: any) {
     if (error.response?.data) {
       const errors = error.response.data
-
-      // 🔥 CASE 1: backend returned array
       if (Array.isArray(errors)) {
         toast.error(errors.join(', '))
         return
       }
-
-      // CASE 2: backend returned object
       form.errors.record(errors)
-
       if (errors.non_field_errors) {
         toast.error(
           Array.isArray(errors.non_field_errors)
             ? errors.non_field_errors.join(', ')
-            : errors.non_field_errors,
+            : errors.non_field_errors
         )
       }
     }
@@ -305,26 +253,19 @@ function handleFormSuccess(data: ProductCatalog) {
   emit('close')
 }
 
-function handleFormError(error: any) {
-  const errorMessage = 'Failed to save Product. Please try again.'
-  toast.error(errorMessage)
+function handleFormError(_error: any) {
+  toast.error('Failed to save Product. Please try again.')
 }
 
-onMounted(() => {})
+onMounted(() => {
+})
 </script>
+
 <style>
 @media (min-width: 1024px) {
   #container {
     position: relative;
     right: -112px;
   }
-}
-.relative {
-  position: relative;
-}
-input[type='time']::-webkit-calendar-picker-indicator {
-  opacity: 1 !important;
-  display: block !important;
-  cursor: pointer;
 }
 </style>

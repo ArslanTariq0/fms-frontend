@@ -1,7 +1,7 @@
 <template>
   <div class="fixed inset-0 z-50 overflow-y-auto">
 
-    <!-- Backdrop with animation -->
+    <!-- Backdrop -->
     <Transition
       enter-active-class="transition-opacity duration-300"
       enter-from-class="opacity-0"
@@ -10,14 +10,11 @@
       leave-from-class="opacity-100"
       leave-to-class="opacity-0"
     >
-      <div
-        v-if="show"
-        class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm"
-        @click="handleClose"
-      ></div>
+      <div v-if="show" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm"
+           @click="handleClose"></div>
     </Transition>
 
-    <!-- Modal container with animation -->
+    <!-- Modal -->
     <div class="flex min-h-full items-center justify-center p-4 sm:p-6">
       <Transition
         enter-active-class="transition-all duration-300 ease-out"
@@ -33,8 +30,7 @@
         >
           <!-- Header -->
           <div
-            class="sticky top-0 z-10 bg-white dark:bg-gray-800 px-6 py-4 border-b dark:border-gray-700 rounded-t-lg flex justify-between items-center"
-          >
+            class="sticky top-0 z-10 bg-white dark:bg-gray-800 px-6 py-4 border-b dark:border-gray-700 rounded-t-lg flex justify-between items-center">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
               {{ isEdit ? 'Edit Purchase' : 'Create Purchase' }}
             </h3>
@@ -44,68 +40,61 @@
               :disabled="form.processing"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M6 18L18 6M6 6l12 12"
-                />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
 
-          <!-- Loading State -->
+          <!-- Loading -->
           <div
             v-if="loading.inventories || loading.suppliers || loading.products"
             class="flex-1 flex items-center justify-center p-12"
           >
             <div class="text-center">
               <div
-                class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"
-              ></div>
+                class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
               <p class="text-gray-600 dark:text-gray-400">Loading data...</p>
             </div>
           </div>
 
-          <!-- Form Content - Scrollable -->
+          <!-- Form -->
           <form v-else @submit.prevent="handleSubmit" class="flex-1 overflow-y-auto p-6 space-y-6">
-            <!-- General Error Display -->
+
+            <!-- Consumed warning -->
             <div
               v-if="isEdit && props.purchase?.is_consumed"
               class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 flex items-start gap-3"
             >
-              <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+              <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="currentColor"
+                   viewBox="0 0 20 20">
+                <path fill-rule="evenodd"
+                      d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                      clip-rule="evenodd" />
               </svg>
               <div>
-                <p class="text-sm font-semibold text-amber-800 dark:text-amber-200">Read-only — Stock Sold</p>
+                <p class="text-sm font-semibold text-amber-800 dark:text-amber-200">Read-only —
+                  Stock Sold</p>
                 <p class="text-xs text-amber-700 dark:text-amber-300 mt-0.5">
-                  Items from this purchase have been used in sales. Edit is locked to preserve inventory integrity.
+                  Items from this purchase have been used in sales. Edit is locked to preserve
+                  inventory integrity.
                 </p>
               </div>
             </div>
+
+            <!-- Non-field error -->
             <div
               v-if="form.errors.has('non_field_errors')"
               class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 flex items-start gap-3"
             >
-              <svg
-                class="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
+              <svg class="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" fill="none"
+                   stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <div class="flex-1">
-                <p class="text-sm font-medium text-red-800 dark:text-red-200">
-                  {{ form.getError('non_field_errors') }}
-                </p>
-              </div>
+              <p class="text-sm font-medium text-red-800 dark:text-red-200">
+                {{ form.getError('non_field_errors') }}
+              </p>
             </div>
 
             <!-- Supplier & Inventory -->
@@ -118,7 +107,6 @@
                 required
                 :loading="form.processing"
               />
-
               <SelectableInput
                 label="Inventory"
                 v-model="form.inventory"
@@ -129,14 +117,10 @@
               />
             </div>
 
-            <!-- Items Table Section -->
+            <!-- Items section -->
             <div
-              :class="[
-                'transition-all duration-300',
-                isFormLocked ? 'opacity-50 pointer-events-none' : 'opacity-100',
-              ]"
-            >
-              <!-- Items Table -->
+              :class="['transition-all duration-300', isFormLocked ? 'opacity-50 pointer-events-none' : 'opacity-100']">
+
               <ItemTable
                 title="Purchase Items"
                 :items="form.items"
@@ -148,58 +132,33 @@
                 @product-change="onProductSelect"
               >
                 <template #icon>
-                  <svg
-                    class="w-6 h-6 text-blue-600 dark:text-blue-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
-                    />
+                  <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none"
+                       stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                   </svg>
                 </template>
               </ItemTable>
 
-              <!-- Items Error -->
-              <p
-                v-if="form.hasError('items')"
-                class="mt-2 text-xs text-red-600 dark:text-red-400 flex items-center gap-1"
-              >
+              <p v-if="form.hasError('items')"
+                 class="mt-2 text-xs text-red-600 dark:text-red-400 flex items-center gap-1">
                 <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                  <path
-                    fill-rule="evenodd"
-                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                    clip-rule="evenodd"
-                  />
+                  <path fill-rule="evenodd"
+                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                        clip-rule="evenodd" />
                 </svg>
                 {{ form.getError('items') }}
               </p>
 
               <!-- Invoice Number -->
-              <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Invoice Number
-                </label>
-                <input
-                  type="text"
+              <div class="mt-5">
+                <BaseInput
+                  label="Invoice Number"
                   v-model="form.invoice_number"
-                  :class="[
-                    inputClasses('invoice_number'),
-                    form.hasError('invoice_number') ? 'ring-2 ring-red-500 border-red-500' : '',
-                  ]"
                   placeholder="Enter invoice number"
                   :disabled="form.processing"
+                  :error="form.getError('invoice_number')"
                 />
-                <p
-                  v-if="form.hasError('invoice_number')"
-                  class="mt-1 text-xs text-red-600 dark:text-red-400"
-                >
-                  {{ form.getError('invoice_number') }}
-                </p>
               </div>
 
               <!-- Purchase Date & Discount -->
@@ -207,101 +166,38 @@
                 <!-- Purchase Date -->
                 <div>
                   <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Purchase Date
-                    <span class="text-red-500">*</span>
+                    Purchase Date <span class="text-red-500">*</span>
                   </label>
                   <BaseDateInput
                     v-model="form.purchase_date"
                     :disabled="form.processing"
-                    :class="[
-                      inputClasses('purchase_date'),
-                      form.hasError('purchase_date') ? 'ring-2 ring-red-500 border-red-500' : '',
-                    ]"
+                    :error="form.getError('purchase_date')"
                   />
-                  <p
-                    v-if="form.hasError('purchase_date')"
-                    class="mt-1 text-xs text-red-600 dark:text-red-400 flex items-center gap-1"
-                  >
-                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                      <path
-                        fill-rule="evenodd"
-                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                        clip-rule="evenodd"
-                      />
-                    </svg>
-                    {{ form.getError('purchase_date') }}
-                  </p>
                 </div>
 
                 <!-- Discount -->
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Discount (Rs.)
-                  </label>
-                  <input
-                    type="number"
-                    v-model.number="form.discount"
-                    :class="[
-                      inputClasses('discount'),
-                      form.hasError('discount') ? 'ring-2 ring-red-500 border-red-500' : '',
-                    ]"
-                    placeholder="0.00"
-                    min="0"
-                    step="0.01"
-                    :disabled="form.processing"
-                  />
-                  <p
-                    v-if="form.hasError('discount')"
-                    class="mt-1 text-xs text-red-600 dark:text-red-400 flex items-center gap-1"
-                  >
-                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                      <path
-                        fill-rule="evenodd"
-                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                        clip-rule="evenodd"
-                      />
-                    </svg>
-                    {{ form.getError('discount') }}
-                  </p>
-                </div>
+                <BaseInput
+                  label="Discount (Rs.)"
+                  type="number"
+                  v-model="form.discount"
+                  placeholder="0.00"
+                  :min="0"
+                  step="0.01"
+                  :disabled="form.processing"
+                  :error="form.getError('discount')"
+                />
               </div>
 
-              <!-- Payment Status & Method -->
+              <!-- Payment Status & Method (create only) -->
               <div v-if="!isEdit" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                <!-- Payment Status -->
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Payment Status
-                    <span class="text-red-500">*</span>
-                  </label>
-                  <select
-                    v-model="form.payment_status"
-                    :class="[
-                      inputClasses('payment_status'),
-                      form.hasError('payment_status') ? 'ring-2 ring-red-500 border-red-500' : '',
-                    ]"
-                    :disabled="form.processing"
-                  >
-                    <option value="FULL">Full Payment</option>
-                    <option value="PARTIAL">Partial Payment</option>
-                    <option value="PENDING">Pending</option>
-                  </select>
-                  <p
-                    v-if="form.hasError('payment_status')"
-                    class="mt-1 text-xs text-red-600 dark:text-red-400 flex items-center gap-1"
-                  >
-                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                      <path
-                        fill-rule="evenodd"
-                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                        clip-rule="evenodd"
-                      />
-                    </svg>
-                    {{ form.getError('payment_status') }}
-                  </p>
-                </div>
+                <BaseSelect
+                  label="Payment Status"
+                  v-model="form.payment_status"
+                  :options="paymentStatusOptions"
+                  required
+                  :error="form.getError('payment_status')"
+                />
 
-                <!-- Payment Method -->
                 <Transition
                   enter-active-class="transition-all duration-300 ease-out"
                   enter-from-class="opacity-0 -translate-x-4"
@@ -310,42 +206,17 @@
                   leave-from-class="opacity-100 translate-x-0"
                   leave-to-class="opacity-0 -translate-x-4"
                 >
-                  <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      Payment Method
-                      <span class="text-red-500">*</span>
-                    </label>
-                    <select
-                      v-model="form.payment_method"
-                      :class="[
-                        inputClasses('payment_method'),
-                        form.hasError('payment_method') ? 'ring-2 ring-red-500 border-red-500' : '',
-                      ]"
-                      :disabled="form.processing"
-                    >
-                      <option value="CASH">Cash</option>
-                      <option value="CARD">Card</option>
-                      <option value="CHEQUE">Cheque</option>
-                      <option value="OTHER">Other</option>
-                    </select>
-                    <p
-                      v-if="form.hasError('payment_method')"
-                      class="mt-1 text-xs text-red-600 dark:text-red-400 flex items-center gap-1"
-                    >
-                      <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                        <path
-                          fill-rule="evenodd"
-                          d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                          clip-rule="evenodd"
-                        />
-                      </svg>
-                      {{ form.getError('payment_method') }}
-                    </p>
-                  </div>
+                  <BaseSelect
+                    label="Payment Method"
+                    v-model="form.payment_method"
+                    :options="paymentMethodOptions"
+                    required
+                    :error="form.getError('payment_method')"
+                  />
                 </Transition>
               </div>
 
-              <!-- Amount Paid Section (Animated) -->
+              <!-- Amount Paid (animated) -->
               <Transition
                 enter-active-class="transition-all duration-300 ease-out"
                 enter-from-class="opacity-0 scale-95 -translate-y-2"
@@ -359,27 +230,16 @@
                     <!-- Paid Amount -->
                     <div>
                       <label
-                        class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                      >
-                        Paid Amount
-                        <span class="text-red-500">*</span>
+                        class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        Paid Amount <span class="text-red-500">*</span>
                       </label>
                       <div class="relative">
                         <span
-                          class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-sm"
-                        >
-                          Rs
-                        </span>
+                          class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-sm">Rs</span>
                         <input
                           type="number"
                           v-model.number="form.amount_paid"
-                          :class="[
-                            'pl-10',
-                            inputClasses('amount_paid'),
-                            form.hasError('amount_paid')
-                              ? 'ring-2 ring-red-500 border-red-500'
-                              : '',
-                          ]"
+                          class="w-full pl-10 pr-3 py-2 text-sm border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors border-gray-300"
                           placeholder="0.00"
                           min="0"
                           step="0.01"
@@ -387,35 +247,16 @@
                           :disabled="form.processing"
                         />
                       </div>
-                      <p
-                        v-if="form.hasError('amount_paid')"
-                        class="mt-1 text-xs text-red-600 dark:text-red-400 flex items-center gap-1"
-                      >
-                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                          <path
-                            fill-rule="evenodd"
-                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                            clip-rule="evenodd"
-                          />
-                        </svg>
+                      <p v-if="form.hasError('amount_paid')"
+                         class="mt-1 text-xs text-red-600 dark:text-red-400">
                         {{ form.getError('amount_paid') }}
                       </p>
-                      <p
-                        v-else
-                        class="mt-1 text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"
-                      >
-                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                          <path
-                            fill-rule="evenodd"
-                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                            clip-rule="evenodd"
-                          />
-                        </svg>
+                      <p v-else class="mt-1 text-xs text-gray-500 dark:text-gray-400">
                         Maximum: Rs {{ formatCurrency(totalAmount) }}
                       </p>
                     </div>
 
-                    <!-- Remaining Amount (Only for PARTIAL) -->
+                    <!-- Remaining (PARTIAL only) -->
                     <Transition
                       enter-active-class="transition-all duration-300 ease-out"
                       enter-from-class="opacity-0 translate-x-4"
@@ -426,24 +267,11 @@
                     >
                       <div v-if="form.payment_status === 'PARTIAL'" class="flex items-end mb-4">
                         <div
-                          class="w-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-4 py-2.5"
-                        >
+                          class="w-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-4 py-2.5">
                           <div class="flex justify-between items-center">
+                            <span class="text-sm font-medium text-amber-700 dark:text-amber-300">Remaining:</span>
                             <span
-                              class="text-sm font-medium text-amber-700 dark:text-amber-300 flex items-center gap-1"
-                            >
-                              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                                <path
-                                  fill-rule="evenodd"
-                                  d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                                  clip-rule="evenodd"
-                                />
-                              </svg>
-                              Remaining:
-                            </span>
-                            <span
-                              class="text-base font-bold text-amber-700 dark:text-amber-300 tabular-nums"
-                            >
+                              class="text-base font-bold text-amber-700 dark:text-amber-300 tabular-nums">
                               Rs {{ formatCurrency(remainingBalance) }}
                             </span>
                           </div>
@@ -454,9 +282,7 @@
                 </div>
               </Transition>
 
-              <!-- ============================================ -->
-              <!-- ATTACHMENTS SECTION (NEW)                    -->
-              <!-- ============================================ -->
+              <!-- Attachments -->
               <div class="border-t dark:border-gray-700 pt-6 mt-6">
                 <div class="mb-4">
                   <label
@@ -471,12 +297,9 @@
                       class="text-xs font-normal text-gray-400 dark:text-gray-500">(Optional)</span>
                   </label>
 
-                  <!-- Drop Zone -->
                   <div
                     class="relative border-2 border-dashed rounded-lg transition-all duration-200 cursor-pointer"
-                    :class="isDragging
-                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/10'
-                      : 'border-gray-300 dark:border-gray-600 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-gray-50 dark:hover:bg-gray-700/20'"
+                    :class="isDragging ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/10' : 'border-gray-300 dark:border-gray-600 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-gray-50 dark:hover:bg-gray-700/20'"
                     @click="fileInputRef?.click()"
                     @dragover.prevent="isDragging = true"
                     @dragleave.prevent="isDragging = false"
@@ -504,13 +327,11 @@
                       <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
                         Drop files here or <span class="text-blue-600 dark:text-blue-400">click to browse</span>
                       </p>
-                      <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">
-                        Images, PDF, Word, Excel — max 10MB each
-                      </p>
+                      <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Images, PDF, Word,
+                        Excel — max 10MB each</p>
                     </div>
                   </div>
 
-                  <!-- Error Display -->
                   <p v-if="attachmentError"
                      class="mt-2 text-xs text-red-600 dark:text-red-400 flex items-center gap-1">
                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
@@ -522,18 +343,14 @@
                   </p>
                 </div>
 
-                <!-- Preview Selected Files -->
+                <!-- File list -->
                 <div v-if="selectedFiles.length" class="space-y-2">
                   <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-medium text-gray-600 dark:text-gray-400">
-                      Selected Files ({{ selectedFiles.length }})
-                    </span>
-                    <button
-                      type="button"
-                      @click="clearAllFiles"
-                      class="text-xs text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 font-medium"
-                      :disabled="form.processing"
-                    >
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Selected Files ({{ selectedFiles.length
+                      }})</span>
+                    <button type="button" @click="clearAllFiles"
+                            class="text-xs text-red-600 hover:text-red-700 dark:text-red-400 font-medium"
+                            :disabled="form.processing">
                       Clear All
                     </button>
                   </div>
@@ -542,31 +359,26 @@
                     :key="index"
                     class="flex items-center gap-3 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2"
                   >
-                    <div class="flex-shrink-0">
-                      <svg v-if="isImageFile(file)" class="w-5 h-5 text-blue-500"
-                           fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd"
-                              d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"
-                              clip-rule="evenodd" />
-                      </svg>
-                      <svg v-else class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor"
-                           viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                      </svg>
-                    </div>
+                    <svg v-if="isImageFile(file)" class="w-5 h-5 text-blue-500 flex-shrink-0"
+                         fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd"
+                            d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    <svg v-else class="w-5 h-5 text-gray-400 flex-shrink-0" fill="none"
+                         stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
                     <div class="flex-1 min-w-0">
                       <p class="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">
                         {{ file.name }}</p>
                       <p class="text-xs text-gray-500 dark:text-gray-400">
                         {{ formatFileSize(file.size) }}</p>
                     </div>
-                    <button
-                      type="button"
-                      @click="removeFile(index)"
-                      class="flex-shrink-0 p-1 rounded text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                      :disabled="form.processing"
-                    >
+                    <button type="button" @click="removeFile(index)"
+                            class="flex-shrink-0 p-1 rounded text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                            :disabled="form.processing">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M6 18L18 6M6 6l12 12" />
@@ -575,57 +387,33 @@
                   </div>
                 </div>
               </div>
-              <!-- ============================================ -->
 
-              <!-- Summary Section -->
+              <!-- Summary -->
               <div class="border-t dark:border-gray-700 pt-4 mt-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <!-- Subtotal -->
                   <div
-                    class="flex justify-between items-center py-2 px-4 bg-gray-50 dark:bg-gray-900 rounded-lg"
-                  >
-                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300"
-                    >Subtotal:</span
-                    >
-                    <span class="text-base font-semibold text-gray-900 dark:text-white tabular-nums"
-                    >Rs {{ formatCurrency(subtotal) }}</span
-                    >
+                    class="flex justify-between items-center py-2 px-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                    <span
+                      class="text-sm font-medium text-gray-700 dark:text-gray-300">Subtotal:</span>
+                    <span
+                      class="text-base font-semibold text-gray-900 dark:text-white tabular-nums">Rs {{ formatCurrency(subtotal)
+                      }}</span>
                   </div>
-
-                  <!-- Total -->
                   <div
-                    class="flex justify-between items-center py-2 px-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border-2 border-blue-200 dark:border-blue-800"
-                  >
+                    class="flex justify-between items-center py-2 px-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border-2 border-blue-200 dark:border-blue-800">
                     <span class="text-sm font-bold text-blue-700 dark:text-blue-300">Total:</span>
-                    <span class="text-lg font-bold text-blue-700 dark:text-blue-300 tabular-nums"
-                    >Rs {{ formatCurrency(totalAmount) }}</span
-                    >
+                    <span class="text-lg font-bold text-blue-700 dark:text-blue-300 tabular-nums">Rs {{ formatCurrency(totalAmount)
+                      }}</span>
                   </div>
                 </div>
               </div>
             </div>
-
-            <p
-              v-if="form.hasError('non_field_error')"
-              class="mt-1 text-xs text-red-600 dark:text-red-400 flex items-center gap-1"
-            >
-              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fill-rule="evenodd"
-                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-              {{ form.getError('non_field_error') }}
-            </p>
           </form>
 
-          <!-- Footer Actions -->
+          <!-- Footer -->
           <div
-            class="sticky bottom-0 bg-white dark:bg-gray-800 px-6 py-4 border-t dark:border-gray-700 rounded-b-lg flex flex-col-reverse sm:flex-row sm:justify-between gap-3"
-          >
-            <BaseButton variant="outline" @click="handleClose" :disabled="form.processing">
-              Cancel
+            class="sticky bottom-0 bg-white dark:bg-gray-800 px-6 py-4 border-t dark:border-gray-700 rounded-b-lg flex flex-col-reverse sm:flex-row sm:justify-between gap-3">
+            <BaseButton variant="outline" @click="handleClose" :disabled="form.processing">Cancel
             </BaseButton>
             <BaseButton
               type="submit"
@@ -655,6 +443,8 @@ import { SupplierService } from '@/services/SupplierManagmentService'
 import { InventoryLedgerService } from '@/services/InventoryLedgerService'
 import { ProductCatalogService } from '@/services/ProductCatalogService'
 import BaseDateInput from '../common/BaseDateInput.vue'
+import BaseInput from '../common/BaseInput.vue'
+import BaseSelect from '../common/BaseSelect.vue'
 import ItemTable from '../common/ItemTable.vue'
 import SelectableInput from '../common/SelectableInput.vue'
 import BaseButton from '../common/BaseButton.vue'
@@ -672,26 +462,33 @@ const emit = defineEmits<{
   save: [data: Purchase]
 }>()
 
-// Animation control
-const show = ref(false)
+// ── Static option lists ──────────────────────────────────────────────────────
+const paymentStatusOptions = [
+  { value: 'FULL', label: 'Full Payment' },
+  { value: 'PARTIAL', label: 'Partial Payment' },
+  { value: 'PENDING', label: 'Pending' }
+]
 
-// State
+const paymentMethodOptions = [
+  { value: 'CASH', label: 'Cash' },
+  { value: 'CARD', label: 'Card' },
+  { value: 'CHEQUE', label: 'Cheque' },
+  { value: 'OTHER', label: 'Other' }
+]
+
+// ── State ────────────────────────────────────────────────────────────────────
+const show = ref(false)
 const suppliers = ref<Supplier[]>([])
 const inventories = ref<Inventory[]>([])
 const products = ref<ProductCatalog[]>([])
-const loading = ref({
-  suppliers: false,
-  inventories: false,
-  products: false
-})
+const loading = ref({ suppliers: false, inventories: false, products: false })
 
-// Attachments state
 const selectedFiles = ref<File[]>([])
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const isDragging = ref(false)
 const attachmentError = ref('')
 
-// Form
+// ── Form ─────────────────────────────────────────────────────────────────────
 const form = reactive(
   new Form(
     {
@@ -699,52 +496,38 @@ const form = reactive(
       inventory: null,
       purchase_date: new Date().toISOString().split('T')[0],
       invoice_number: '',
-      items: [
-        {
-          product: null,
-          quantity: 1,
-          price: 0
-        }
-      ],
+      items: [{ product: null, quantity: 1, price: 0 }],
       discount: 0,
       payment_method: 'CASH',
       payment_status: 'FULL',
       amount_paid: 0
     },
-    {
-      resetOnSuccess: false,
-      http: api
-    }
+    { resetOnSuccess: false, http: api }
   )
 )
 
 const isEdit = computed(() => props.isEdit || !!props.purchase)
 
-const inputClasses = (fieldName: string) => [
-  'w-full px-3 py-2 text-sm border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors',
-  form.hasError(fieldName)
-    ? 'border-red-500 focus:border-red-500 focus:ring-red-500/10 dark:border-red-600'
-    : 'border-gray-300 focus:border-blue-300 focus:ring-blue-500/10 dark:border-gray-600'
-]
-
-// Computed
-const itemTotal = (item: any) => {
-  return (item.quantity || 0) * (item.price || 0)
-}
-
-const subtotal = computed(() => {
-  return form.items.reduce((sum, item) => sum + itemTotal(item), 0)
-})
+// ── Computed ─────────────────────────────────────────────────────────────────
+const subtotal = computed(() =>
+  form.items.reduce((sum, item) => sum + (item.quantity || 0) * (item.price || 0), 0)
+)
 
 const totalAmount = computed(() => {
-  const discount = parseFloat(form.discount.toString()) || 0
+  const discount = parseFloat(form.discount?.toString()) || 0
   return Math.max(0, subtotal.value - discount)
 })
 
 const remainingBalance = computed(() => {
-  const paid = parseFloat(form.amount_paid.toString()) || 0
+  const paid = parseFloat(form.amount_paid?.toString()) || 0
   return Math.max(0, totalAmount.value - paid)
 })
+
+const showAmountPaidField = computed(() =>
+  form.payment_status === 'PARTIAL' || form.payment_status === 'PENDING'
+)
+
+const isFormLocked = computed(() => !(Boolean(form.supplier) && Boolean(form.inventory)))
 
 const isSubmitDisabled = computed(() => {
   if (isEdit.value && props.purchase?.is_consumed) return true
@@ -754,73 +537,42 @@ const isSubmitDisabled = computed(() => {
     !form.purchase_date ||
     form.items.every((item) => !item.product) ||
     form.items.some((item) => item.quantity <= 0) ||
-    form.processing  // Add this to prevent double submission
+    form.processing
   )
 })
 
-const showAmountPaidField = computed(() => {
-  return form.payment_status === 'PARTIAL' || form.payment_status === 'PENDING'
-})
+// ── Helpers ───────────────────────────────────────────────────────────────────
+const formatCurrency = (amount: number) =>
+  amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
 
-const isFormLocked = computed(() => {
-  return !(Boolean(form.supplier) && Boolean(form.inventory))
-})
-
-// Methods
-const formatCurrency = (amount: number) => {
-  return amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
-}
-
-const addItem = () => {
-  form.items.push({
-    product: null,
-    quantity: 1,
-    price: 0
-  })
-}
-
-const onProductSelect = (item: any) => {
-  const selected = products.value.find((p) => p.id === Number(item.product))
-  if (selected) {
-    // Optionally pre-fill price if available in product catalog
-    // item.price = selected.price || 0
-  }
-}
-
-const removeItem = (index: number) => {
-  if (form.items.length > 1) {
-    form.items.splice(index, 1)
-  }
-}
-
-// Attachment methods
-const isImageFile = (file: File) => {
-  return file.type.startsWith('image/')
-}
-
+const isImageFile = (file: File) => file.type.startsWith('image/')
 const formatFileSize = (bytes: number) => {
   if (bytes === 0) return '0 Bytes'
-  const k = 1024
-  const sizes = ['Bytes', 'KB', 'MB', 'GB']
+  const k = 1024, sizes = ['Bytes', 'KB', 'MB', 'GB']
   const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i]
+  return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i]
 }
 
+// ── Items ─────────────────────────────────────────────────────────────────────
+const addItem = () => form.items.push({ product: null, quantity: 1, price: 0 })
+const removeItem = (index: number) => {
+  if (form.items.length > 1) form.items.splice(index, 1)
+}
+const onProductSelect = (_item: any) => {
+}
+
+// ── Attachments ───────────────────────────────────────────────────────────────
 const handleFileChange = (e: Event) => {
   const input = e.target as HTMLInputElement
   if (!input.files) return
-
   attachmentError.value = ''
   const newFiles = Array.from(input.files)
-
-  // Validate file sizes
-  const oversizedFiles = newFiles.filter(f => f.size > 10 * 1024 * 1024)
-  if (oversizedFiles.length > 0) {
-    attachmentError.value = `${oversizedFiles[0].name} exceeds 10MB limit`
+  const oversize = newFiles.filter((f) => f.size > 10 * 1024 * 1024)
+  if (oversize.length) {
+    attachmentError.value = `${oversize[0].name} exceeds 10MB limit`
     input.value = ''
     return
   }
-
   selectedFiles.value = [...selectedFiles.value, ...newFiles]
   input.value = ''
 }
@@ -829,17 +581,13 @@ const handleDrop = (e: DragEvent) => {
   isDragging.value = false
   const files = e.dataTransfer?.files
   if (!files) return
-
   attachmentError.value = ''
   const newFiles = Array.from(files)
-
-  // Validate file sizes
-  const oversizedFiles = newFiles.filter(f => f.size > 10 * 1024 * 1024)
-  if (oversizedFiles.length > 0) {
-    attachmentError.value = `${oversizedFiles[0].name} exceeds 10MB limit`
+  const oversize = newFiles.filter((f) => f.size > 10 * 1024 * 1024)
+  if (oversize.length) {
+    attachmentError.value = `${oversize[0].name} exceeds 10MB limit`
     return
   }
-
   selectedFiles.value = [...selectedFiles.value, ...newFiles]
 }
 
@@ -847,7 +595,6 @@ const removeFile = (index: number) => {
   selectedFiles.value.splice(index, 1)
   attachmentError.value = ''
 }
-
 const clearAllFiles = () => {
   selectedFiles.value = []
   attachmentError.value = ''
@@ -856,22 +603,16 @@ const clearAllFiles = () => {
 const handleClose = () => {
   if (form.processing) return
   show.value = false
-  setTimeout(() => {
-    emit('close')
-  }, 200)
+  setTimeout(() => emit('close'), 200)
 }
 
-// Fetch data functions
+// ── Data fetch ────────────────────────────────────────────────────────────────
 const fetchSuppliers = async () => {
   try {
     loading.value.suppliers = true
-    const response = await SupplierService.getAll({
-      page_size: 100,
-      ordering: 'name'
-    })
-    suppliers.value = response.results || []
-  } catch (error) {
-    console.error('Error fetching suppliers:', error)
+    const res = await SupplierService.getAll({ page_size: 100, ordering: 'name' })
+    suppliers.value = res.results || []
+  } catch {
     toast.error('Failed to load suppliers')
   } finally {
     loading.value.suppliers = false
@@ -881,13 +622,9 @@ const fetchSuppliers = async () => {
 const fetchInventories = async () => {
   try {
     loading.value.inventories = true
-    const response = await InventoryLedgerService.getAll({
-      page_size: 100,
-      ordering: 'inventory_name'
-    })
-    inventories.value = response.results || []
-  } catch (error) {
-    console.error('Error fetching inventories:', error)
+    const res = await InventoryLedgerService.getAll({ page_size: 100, ordering: 'inventory_name' })
+    inventories.value = res.results || []
+  } catch {
     toast.error('Failed to load inventories')
   } finally {
     loading.value.inventories = false
@@ -897,39 +634,25 @@ const fetchInventories = async () => {
 const fetchProducts = async () => {
   try {
     loading.value.products = true
-    const response = await ProductCatalogService.getAll({
-      page_size: 100,
-      ordering: 'product_name'
-    })
-    products.value = response.results || []
-  } catch (error) {
-    console.error('Error fetching products:', error)
+    const res = await ProductCatalogService.getAll({ page_size: 100, ordering: 'product_name' })
+    products.value = res.results || []
+  } catch {
     toast.error('Failed to load products')
   } finally {
     loading.value.products = false
   }
 }
 
-// Watch payment status to auto-set amount paid
-watch(
-  () => form.payment_status,
-  (status) => {
-    if (status === 'FULL') {
-      form.amount_paid = totalAmount.value
-    } else if (status === 'PENDING') {
-      form.amount_paid = 0
-    }
-  }
-)
-
-// Auto-update amount paid when total changes and status is FULL
-watch(totalAmount, (newTotal) => {
-  if (form.payment_status === 'FULL') {
-    form.amount_paid = newTotal
-  }
+// ── Watchers ──────────────────────────────────────────────────────────────────
+watch(() => form.payment_status, (status) => {
+  if (status === 'FULL') form.amount_paid = totalAmount.value
+  else if (status === 'PENDING') form.amount_paid = 0
 })
 
-// Watch for edit / populate form
+watch(totalAmount, (newTotal) => {
+  if (form.payment_status === 'FULL') form.amount_paid = newTotal
+})
+
 watch(
   () => props.purchase,
   (purchase) => {
@@ -961,158 +684,86 @@ watch(
   { immediate: true }
 )
 
+// ── Submit ────────────────────────────────────────────────────────────────────
 const handleSubmit = async (): Promise<void> => {
-  // Prevent double submission
-  if (form.processing) {
-    return
-  }
-
+  if (form.processing) return
   try {
     form.errors.clear()
     form.processing = true
     attachmentError.value = ''
 
-    // Filter out empty items
     const validItems = form.items.filter((item) => item.product && item.quantity > 0)
-
     if (validItems.length === 0) {
       toast.error('Please add at least one product to the purchase')
-      form.processing = false
       return
     }
 
     let result: Purchase
 
     if (isEdit.value && props.purchase) {
-      // ============================================
-      // EDIT MODE: Use FormData if there are new attachments
-      // ============================================
-
-      // Check if we have new attachments to upload
       if (selectedFiles.value.length > 0) {
-        // Use FormData when there are new attachments
-        const formData = new FormData()
-
-        // Add basic purchase data
-        formData.append('supplier', form.supplier.toString())
-        formData.append('inventory', form.inventory.toString())
-        formData.append('purchase_date', form.purchase_date)
-        formData.append('invoice_number', form.invoice_number || '')
-        formData.append('discount', form.discount.toString())
-
-        // Add items as JSON string
-        formData.append('items', JSON.stringify(
-          validItems.map((item) => ({
-            product: item.product,
-            quantity: item.quantity,
-            price: item.price,
-          }))
-        ))
-
-        // Add new attachments
-        selectedFiles.value.forEach((file, index) => {
-          formData.append(`attachments[${index}]file`, file)
-        })
-
-        // Use the update with FormData method
-        result = await PurchaseService.updateWithAttachments(props.purchase.id, formData)
+        const fd = new FormData()
+        fd.append('supplier', form.supplier.toString())
+        fd.append('inventory', form.inventory.toString())
+        fd.append('purchase_date', form.purchase_date)
+        fd.append('invoice_number', form.invoice_number || '')
+        fd.append('discount', form.discount.toString())
+        fd.append('items', JSON.stringify(validItems.map((i) => ({
+          product: i.product,
+          quantity: i.quantity,
+          price: i.price
+        }))))
+        selectedFiles.value.forEach((file, idx) => fd.append(`attachments[${idx}]file`, file))
+        result = await PurchaseService.updateWithAttachments(props.purchase.id, fd)
       } else {
-        // No new attachments - use regular JSON payload
-        const payload: any = {
-          supplier: form.supplier,
-          inventory: form.inventory,
-          purchase_date: form.purchase_date,
-          invoice_number: form.invoice_number,
-          items: validItems.map((item) => ({
-            product: item.product,
-            quantity: item.quantity,
-            price: item.price,
+        result = await PurchaseService.update(props.purchase.id, {
+          supplier: form.supplier, inventory: form.inventory,
+          purchase_date: form.purchase_date, invoice_number: form.invoice_number,
+          items: validItems.map((i) => ({
+            product: i.product,
+            quantity: i.quantity,
+            price: i.price
           })),
-          discount: form.discount,
-        }
-
-        result = await PurchaseService.update(props.purchase.id, payload)
+          discount: form.discount
+        })
       }
     } else {
-      // ============================================
-      // CREATE MODE: Use FormData
-      // ============================================
-      const formData = new FormData()
-
-      // Add basic purchase data
-      formData.append('supplier', form.supplier.toString())
-      formData.append('inventory', form.inventory.toString())
-      formData.append('purchase_date', form.purchase_date)
-      formData.append('invoice_number', form.invoice_number || '')
-      formData.append('discount', form.discount.toString())
-
-      // Add items as JSON string
-      formData.append('items', JSON.stringify(
-        validItems.map((item) => ({
-          product: item.product,
-          quantity: item.quantity,
-          price: item.price,
-        }))
-      ))
-
-      // Add payment fields
-      formData.append('payment_status', form.payment_status)
-      formData.append('payment_method', form.payment_method)
-
-      if (form.payment_status === 'PARTIAL') {
-        formData.append('amount_paid', form.amount_paid.toString())
-      } else if (form.payment_status === 'FULL') {
-        formData.append('amount_paid', totalAmount.value.toString())
-      }
-
-      // Add attachments
-      selectedFiles.value.forEach((file, index) => {
-        formData.append(`attachments[${index}]file`, file)
-      })
-
-      result = await PurchaseService.createWithAttachments(formData)
+      const fd = new FormData()
+      fd.append('supplier', form.supplier.toString())
+      fd.append('inventory', form.inventory.toString())
+      fd.append('purchase_date', form.purchase_date)
+      fd.append('invoice_number', form.invoice_number || '')
+      fd.append('discount', form.discount.toString())
+      fd.append('items', JSON.stringify(validItems.map((i) => ({
+        product: i.product,
+        quantity: i.quantity,
+        price: i.price
+      }))))
+      fd.append('payment_status', form.payment_status)
+      fd.append('payment_method', form.payment_method)
+      if (form.payment_status === 'PARTIAL') fd.append('amount_paid', form.amount_paid.toString())
+      else if (form.payment_status === 'FULL') fd.append('amount_paid', totalAmount.value.toString())
+      selectedFiles.value.forEach((file, idx) => fd.append(`attachments[${idx}]file`, file))
+      result = await PurchaseService.createWithAttachments(fd)
     }
 
     emit('save', result)
     show.value = false
-    setTimeout(() => {
-      emit('close')
-    }, 200)
+    setTimeout(() => emit('close'), 200)
   } catch (error: any) {
-    console.error('Error saving purchase:', error)
-
     if (error.response?.data) {
       const errors = error.response.data
-
-      // Handle array errors
       if (Array.isArray(errors)) {
         toast.error(errors.join(', '))
         return
       }
-
-      // Record errors in form
       form.errors.record(errors)
-
-      // Show non-field errors
-      if (errors.non_field_errors) {
-        const errorMsg = Array.isArray(errors.non_field_errors)
-          ? errors.non_field_errors.join(', ')
-          : errors.non_field_errors
-        toast.error(errorMsg)
-      } else if (errors.items) {
-        // Show items error
-        const itemsError = Array.isArray(errors.items) ? errors.items.join(', ') : errors.items
-        toast.error(itemsError)
-      } else if (errors.attachments) {
-        // Show attachment errors
-        attachmentError.value = Array.isArray(errors.attachments)
-          ? errors.attachments.join(', ')
-          : errors.attachments
+      if (errors.non_field_errors) toast.error(Array.isArray(errors.non_field_errors) ? errors.non_field_errors.join(', ') : errors.non_field_errors)
+      else if (errors.items) toast.error(Array.isArray(errors.items) ? errors.items.join(', ') : errors.items)
+      else if (errors.attachments) {
+        attachmentError.value = Array.isArray(errors.attachments) ? errors.attachments.join(', ') : errors.attachments
         toast.error(attachmentError.value)
-      } else {
-        // Generic error
-        toast.error('Failed to save purchase. Please check the form for errors.')
-      }
+      } else toast.error('Failed to save purchase. Please check the form for errors.')
     } else {
       toast.error('An unexpected error occurred. Please try again.')
     }
@@ -1121,7 +772,6 @@ const handleSubmit = async (): Promise<void> => {
   }
 }
 
-// Initialize
 onMounted(() => {
   show.value = true
   fetchSuppliers()
@@ -1129,39 +779,26 @@ onMounted(() => {
   fetchProducts()
 })
 </script>
+
 <style scoped>
-/* Custom scrollbar for the form */
 form::-webkit-scrollbar {
   width: 8px;
 }
 
 form::-webkit-scrollbar-track {
-  background-color: rgb(243 244 246); /* gray-100 */
+  background-color: rgb(243 244 246);
   border-radius: 0.5rem;
 }
 
-:deep(.dark) form::-webkit-scrollbar-track {
-  background-color: rgb(17 24 39); /* gray-900 */
-}
-
 form::-webkit-scrollbar-thumb {
-  background-color: rgb(209 213 219); /* gray-300 */
+  background-color: rgb(209 213 219);
   border-radius: 0.5rem;
 }
 
 form::-webkit-scrollbar-thumb:hover {
-  background-color: rgb(156 163 175); /* gray-400 */
+  background-color: rgb(156 163 175);
 }
 
-:deep(.dark) form::-webkit-scrollbar-thumb {
-  background-color: rgb(55 65 81); /* gray-700 */
-}
-
-:deep(.dark) form::-webkit-scrollbar-thumb:hover {
-  background-color: rgb(75 85 99); /* gray-600 */
-}
-
-/* Tabular numbers for consistent width */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

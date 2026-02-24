@@ -8,9 +8,11 @@
 
     <!-- Modal container -->
     <div class="flex min-h-full items-center justify-center p-4 sm:p-6" id="container">
-      <div class="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-2xl max-h-[80vh] overflow-y-auto">
+      <div
+        class="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-2xl max-h-[80vh] overflow-y-auto">
         <!-- Header -->
-        <div class="sticky top-0 z-10 bg-white dark:bg-gray-800 px-4 py-3 sm:px-6 sm:py-4 border-b border-gray-200 dark:border-gray-700 rounded-t-lg">
+        <div
+          class="sticky top-0 z-10 bg-white dark:bg-gray-800 px-4 py-3 sm:px-6 sm:py-4 border-b border-gray-200 dark:border-gray-700 rounded-t-lg">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
               {{ isEdit ? 'Edit Inventory' : 'Add New Inventory' }}
@@ -21,89 +23,67 @@
               :disabled="form.processing"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
         </div>
 
         <!-- Form -->
-        <form @submit.prevent="handleSubmit" class="p-4 sm:p-6 space-y-6">
+        <form @submit.prevent="handleSubmit" class="p-4 sm:p-6 space-y-5">
+
           <!-- Inventory Name -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Inventory Name *
-            </label>
-            <input 
-              type="text" 
-              v-model="form.inventory_name" 
-              :disabled="form.processing" 
-              :class="inputClasses('inventory_name')" 
-              placeholder="Enter inventory name"
-            />
-            <p v-if="form.hasError('inventory_name')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('inventory_name') }}
-            </p>
-          </div>
+          <BaseInput
+            label="Inventory Name"
+            v-model="form.inventory_name"
+            placeholder="Enter inventory name"
+            required
+            :disabled="form.processing"
+            :error="form.getError('inventory_name')"
+          />
 
           <!-- Description -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Description
-            </label>
-            <textarea 
-              v-model="form.description" 
-              :disabled="form.processing" 
-              :class="inputClasses('description')" 
-              rows="3" 
-              placeholder="Enter description"
-            ></textarea>
-            <p v-if="form.hasError('description')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('description') }}
-            </p>
-          </div>
+          <BaseInput
+            label="Description"
+            type="textarea"
+            v-model="form.description"
+            placeholder="Enter description"
+            :rows="3"
+            :disabled="form.processing"
+            :error="form.getError('description')"
+          />
 
           <!-- Location -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Location 
-            </label>
-            <input 
-              type="text" 
-              v-model="form.location" 
-              :disabled="form.processing" 
-              :class="inputClasses('location')" 
-              placeholder="Enter location"
-            />
-            <p v-if="form.hasError('location')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('location') }}
-            </p>
-          </div>
+          <BaseInput
+            label="Location"
+            v-model="form.location"
+            placeholder="Enter location"
+            :disabled="form.processing"
+            :error="form.getError('location')"
+          />
 
           <!-- Actions -->
-          <div class="flex flex-col-reverse sm:flex-row sm:justify-between pt-5 border-t border-gray-200 dark:border-gray-700 mt-6 gap-3">
-            <div class="flex gap-2 sm:gap-3">
-             <BaseButton
-    variant="secondary"
-    type="button"
-    :disabled="form.processing"
-    fullWidth
-    @click="$emit('close')"
-  >
-    Cancel
-  </BaseButton>
-            </div>
-            <div class="flex">
-              <BaseButton
-                variant="primary"
-                type="submit"
-                :loading="form.processing"
-                :disabled="form.processing"
-                fullWidth
-              >
-                {{ getButtonText() }}
-              </BaseButton>
-            </div>
+          <div
+            class="flex flex-col-reverse sm:flex-row sm:justify-between pt-5 border-t border-gray-200 dark:border-gray-700 mt-6 gap-3">
+            <BaseButton
+              variant="secondary"
+              type="button"
+              :disabled="form.processing"
+              fullWidth
+              @click="$emit('close')"
+            >
+              Cancel
+            </BaseButton>
+            <BaseButton
+              variant="primary"
+              type="submit"
+              :loading="form.processing"
+              :disabled="form.processing"
+              fullWidth
+            >
+              {{ getButtonText() }}
+            </BaseButton>
           </div>
         </form>
       </div>
@@ -118,6 +98,7 @@ import { useToast } from '@/composables/useToast'
 import { InventoryLedgerService } from '@/services/InventoryLedgerService'
 import type { InventoryLedger } from '@/types/api'
 import BaseButton from '../common/BaseButton.vue'
+import BaseInput from '../common/BaseInput.vue'
 
 const toast = useToast()
 
@@ -137,7 +118,7 @@ const form = reactive(
     {
       inventory_name: '',
       description: '',
-      location: '',
+      location: ''
     },
     { resetOnSuccess: false }
   )
@@ -145,12 +126,10 @@ const form = reactive(
 
 const isEdit = computed(() => props.isEdit || !!props.ledger)
 
-const inputClasses = (fieldName: string) => [
-  'w-full px-3 py-2 text-sm border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors',
-  form.hasError(fieldName)
-    ? 'border-red-500 focus:border-red-500 focus:ring-red-500/10 dark:border-red-600'
-    : 'border-gray-300 focus:border-blue-300 focus:ring-blue-500/10 dark:border-gray-600',
-]
+const getButtonText = (): string => {
+  if (form.processing) return isEdit.value ? 'Updating...' : 'Creating...'
+  return isEdit.value ? 'Update Inventory' : 'Create Inventory'
+}
 
 watch(
   () => props.ledger,
@@ -159,7 +138,7 @@ watch(
       form.populate({
         inventory_name: ledger.inventory_name,
         description: ledger.description,
-        location: ledger.location,
+        location: ledger.location
       })
     } else {
       form.reset()
@@ -167,10 +146,7 @@ watch(
   },
   { immediate: true }
 )
-const getButtonText = (): string => {
-  if (form.processing) return isEdit.value ? 'Updating...' : 'Creating...'
-  return isEdit.value ? 'Update Inventory' : 'Create Inventory'
-}
+
 const handleSubmit = async () => {
   try {
     form.errors.clear()
@@ -179,7 +155,7 @@ const handleSubmit = async () => {
     const payload = {
       inventory_name: form.inventory_name,
       description: form.description,
-      location: form.location,
+      location: form.location
     }
 
     let result: InventoryLedger
@@ -193,26 +169,21 @@ const handleSubmit = async () => {
     emit('save', result)
     emit('close')
   } catch (error: any) {
-   if (error.response?.data) {
-  const errors = error.response.data
-
-  // 🔥 CASE 1: backend returned array
-  if (Array.isArray(errors)) {
-    toast.error(errors.join(', '))
-    return
-  }
-
-  // CASE 2: backend returned object
-  form.errors.record(errors)
-
-  if (errors.non_field_errors) {
-    toast.error(
-      Array.isArray(errors.non_field_errors)
-        ? errors.non_field_errors.join(', ')
-        : errors.non_field_errors,
-    )
-  }
-}
+    if (error.response?.data) {
+      const errors = error.response.data
+      if (Array.isArray(errors)) {
+        toast.error(errors.join(', '))
+        return
+      }
+      form.errors.record(errors)
+      if (errors.non_field_errors) {
+        toast.error(
+          Array.isArray(errors.non_field_errors)
+            ? errors.non_field_errors.join(', ')
+            : errors.non_field_errors
+        )
+      }
+    }
   } finally {
     form.processing = false
   }

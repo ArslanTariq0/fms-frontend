@@ -25,71 +25,50 @@
               :disabled="form.processing"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M6 18L18 6M6 6l12 12"
-                />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
         </div>
 
         <!-- Form -->
-        <form @submit.prevent="handleSubmit" class="p-4 sm:p-6 space-y-6">
+        <form @submit.prevent="handleSubmit" class="p-4 sm:p-6 space-y-5">
+
           <!-- Customer Name -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Customer Name *
-            </label>
-            <input
-              v-model="form.name"
-              type="text"
-              :disabled="form.processing"
-              :class="inputClasses('name')"
-            />
-            <p v-if="form.hasError('name')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('name') }}
-            </p>
-          </div>
+          <BaseInput
+            label="Customer Name"
+            v-model="form.name"
+            placeholder="Enter customer name"
+            required
+            :disabled="form.processing"
+            :error="form.getError('name')"
+          />
 
           <!-- Phone -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Phone
-            </label>
-            <input
-              v-model="form.phone"
-              type="text"
-              :disabled="form.processing"
-              :class="inputClasses('phone')"
-            />
-            <p v-if="form.hasError('phone')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('phone') }}
-            </p>
-          </div>
+          <BaseInput
+            label="Phone"
+            v-model="form.phone"
+            placeholder="Enter phone number"
+            :disabled="form.processing"
+            :error="form.getError('phone')"
+          />
 
           <!-- Address -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Address
-            </label>
-            <textarea
-              v-model="form.address"
-              rows="2"
-              :disabled="form.processing"
-              :class="inputClasses('address')"
-            ></textarea>
-            <p v-if="form.hasError('address')" class="mt-1 text-xs text-red-600 dark:text-red-400">
-              {{ form.getError('address') }}
-            </p>
-          </div>
+          <BaseInput
+            label="Address"
+            type="textarea"
+            v-model="form.address"
+            placeholder="Enter address"
+            :rows="2"
+            :disabled="form.processing"
+            :error="form.getError('address')"
+          />
 
           <!-- Status -->
           <div v-if="isEdit" class="flex items-center gap-2">
             <input type="checkbox" v-model="form.is_active" :disabled="form.processing" />
-            <label class="text-sm">Active</label>
+            <label class="text-sm text-gray-700 dark:text-gray-300">Active</label>
           </div>
 
           <!-- Actions -->
@@ -105,7 +84,6 @@
             >
               Cancel
             </BaseButton>
-
             <BaseButton variant="primary" type="submit" :disabled="form.processing" fullWidth>
               {{ getButtonText() }}
             </BaseButton>
@@ -123,6 +101,8 @@ import { useToast } from '@/composables/useToast'
 import { CustomerService } from '@/services/CustomerService'
 import type { Customer } from '@/types/api'
 import BaseButton from '../common/BaseButton.vue'
+import BaseInput from '../common/BaseInput.vue'
+
 const toast = useToast()
 
 interface Props {
@@ -142,32 +122,23 @@ const form = reactive(
       name: '',
       phone: '',
       address: '',
-
-      is_active: true,
+      is_active: true
     },
     {
       resetOnSuccess: false,
       onSuccess: handleFormSuccess,
-      onFail: handleFormError,
-    },
-  ),
+      onFail: handleFormError
+    }
+  )
 )
 
 const isEdit = computed(() => props.isEdit || !!props.customer)
-
-const inputClasses = (fieldName: string) => [
-  'w-full px-3 py-2 text-sm border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors',
-  form.hasError(fieldName)
-    ? 'border-red-500 focus:border-red-500 focus:ring-red-500/10 dark:border-red-600'
-    : 'border-gray-300 focus:border-blue-300 focus:ring-blue-500/10 dark:border-gray-600',
-]
 
 const getButtonText = (): string => {
   if (form.processing) return isEdit.value ? 'Updating...' : 'Creating...'
   return isEdit.value ? 'Update Customer' : 'Create Customer'
 }
 
-// Populate on edit
 watch(
   () => props.customer,
   (customer) => {
@@ -176,14 +147,13 @@ watch(
         name: customer.name,
         phone: customer.phone,
         address: customer.address,
-
-        is_active: customer.is_active ?? true,
+        is_active: customer.is_active ?? true
       })
     } else {
       form.reset()
     }
   },
-  { immediate: true },
+  { immediate: true }
 )
 
 const handleSubmit = async () => {
@@ -195,8 +165,7 @@ const handleSubmit = async () => {
       name: form.name,
       phone: form.phone,
       address: form.address,
-
-      is_active: form.is_active,
+      is_active: form.is_active
     }
 
     let result: Customer
@@ -211,19 +180,16 @@ const handleSubmit = async () => {
   } catch (error: any) {
     if (error.response?.data) {
       const errors = error.response.data
-
       if (Array.isArray(errors)) {
         toast.error(errors.join(', '))
         return
       }
-
       form.errors.record(errors)
-
       if (errors.non_field_errors) {
         toast.error(
           Array.isArray(errors.non_field_errors)
             ? errors.non_field_errors.join(', ')
-            : errors.non_field_errors,
+            : errors.non_field_errors
         )
       }
     }
