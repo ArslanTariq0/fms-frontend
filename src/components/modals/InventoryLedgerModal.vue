@@ -1,200 +1,80 @@
 <template>
-  <div class="fixed inset-0 z-50 overflow-y-auto">
-    <!-- Backdrop -->
-    <div
-      class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm transition-opacity"
-      @click="$emit('close')"
-    ></div>
+  <AppModal
+    :title="isEdit ? 'Edit Inventory' : 'Add New Inventory'"
+    :show="show"
+    :disabled="processing"
+    offset-right
+    @close="close()"
+  >
+    <form @submit.prevent="save" class="space-y-5">
+      <BaseInput label="Inventory Name" v-model="form.inventory_name"
+                 placeholder="Enter inventory name" required :disabled="processing"
+                 :error="form.getError('inventory_name')" />
+      <BaseInput label="Description" type="textarea" v-model="form.description"
+                 placeholder="Enter description" :rows="3" :disabled="processing"
+                 :error="form.getError('description')" />
+      <BaseInput label="Location" v-model="form.location" placeholder="Enter location"
+                 :disabled="processing" :error="form.getError('location')" />
+    </form>
 
-    <!-- Modal container -->
-    <div class="flex min-h-full items-center justify-center p-4 sm:p-6" id="container">
-      <div
-        class="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-2xl max-h-[80vh] overflow-y-auto">
-        <!-- Header -->
-        <div
-          class="sticky top-0 z-10 bg-white dark:bg-gray-800 px-4 py-3 sm:px-6 sm:py-4 border-b border-gray-200 dark:border-gray-700 rounded-t-lg">
-          <div class="flex items-center justify-between">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-              {{ isEdit ? 'Edit Inventory' : 'Add New Inventory' }}
-            </h3>
-            <button
-              @click="$emit('close')"
-              class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
-              :disabled="form.processing"
-            >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Form -->
-        <form @submit.prevent="handleSubmit" class="p-4 sm:p-6 space-y-5">
-
-          <!-- Inventory Name -->
-          <BaseInput
-            label="Inventory Name"
-            v-model="form.inventory_name"
-            placeholder="Enter inventory name"
-            required
-            :disabled="form.processing"
-            :error="form.getError('inventory_name')"
-          />
-
-          <!-- Description -->
-          <BaseInput
-            label="Description"
-            type="textarea"
-            v-model="form.description"
-            placeholder="Enter description"
-            :rows="3"
-            :disabled="form.processing"
-            :error="form.getError('description')"
-          />
-
-          <!-- Location -->
-          <BaseInput
-            label="Location"
-            v-model="form.location"
-            placeholder="Enter location"
-            :disabled="form.processing"
-            :error="form.getError('location')"
-          />
-
-          <!-- Actions -->
-          <div
-            class="flex flex-col-reverse sm:flex-row sm:justify-between pt-5 border-t border-gray-200 dark:border-gray-700 mt-6 gap-3">
-            <BaseButton
-              variant="secondary"
-              type="button"
-              :disabled="form.processing"
-              fullWidth
-              @click="$emit('close')"
-            >
-              Cancel
-            </BaseButton>
-            <BaseButton
-              variant="primary"
-              type="submit"
-              :loading="form.processing"
-              :disabled="form.processing"
-              fullWidth
-            >
-              {{ getButtonText() }}
-            </BaseButton>
-          </div>
-        </form>
+    <template #footer>
+      <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-3">
+        <BaseButton variant="secondary" :disabled="processing" fullWidth @click="close()">Cancel
+        </BaseButton>
+        <BaseButton variant="primary" :loading="processing" :disabled="processing" fullWidth
+                    @click="save">
+          {{ processing ? (isEdit ? 'Updating…' : 'Creating…') : (isEdit ? 'Update Inventory' : 'Create Inventory')
+          }}
+        </BaseButton>
       </div>
-    </div>
-  </div>
+    </template>
+  </AppModal>
 </template>
 
 <script setup lang="ts">
-import { reactive, computed, watch } from 'vue'
-import Form from '@/utils/form'
-import { useToast } from '@/composables/useToast'
-import { InventoryLedgerService } from '@/services/InventoryLedgerService'
+import { reactive, watch, computed, onMounted } from 'vue'
 import type { InventoryLedger } from '@/types/api'
-import BaseButton from '../common/BaseButton.vue'
-import BaseInput from '../common/BaseInput.vue'
+import Form from '@/utils/form'
+import { InventoryLedgerService } from '@/services/InventoryLedgerService'
+import { useModalForm } from '@/composables/useModalForm'
+import AppModal from '@/components/common/AppModal.vue'
+import BaseButton from '@/components/common/BaseButton.vue'
+import BaseInput from '@/components/common/BaseInput.vue'
 
-const toast = useToast()
+const props = defineProps<{ ledger?: InventoryLedger | null; isEdit?: boolean }>()
+const emit = defineEmits<{ close: []; save: [data: InventoryLedger] }>()
 
-interface Props {
-  ledger?: InventoryLedger | null
-  isEdit?: boolean
-}
-
-const props = defineProps<Props>()
-const emit = defineEmits<{
-  close: []
-  save: [data: InventoryLedger]
-}>()
-
-const form = reactive(
-  new Form(
-    {
-      inventory_name: '',
-      description: '',
-      location: ''
-    },
-    { resetOnSuccess: false }
-  )
-)
-
+const { processing, show, openModal, close, submit } = useModalForm(emit)
 const isEdit = computed(() => props.isEdit || !!props.ledger)
 
-const getButtonText = (): string => {
-  if (form.processing) return isEdit.value ? 'Updating...' : 'Creating...'
-  return isEdit.value ? 'Update Inventory' : 'Create Inventory'
-}
+const form = reactive(new Form({
+  inventory_name: '',
+  description: '',
+  location: ''
+}, { resetOnSuccess: false }))
 
-watch(
-  () => props.ledger,
-  (ledger) => {
-    if (ledger) {
-      form.populate({
-        inventory_name: ledger.inventory_name,
-        description: ledger.description,
-        location: ledger.location
-      })
-    } else {
-      form.reset()
-    }
-  },
+watch(() => props.ledger, (l) => l
+    ? form.populate({
+      inventory_name: l.inventory_name,
+      description: l.description,
+      location: l.location
+    })
+    : form.reset(),
   { immediate: true }
 )
 
-const handleSubmit = async () => {
-  try {
-    form.errors.clear()
-    form.processing = true
-
-    const payload = {
-      inventory_name: form.inventory_name,
-      description: form.description,
-      location: form.location
-    }
-
-    let result: InventoryLedger
-
-    if (isEdit.value && props.ledger) {
-      result = await InventoryLedgerService.update(props.ledger.id, payload)
-    } else {
-      result = await InventoryLedgerService.create(payload)
-    }
-
-    emit('save', result)
-    emit('close')
-  } catch (error: any) {
-    if (error.response?.data) {
-      const errors = error.response.data
-      if (Array.isArray(errors)) {
-        toast.error(errors.join(', '))
-        return
-      }
-      form.errors.record(errors)
-      if (errors.non_field_errors) {
-        toast.error(
-          Array.isArray(errors.non_field_errors)
-            ? errors.non_field_errors.join(', ')
-            : errors.non_field_errors
-        )
-      }
-    }
-  } finally {
-    form.processing = false
+const save = () => submit(async () => {
+  const payload = {
+    inventory_name: form.inventory_name,
+    description: form.description,
+    location: form.location
   }
-}
+  const result = isEdit.value && props.ledger
+    ? await InventoryLedgerService.update(props.ledger.id, payload)
+    : await InventoryLedgerService.create(payload)
+  emit('save', result)
+  close()
+}, form, 'Inventory')
+
+onMounted(openModal)
 </script>
-
-<style>
-@media (min-width: 1024px) {
-  #container {
-    position: relative;
-    right: -112px;
-  }
-}
-</style>

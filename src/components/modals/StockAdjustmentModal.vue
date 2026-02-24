@@ -1,15 +1,13 @@
 <template>
-  <div class="fixed inset-0 z-99999 flex items-center justify-center p-4">
-    <!-- Backdrop -->
+  <div class="fixed inset-0 z-[99999] flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" @click="$emit('close')" />
 
-    <!-- Modal -->
     <div
       class="relative bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col">
 
       <!-- Header -->
       <div
-        class="flex items-center justify-between px-6 py-5 border-b border-gray-200 dark:border-gray-700">
+        class="flex items-center justify-between px-6 py-5 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
         <div class="flex items-center gap-3">
           <div
             class="w-10 h-10 bg-yellow-100 dark:bg-yellow-900/40 rounded-xl flex items-center justify-center">
@@ -24,10 +22,8 @@
             <p class="text-sm text-gray-500 dark:text-gray-400">Correct inventory quantities</p>
           </div>
         </div>
-        <button
-          @click="$emit('close')"
-          class="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-        >
+        <button @click="$emit('close')"
+                class="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M6 18L18 6M6 6l12 12" />
@@ -38,99 +34,40 @@
       <!-- Body -->
       <div class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
 
-        <!-- Adjustment Type Selector -->
+        <!-- Adjustment type toggle -->
         <div class="grid grid-cols-2 gap-3">
-          <button
-            @click="form.adjustment_type = 'INCREASE'"
-            :class="[
-              'flex items-center gap-3 p-4 rounded-xl border-2 transition-all text-left',
-              form.adjustment_type === 'INCREASE'
-                ? 'border-green-500 bg-green-50 dark:bg-green-900/20'
-                : 'border-gray-200 dark:border-gray-700 hover:border-green-300',
-            ]"
-          >
-            <div
-              :class="['w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0', form.adjustment_type === 'INCREASE' ? 'bg-green-500' : 'bg-gray-200 dark:bg-gray-700']">
-              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M12 4v16m8-8H4" />
-              </svg>
-            </div>
-            <div>
-              <div
-                :class="['font-semibold text-sm', form.adjustment_type === 'INCREASE' ? 'text-green-700 dark:text-green-400' : 'text-gray-700 dark:text-gray-300']">
-                INCREASE
-              </div>
-              <div class="text-xs text-gray-500">Add stock to inventory</div>
-            </div>
-          </button>
-
-          <button
-            @click="form.adjustment_type = 'DECREASE'"
-            :class="[
-              'flex items-center gap-3 p-4 rounded-xl border-2 transition-all text-left',
-              form.adjustment_type === 'DECREASE'
-                ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                : 'border-gray-200 dark:border-gray-700 hover:border-red-300',
-            ]"
-          >
-            <div
-              :class="['w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0', form.adjustment_type === 'DECREASE' ? 'bg-red-500' : 'bg-gray-200 dark:bg-gray-700']">
-              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M20 12H4" />
-              </svg>
-            </div>
-            <div>
-              <div
-                :class="['font-semibold text-sm', form.adjustment_type === 'DECREASE' ? 'text-red-700 dark:text-red-400' : 'text-gray-700 dark:text-gray-300']">
-                DECREASE
-              </div>
-              <div class="text-xs text-gray-500">Remove stock from inventory</div>
-            </div>
-          </button>
+          <AdjTypeButton
+            v-for="opt in ADJ_TYPES" :key="opt.value"
+            :label="opt.value"
+            :description="opt.description"
+            :active="form.adjustment_type === opt.value"
+            :color="opt.color"
+            :icon="opt.icon"
+            @click="form.adjustment_type = opt.value"
+          />
         </div>
 
-        <!-- Form Fields -->
+        <!-- Header fields -->
         <div class="grid grid-cols-2 gap-4">
-
-          <!-- Adjustment Date -->
           <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
               Adjustment Date <span class="text-red-500">*</span>
             </label>
             <BaseDateInput v-model="form.adjustment_date" />
           </div>
-
-          <!-- Reason -->
-          <BaseSelect
-            label="Reason"
-            v-model="form.reason"
-            :options="reasonOptions"
-            placeholder="Select reason..."
-            required
-          />
-
-          <!-- Reference # -->
-          <BaseInput
-            label="Reference # (optional)"
-            v-model="form.reference_number"
-            placeholder="ADJ-2024-001"
-          />
-
-          <!-- Notes -->
-          <BaseInput
-            label="Notes"
-            v-model="form.notes"
-            placeholder="Brief explanation..."
-          />
+          <BaseSelect label="Reason" v-model="form.reason" :options="REASON_OPTIONS"
+                      placeholder="Select reason…" required />
+          <BaseInput label="Reference # (optional)" v-model="form.reference_number"
+                     placeholder="ADJ-2024-001" />
+          <BaseInput label="Notes" v-model="form.notes" placeholder="Brief explanation…" />
         </div>
 
-        <!-- Items Section -->
+        <!-- Items -->
         <div>
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300">Adjustment Items</h3>
             <button
+              type="button"
               @click="addItem"
               class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-yellow-700 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg hover:bg-yellow-100 dark:hover:bg-yellow-900/30 transition-colors"
             >
@@ -143,148 +80,37 @@
           </div>
 
           <div class="space-y-3">
-            <div
-              v-for="(item, index) in form.items"
-              :key="index"
-              class="border border-gray-200 dark:border-gray-700 rounded-xl p-4 space-y-3"
-            >
-              <!-- Item header -->
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Item {{ index + 1
-                  }}</span>
-                <button
-                  v-if="form.items.length > 1"
-                  @click="removeItem(index)"
-                  class="w-6 h-6 rounded-md flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                >
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-
-              <!-- Product ID / Unit Price / Check Stock -->
-              <div class="grid grid-cols-4 gap-3">
-                <div class="col-span-2">
-                  <BaseInput
-                    label="Product ID"
-                    type="number"
-                    v-model="item.product"
-                    placeholder="Product ID"
-                    required
-                  />
-                </div>
-                <div>
-                  <BaseInput
-                    label="Unit Price"
-                    type="number"
-                    v-model="item.unit_price"
-                    placeholder="0.00"
-                    step="0.01"
-                    required
-                  />
-                </div>
-                <div>
-                  <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Action</label>
-                  <button
-                    v-if="item.product && inventoryId"
-                    @click="checkAvailability(item, index)"
-                    :disabled="availabilityLoading[index]"
-                    class="w-full px-2 py-2 text-xs font-medium bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 rounded-lg hover:bg-blue-100 transition-colors disabled:opacity-50"
-                  >
-                    {{ availabilityLoading[index] ? 'Checking...' : 'Check Stock' }}
-                  </button>
-                </div>
-              </div>
-
-              <!-- Availability Result -->
-              <div
-                v-if="availabilityData[index]"
-                class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3 text-xs"
-              >
-                <div class="font-semibold text-blue-700 dark:text-blue-400 mb-1">
-                  {{ availabilityData[index]!.product_name }}
-                </div>
-                <div class="grid grid-cols-3 gap-2 text-gray-600 dark:text-gray-400">
-                  <span>System Qty: <strong>{{ availabilityData[index]!.system_quantity }}</strong></span>
-                  <span>Available: <strong
-                    class="text-green-600">{{ availabilityData[index]!.available_stock
-                    }}</strong></span>
-                  <span>Sold: <strong class="text-red-500">{{ availabilityData[index]!.total_sold
-                    }}</strong></span>
-                </div>
-                <button
-                  @click="autofillSystemQty(item, index)"
-                  class="mt-2 text-blue-600 dark:text-blue-400 underline text-xs"
-                >
-                  Auto-fill system quantity
-                </button>
-              </div>
-
-              <!-- System & Actual Quantity -->
-              <div class="grid grid-cols-2 gap-3">
-                <BaseInput
-                  label="System Quantity"
-                  type="number"
-                  v-model="item.system_quantity"
-                  placeholder="What system shows"
-                  :min="0"
-                  required
-                />
-                <BaseInput
-                  label="Actual Quantity"
-                  type="number"
-                  v-model="item.actual_quantity"
-                  placeholder="What it should be"
-                  :min="0"
-                  required
-                />
-              </div>
-
-              <!-- Difference badge -->
-              <div
-                v-if="item.system_quantity !== null && item.actual_quantity !== null && item.system_quantity !== undefined && item.actual_quantity !== undefined"
-                class="flex items-center gap-2"
-              >
-                <span class="text-xs text-gray-500 dark:text-gray-400">Difference:</span>
-                <span :class="[
-                  'text-xs font-bold px-2 py-0.5 rounded-full',
-                  item.actual_quantity - item.system_quantity > 0
-                    ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-400'
-                    : item.actual_quantity - item.system_quantity < 0
-                      ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-400'
-                      : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400',
-                ]">
-                  {{ item.actual_quantity - item.system_quantity > 0 ? '+' : ''
-                  }}{{ item.actual_quantity - item.system_quantity }}
-                </span>
-              </div>
-            </div>
+            <AdjItemRow
+              v-for="(item, idx) in form.items"
+              :key="idx"
+              :item="item"
+              :index="idx"
+              :can-remove="form.items.length > 1"
+              :inventory-id="inventoryId"
+              @remove="removeItem(idx)"
+            />
           </div>
         </div>
 
         <!-- Error -->
-        <div
-          v-if="errorMessage"
-          class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-3 text-sm text-red-700 dark:text-red-400 whitespace-pre-line"
-        >
+        <p v-if="errorMessage"
+           class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-3 text-sm text-red-700 dark:text-red-400 whitespace-pre-line">
           {{ errorMessage }}
-        </div>
+        </p>
       </div>
 
       <!-- Footer -->
       <div
-        class="px-6 py-4 border-t border-gray-200 dark:border-gray-700 flex items-center justify-end gap-3">
+        class="px-6 py-4 border-t border-gray-200 dark:border-gray-700 flex items-center justify-end gap-3 flex-shrink-0">
         <BaseButton variant="secondary" @click="$emit('close')">Cancel</BaseButton>
         <BaseButton
           variant="primary"
           :loading="saving"
           :disabled="saving || !canSubmit"
-          @click="handleSubmit"
           :class="form.adjustment_type === 'INCREASE' ? '!bg-green-600 hover:!bg-green-700' : '!bg-red-600 hover:!bg-red-700'"
+          @click="save"
         >
-          {{ saving ? 'Saving...' : `Save ${form.adjustment_type} Adjustment` }}
+          {{ saving ? 'Saving…' : `Save ${form.adjustment_type} Adjustment` }}
         </BaseButton>
       </div>
     </div>
@@ -292,7 +118,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, reactive } from 'vue'
+import { ref, computed, reactive, defineAsyncComponent } from 'vue'
 import { StockAdjustmentService } from '@/services/InventoryAdjustmentService'
 import type { StockAvailability } from '@/services/InventoryAdjustmentService'
 import { useToast } from '@/composables/useToast'
@@ -300,19 +126,16 @@ import BaseDateInput from '@/components/common/BaseDateInput.vue'
 import BaseInput from '@/components/common/BaseInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
+import AdjTypeButton from '@/components/common/AdjTypeButton.vue'
+import AdjItemRow from '@/components/common/AdjItemRow.vue'
 
-const props = defineProps<{
-  inventoryId: number
-  referencePurchaseId?: number | null
-}>()
+// ── Constants ─────────────────────────────────────────────────────────────────
+const ADJ_TYPES = [
+  { value: 'INCREASE', color: 'green', description: 'Add stock to inventory', icon: 'plus' },
+  { value: 'DECREASE', color: 'red', description: 'Remove stock from inventory', icon: 'minus' }
+] as const
 
-const emit = defineEmits<{
-  close: []
-  saved: []
-}>()
-
-// ── Static option lists ──────────────────────────────────────────────────────
-const reasonOptions = [
+const REASON_OPTIONS = [
   { value: 'PURCHASE_CORRECTION', label: 'Purchase Correction' },
   { value: 'DAMAGE', label: 'Damage' },
   { value: 'THEFT', label: 'Theft / Shrinkage' },
@@ -321,13 +144,17 @@ const reasonOptions = [
   { value: 'OTHER', label: 'Other' }
 ]
 
-// ── State ────────────────────────────────────────────────────────────────────
+const today = () => new Date().toISOString().split('T')[0]
+
+// ── Props / emits ─────────────────────────────────────────────────────────────
+const props = defineProps<{ inventoryId: number; referencePurchaseId?: number | null }>()
+const emit = defineEmits<{ close: []; saved: [] }>()
+
 const toast = useToast()
 const saving = ref(false)
 const errorMessage = ref('')
-const availabilityLoading = reactive<Record<number, boolean>>({})
-const availabilityData = reactive<Record<number, StockAvailability | null>>({})
 
+// ── Form ──────────────────────────────────────────────────────────────────────
 interface AdjItem {
   product: number | null
   system_quantity: number | null
@@ -335,15 +162,20 @@ interface AdjItem {
   unit_price: string
 }
 
+const EMPTY_ITEM = (): AdjItem => ({
+  product: null,
+  system_quantity: null,
+  actual_quantity: null,
+  unit_price: ''
+})
+
 const form = ref({
   adjustment_type: 'DECREASE' as 'INCREASE' | 'DECREASE',
-  adjustment_date: new Date().toISOString().split('T')[0],
-  reason: '' as string,
+  adjustment_date: today(),
+  reason: '',
   notes: '',
   reference_number: '',
-  items: [
-    { product: null, system_quantity: null, actual_quantity: null, unit_price: '' }
-  ] as AdjItem[]
+  items: [EMPTY_ITEM()]
 })
 
 // ── Computed ─────────────────────────────────────────────────────────────────
@@ -354,34 +186,11 @@ const canSubmit = computed(() =>
 )
 
 // ── Items ─────────────────────────────────────────────────────────────────────
-const addItem = () => form.value.items.push({
-  product: null,
-  system_quantity: null,
-  actual_quantity: null,
-  unit_price: ''
-})
-const removeItem = (index: number) => form.value.items.splice(index, 1)
-
-// ── Stock check ───────────────────────────────────────────────────────────────
-const checkAvailability = async (item: AdjItem, index: number) => {
-  if (!item.product || !props.inventoryId) return
-  availabilityLoading[index] = true
-  try {
-    availabilityData[index] = await StockAdjustmentService.checkAvailability(item.product, props.inventoryId)
-  } catch {
-    toast.error('Failed to check stock availability')
-  } finally {
-    availabilityLoading[index] = false
-  }
-}
-
-const autofillSystemQty = (item: AdjItem, index: number) => {
-  const data = availabilityData[index]
-  if (data) item.system_quantity = data.system_quantity
-}
+const addItem = () => form.value.items.push(EMPTY_ITEM())
+const removeItem = (idx: number) => form.value.items.splice(idx, 1)
 
 // ── Submit ────────────────────────────────────────────────────────────────────
-const handleSubmit = async () => {
+const save = async () => {
   errorMessage.value = ''
   saving.value = true
   try {
@@ -404,10 +213,11 @@ const handleSubmit = async () => {
     emit('saved')
   } catch (err: any) {
     const data = err?.response?.data
-    if (Array.isArray(data?.items)) errorMessage.value = data.items.join('\n')
-    else if (data?.detail) errorMessage.value = data.detail
-    else if (typeof data === 'object') errorMessage.value = Object.values(data).flat().join('\n')
-    else errorMessage.value = 'Failed to save adjustment.'
+    errorMessage.value =
+      Array.isArray(data?.items) ? data.items.join('\n') :
+        data?.detail ? data.detail :
+          typeof data === 'object' ? Object.values(data).flat().join('\n') :
+            'Failed to save adjustment.'
     toast.error('Failed to save stock adjustment')
   } finally {
     saving.value = false
