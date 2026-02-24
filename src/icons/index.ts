@@ -18,6 +18,7 @@ import InventoryIcon from './InventoryIcon.vue'
 import ProductsIcon from './ProductsIcon.vue'
 import SalesIcon from './SalesIcon.vue'
 import PurchaseIcon from './PurchaseIcon.vue'
+import ReturnsIcon from './ReturnsIcon.vue'
 export {
   BoxCubeIcon,
   CalenderIcon,
@@ -39,4 +40,5 @@ export {
   ProductsIcon,
   SalesIcon,
   PurchaseIcon,
+  ReturnsIcon,
 }

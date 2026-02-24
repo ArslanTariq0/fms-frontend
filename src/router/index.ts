@@ -185,6 +185,15 @@ const router = createRouter({
       },
     },
     {
+      path: '/returns-adjustments',
+      name: 'ReturnsAdjustments',
+      component: () => import('@/views/returns-adjustments/List.vue'),
+      meta: {
+        title: 'Returns & Adjustments',
+        requiresAuth: true,
+      },
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'NotFound',
       component: () => import('@/views/errors/notFound.vue'),
