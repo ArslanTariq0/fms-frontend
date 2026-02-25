@@ -16,8 +16,8 @@
     <div
       :class="[
         'grid gap-4 mb-4 pb-3 border-b-2 border-gray-200 dark:border-gray-700',
-        showStock 
-          ? 'grid-cols-[2fr_1fr_1fr_1fr_1fr_auto]' 
+        showStock
+          ? 'grid-cols-[2fr_1fr_1fr_1fr_1fr_auto]'
           : 'grid-cols-[2fr_1fr_1fr_1fr_auto]'
       ]"
     >
@@ -60,8 +60,8 @@
         :key="index"
         :class="[
           'grid gap-4 items-center bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-200',
-          showStock 
-            ? 'grid-cols-[2fr_1fr_1fr_1fr_1fr_auto]' 
+          showStock
+            ? 'grid-cols-[2fr_1fr_1fr_1fr_1fr_auto]'
             : 'grid-cols-[2fr_1fr_1fr_1fr_auto]'
         ]"
       >

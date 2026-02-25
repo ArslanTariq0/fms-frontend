@@ -122,6 +122,8 @@ export function useReturnModal<T extends ReturnPreview>(
 
   // ── Generic submit wrapper ───────────────────────────────────────────────────
   async function handleSubmit(serviceCall: () => Promise<void>, successMsg: string, errorMsg: string) {
+    if (saving.value) return          // ← guard must come FIRST, before any async gap
+
     errorMessage.value = ''
     if (!validateQuantities()) return
 
