@@ -68,7 +68,7 @@ export class PurchaseService {
    * Regular update without attachments
    */
   static async update(id: number, data: Partial<Purchase>): Promise<Purchase> {
-    const response = await api.put(`${this.baseUrl}/${id}/`, data)
+    const response = await api.patch(`${this.baseUrl}/${id}/`, data)
     return response.data
   }
 

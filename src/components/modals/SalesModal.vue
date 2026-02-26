@@ -16,133 +16,256 @@
       </div>
     </div>
 
-    <form v-else @submit.prevent="save" class="p-6 space-y-6">
+    <form v-else @submit.prevent="save" class="divide-y divide-gray-100 dark:divide-gray-700">
+
+      <!-- ── STATUS BANNER (edit only) ─────────────────────────────────────── -->
+      <template v-if="isEdit && updateTier">
+
+        <!-- HEADER_ONLY -->
+        <div v-if="updateTier.tier === 'HEADER_ONLY'"
+             class="mx-6 mt-6 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl p-4">
+          <div class="flex gap-3">
+            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center">
+              <svg class="w-4 h-4 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold text-amber-800 dark:text-amber-200">Sale Partially Locked</p>
+              <p class="text-xs text-amber-700 dark:text-amber-300 mt-0.5 leading-relaxed">
+                Payment activity exists on this record. <strong>Sale items and pricing are locked</strong> to protect financial integrity.
+                You can still update the customer, dates, and invoice details below.
+              </p>
+              <div class="mt-2 flex flex-wrap gap-1.5">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-700">
+                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                  Customer
+                </span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-700">
+                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                  Sale Date
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LOCKED -->
+        <div v-else-if="updateTier.tier === 'LOCKED'"
+             class="mx-6 mt-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl p-4 flex gap-3">
+          <div class="flex-shrink-0 w-8 h-8 rounded-full bg-red-100 dark:bg-red-900/40 flex items-center justify-center">
+            <svg class="w-4 h-4 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-red-800 dark:text-red-200">Read-Only — Fully Paid</p>
+            <p class="text-xs text-red-700 dark:text-red-300 mt-0.5">This sale has been fully paid. No edits are permitted.</p>
+          </div>
+        </div>
+
+      </template>
 
       <!-- Non-field error -->
       <div v-if="form.errors.has('non_field_errors')"
-           class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 text-sm text-red-800 dark:text-red-200">
+           class="mx-6 mt-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 text-sm text-red-800 dark:text-red-200">
         {{ form.getError('non_field_errors') }}
       </div>
 
-      <!-- Inventory & Customer -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <BaseSelect label="Inventory" v-model="form.inventory_id" :options="inventoriesOptions"
-                    placeholder="Select Inventory" required
-                    :error="form.getError('inventory') || form.getError('inventory_id')"
-                    @update:modelValue="handleInventoryChange" />
-        <BaseSelect label="Customer" v-model="form.customer_id" :options="customersOptions"
-                    placeholder="Select Customer" required
-                    :error="form.getError('customer')  || form.getError('customer_id')" />
+      <!-- ══════════════════════════════════════════════════════════════════════
+           SECTION 1 — SALE DETAILS (header fields — editable in HEADER_ONLY)
+           ══════════════════════════════════════════════════════════════════════ -->
+      <div class="p-6 space-y-4">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Sale Details</span>
+          <span v-if="isEdit && updateTier?.tier === 'HEADER_ONLY'"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700 border border-green-200">
+            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/></svg>
+            Editable
+          </span>
+        </div>
+
+        <!-- Inventory & Customer -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <BaseSelect
+            label="Inventory" v-model="form.inventory_id" :options="inventoriesOptions"
+            placeholder="Select Inventory" required
+            :error="form.getError('inventory') || form.getError('inventory_id')"
+            :disabled="!isFieldAllowed('inventory')"
+            @update:modelValue="handleInventoryChange" />
+          <BaseSelect
+            label="Customer" v-model="form.customer_id" :options="customersOptions"
+            placeholder="Select Customer" required
+            :error="form.getError('customer') || form.getError('customer_id')"
+            :disabled="!isFieldAllowed('customer')" />
+        </div>
+
+        <!--  Sale Date + Discount -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Sale Date <span class="text-red-500">*</span>
+            </label>
+            <BaseDateInput
+              v-model="form.sale_date"
+              :disabled="processing || !isFieldAllowed('sale_date')"
+              :error="form.getError('sale_date')" />
+          </div>
+          <BaseInput
+            label="Discount (Rs.)" type="number" v-model="form.discount"
+            placeholder="0.00" :min="0" step="0.01"
+            :disabled="processing || !isFieldAllowed('discount')"
+            :error="form.getError('discount')" />
+        </div>
       </div>
 
-      <!-- Items (locked / stock overlay) -->
-      <div
-        :class="['relative transition-all duration-300', isSaleFormLocked || loadingStock ? 'opacity-50 pointer-events-none' : '']">
-        <div v-if="loadingStock"
-             class="absolute inset-0 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm z-10 flex items-center justify-center rounded-lg">
-          <div class="text-center">
-            <div
-              class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto mb-2" />
-            <p class="text-sm text-gray-600 dark:text-gray-400">Loading stock…</p></div>
-        </div>
-
-        <ItemTable title="Sale Items" :items="form.items" :show-stock="true" :products="products"
-                   @add="addItem" @remove="removeItem" @product-change="onProductSelect">
-          <template #icon>
-            <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none"
-                 stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+      <!-- ══════════════════════════════════════════════════════════════════════
+           SECTION 2 — SALE ITEMS (locked independently in HEADER_ONLY)
+           ══════════════════════════════════════════════════════════════════════ -->
+      <div class="p-6">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Sale Items</span>
+          <span v-if="isEdit && !isFieldAllowed('items')"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-600">
+            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
             </svg>
-          </template>
-        </ItemTable>
-
-        <p v-if="form.hasError('items')" class="mt-2 text-xs text-red-600 dark:text-red-400">
-          {{ form.getError('items') }}</p>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Sale Date
-              <span class="text-red-500">*</span></label>
-            <BaseDateInput v-model="form.sale_date" :disabled="processing"
-                           :error="form.getError('sale_date')" />
-          </div>
-          <BaseInput label="Discount (Rs.)" type="number" v-model="form.discount" placeholder="0.00"
-                     :min="0" step="0.01" :disabled="processing"
-                     :error="form.getError('discount')" />
+            Locked
+          </span>
         </div>
 
-        <!-- Payment (create only) -->
-        <div v-if="!isEdit" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <!-- READ-ONLY items view when locked -->
+        <div v-if="isEdit && !isFieldAllowed('items')"
+             class="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <!-- Lock notice bar -->
+          <div class="flex items-center gap-3 px-4 py-3 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
+            <svg class="w-4 h-4 text-gray-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+            </svg>
+            <p class="text-xs text-gray-500 dark:text-gray-400">
+              Items are locked because payments have been recorded. Changing quantities or prices would create accounting discrepancies.
+            </p>
+          </div>
+          <!-- Read-only table -->
+          <table class="w-full text-sm">
+            <thead>
+            <tr class="bg-gray-100 dark:bg-gray-700/60 text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+              <th class="text-left px-4 py-2.5 font-medium">Product</th>
+              <th class="text-right px-4 py-2.5 font-medium">Stock</th>
+              <th class="text-right px-4 py-2.5 font-medium">Qty</th>
+              <th class="text-right px-4 py-2.5 font-medium">Unit Price</th>
+              <th class="text-right px-4 py-2.5 font-medium">Line Total</th>
+            </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+            <tr v-for="(item, i) in form.items" :key="i"
+                class="bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+              <td class="px-4 py-3 font-medium">{{ getProductName(item.product) }}</td>
+              <td class="px-4 py-3 text-right tabular-nums text-gray-400 text-xs">{{ item.available_stock ?? '—' }}</td>
+              <td class="px-4 py-3 text-right tabular-nums">{{ item.quantity }}</td>
+              <td class="px-4 py-3 text-right tabular-nums">Rs {{ item.price }}</td>
+              <td class="px-4 py-3 text-right tabular-nums font-semibold">Rs {{ fmt((item.quantity || 0) * (item.price || 0)) }}</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- EDITABLE ItemTable (FULL tier or create mode) -->
+        <div v-else>
+          <!-- Stock loading overlay — scoped only to the items table area -->
+          <div v-if="loadingStock" class="relative">
+            <div class="absolute inset-0 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm z-10 flex items-center justify-center rounded-xl">
+              <div class="text-center">
+                <div class="animate-spin rounded-full h-7 w-7 border-b-2 border-green-600 mx-auto mb-2" />
+                <p class="text-xs text-gray-500 dark:text-gray-400">Loading stock…</p>
+              </div>
+            </div>
+          </div>
+
+          <div :class="['transition-all duration-300', isSaleFormLocked ? 'opacity-50 pointer-events-none' : '']">
+            <ItemTable
+              title="Sale Items" :items="form.items" :show-stock="true" :products="products"
+              :disabled="processing || loadingStock"
+              @add="addItem" @remove="removeItem" @product-change="onProductSelect">
+              <template #icon>
+                <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                </svg>
+              </template>
+            </ItemTable>
+            <p v-if="form.hasError('items')" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ form.getError('items') }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════════════════
+           SECTION 3 — PAYMENT (create only)
+           ══════════════════════════════════════════════════════════════════════ -->
+      <div v-if="!isEdit" class="p-6 space-y-4">
+        <span class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 block mb-1">Payment</span>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <BaseSelect label="Payment Status" v-model="form.payment_status"
                       :options="PAYMENT_STATUS_OPTIONS" required
                       :error="form.getError('payment_status')" />
-          <BaseSelect label="Payment Method" v-model="form.payment_method"
+          <BaseSelect label="Payment Method" v-model="form.payment_method" v-if="showPaymentMethod"
                       :options="PAYMENT_METHOD_OPTIONS" required
                       :error="form.getError('payment_method')" />
         </div>
 
-        <!-- Paid amount -->
         <Transition enter-active-class="transition-all duration-300 ease-out"
-                    enter-from-class="opacity-0 -translate-y-2"
-                    enter-to-class="opacity-100 translate-y-0"
+                    enter-from-class="opacity-0 -translate-y-2" enter-to-class="opacity-100 translate-y-0"
                     leave-active-class="transition-all duration-200 ease-in"
-                    leave-from-class="opacity-100 translate-y-0"
-                    leave-to-class="opacity-0 -translate-y-2">
-          <div v-if="!isEdit && showAmountPaid" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-2">
+          <div v-if="showAmountPaid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Paid
-                Amount <span class="text-red-500">*</span></label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Paid Amount <span class="text-red-500">*</span>
+              </label>
               <div class="relative">
-                <span
-                  class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">Rs</span>
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">Rs</span>
                 <input type="number" v-model.number="form.paid_amount"
                        class="w-full pl-10 pr-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500"
-                       placeholder="0.00" min="0" step="0.01" :max="totalAmount"
-                       :disabled="processing" />
+                       placeholder="0.00" min="0" step="0.01" :max="totalAmount" :disabled="processing" />
               </div>
-              <p v-if="form.hasError('paid_amount')"
-                 class="mt-1 text-xs text-red-600 dark:text-red-400">{{ form.getError('paid_amount')
-                }}</p>
+              <p v-if="form.hasError('paid_amount')" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ form.getError('paid_amount') }}</p>
               <p v-else class="mt-1 text-xs text-gray-500">Maximum: Rs {{ fmt(totalAmount) }}</p>
             </div>
-            <div v-if="form.payment_status === 'PARTIAL'" class="flex items-end mb-4">
-              <div
-                class="w-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-4 py-2.5 flex justify-between">
-                <span
-                  class="text-sm font-medium text-amber-700 dark:text-amber-300">Remaining:</span>
-                <span class="text-base font-bold text-amber-700 dark:text-amber-300 tabular-nums">Rs {{ fmt(remainingBalance)
-                  }}</span>
+            <div v-if="form.payment_status === 'PARTIAL'" class="flex items-end mb-1">
+              <div class="w-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-4 py-2.5 flex justify-between">
+                <span class="text-sm font-medium text-amber-700 dark:text-amber-300">Remaining:</span>
+                <span class="text-base font-bold text-amber-700 dark:text-amber-300 tabular-nums">Rs {{ fmt(remainingBalance) }}</span>
               </div>
             </div>
           </div>
         </Transition>
+      </div>
 
-        <!-- Summary -->
-        <div class="border-t dark:border-gray-700 pt-4 mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div
-            class="flex justify-between items-center py-2 px-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Subtotal:</span>
-            <span class="text-base font-semibold tabular-nums">Rs {{ fmt(subtotal) }}</span>
+      <!-- ══════════════════════════════════════════════════════════════════════
+           SECTION 4 — TOTALS SUMMARY
+           ══════════════════════════════════════════════════════════════════════ -->
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="flex justify-between items-center py-2.5 px-4 bg-gray-50 dark:bg-gray-900/60 rounded-xl border border-gray-100 dark:border-gray-700">
+            <span class="text-sm text-gray-500 dark:text-gray-400">Subtotal</span>
+            <span class="text-sm font-semibold tabular-nums text-gray-800 dark:text-gray-200">Rs {{ fmt(subtotal) }}</span>
           </div>
-          <div
-            class="flex justify-between items-center py-2 px-4 bg-green-50 dark:bg-green-900/20 rounded-lg border-2 border-green-200 dark:border-green-800">
-            <span class="text-sm font-bold text-green-700 dark:text-green-300">Total:</span>
-            <span
-              class="text-lg font-bold text-green-700 dark:text-green-300 tabular-nums">Rs {{ fmt(totalAmount)
-              }}</span>
+          <div class="flex justify-between items-center py-2.5 px-4 bg-green-50 dark:bg-green-900/20 rounded-xl border-2 border-green-200 dark:border-green-800">
+            <span class="text-sm font-bold text-green-700 dark:text-green-300">Total</span>
+            <span class="text-lg font-bold text-green-700 dark:text-green-300 tabular-nums">Rs {{ fmt(totalAmount) }}</span>
           </div>
         </div>
       </div>
+
     </form>
 
     <template #footer>
       <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-3">
-        <BaseButton variant="secondary" :disabled="processing || loadingStock" fullWidth
-                    @click="close()">Cancel
+        <BaseButton variant="secondary" :disabled="processing || loadingStock" @click="close()">
+          {{ isLocked ? 'Close' : 'Cancel' }}
         </BaseButton>
-        <BaseButton variant="primary" :loading="processing" :disabled="isSubmitDisabled" fullWidth
-                    @click="save">
+        <BaseButton v-if="!isLocked" variant="primary" :loading="processing" :disabled="isSubmitDisabled" @click="save">
           {{ isEdit ? 'Update Sale' : 'Create Sale' }}
         </BaseButton>
       </div>
@@ -155,27 +278,21 @@
               leave-from-class="opacity-100" leave-to-class="opacity-0">
     <div v-if="showInventoryWarning" class="fixed inset-0 z-[60] flex items-center justify-center">
       <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" @click="cancelInventoryChange" />
-      <div
-        class="relative bg-white dark:bg-gray-800 rounded-lg shadow-2xl max-w-md w-full mx-4 p-6">
-        <div
-          class="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-amber-100 dark:bg-amber-900/30 rounded-full">
-          <svg class="w-6 h-6 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor"
-               viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      <div class="relative bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full mx-4 p-6">
+        <div class="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-amber-100 dark:bg-amber-900/30 rounded-full">
+          <svg class="w-6 h-6 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
         </div>
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white text-center mb-2">Change
-          Inventory?</h3>
-        <p class="text-sm text-gray-600 dark:text-gray-400 text-center mb-6">Changing the inventory
-          will clear all selected products. Do you want to continue?</p>
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white text-center mb-2">Change Inventory?</h3>
+        <p class="text-sm text-gray-600 dark:text-gray-400 text-center mb-6">Changing the inventory will clear all selected products. Do you want to continue?</p>
         <div class="flex gap-3">
           <button @click="cancelInventoryChange"
-                  class="flex-1 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+                  class="flex-1 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
             Cancel
           </button>
           <button @click="confirmInventoryChange"
-                  class="flex-1 px-4 py-2 text-sm font-medium text-white bg-amber-600 rounded-md hover:bg-amber-700 transition-colors">
+                  class="flex-1 px-4 py-2 text-sm font-medium text-white bg-amber-600 rounded-lg hover:bg-amber-700 transition-colors">
             Yes, Change
           </button>
         </div>
@@ -202,6 +319,13 @@ import BaseInput from '@/components/common/BaseInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import BaseDateInput from '@/components/common/BaseDateInput.vue'
 import ItemTable from '@/components/common/ItemTable.vue'
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+interface UpdateTier {
+  tier: 'FULL' | 'HEADER_ONLY' | 'LOCKED'
+  allowed_fields: string[]
+  reasons: string[]
+}
 
 // ── Constants ────────────────────────────────────────────────────────────────
 const PAYMENT_STATUS_OPTIONS = [
@@ -234,9 +358,7 @@ const loadingKeys = reactive({ inventories: false, customers: false, products: f
 const loadingStock = ref(false)
 const dataLoading = computed(() => Object.values(loadingKeys).some(Boolean))
 
-async function load<T>(key: keyof typeof loadingKeys, fetcher: () => Promise<{
-  results?: T[]
-}>, target: ReturnType<typeof ref>): Promise<void> {
+async function load<T>(key: keyof typeof loadingKeys, fetcher: () => Promise<{ results?: T[] }>, target: ReturnType<typeof ref>): Promise<void> {
   loadingKeys[key] = true
   try {
     target.value = (await fetcher()).results ?? []
@@ -247,14 +369,25 @@ async function load<T>(key: keyof typeof loadingKeys, fetcher: () => Promise<{
   }
 }
 
-const inventoriesOptions = computed(() => inventories.value.map(i => ({
-  value: i.id,
-  label: i.inventory_name ?? 'Unknown'
-})))
-const customersOptions = computed(() => customers.value.map(c => ({
-  value: c.id,
-  label: c.name ?? 'Unknown'
-})))
+const inventoriesOptions = computed(() => inventories.value.map(i => ({ value: i.id, label: i.inventory_name ?? 'Unknown' })))
+const customersOptions = computed(() => customers.value.map(c => ({ value: c.id, label: c.name ?? 'Unknown' })))
+
+// ── Update tier ───────────────────────────────────────────────────────────────
+const updateTier = ref<UpdateTier | null>(null)
+const isLocked = computed(() => updateTier.value?.tier === 'LOCKED')
+
+function isFieldAllowed(field: string): boolean {
+  if (!isEdit.value) return true
+  if (!updateTier.value) return true
+  if (updateTier.value.tier === 'FULL') return true
+  if (updateTier.value.tier === 'LOCKED') return false
+  return updateTier.value.allowed_fields.includes(field)
+}
+
+function getProductName(productId: any): string {
+  const found = products.value.find((p: any) => p.id === productId || p.id === Number(productId))
+  return (found as any)?.product_name ?? (found as any)?.name ?? `Product #${productId}`
+}
 
 // ── Inventory-change guard ────────────────────────────────────────────────────
 const showInventoryWarning = ref(false)
@@ -268,7 +401,7 @@ function handleInventoryChange(newId: number | null) {
     return
   }
   pendingInventoryId.value = newId
-  form.inventory_id = prevInventoryId.value   // revert visually
+  form.inventory_id = prevInventoryId.value
   showInventoryWarning.value = true
 }
 
@@ -308,19 +441,18 @@ const isEdit = computed(() => props.isEdit || !!props.sales)
 const subtotal = computed(() => form.items.reduce((s, i) => s + (i.quantity || 0) * (i.price || 0), 0))
 const totalAmount = computed(() => Math.max(0, subtotal.value - (parseFloat(String(form.discount)) || 0)))
 const remainingBalance = computed(() => Math.max(0, totalAmount.value - (parseFloat(String(form.paid_amount)) || 0)))
-const showAmountPaid = computed(() => form.payment_status === 'PARTIAL')
+const showAmountPaid = computed(() => ['PARTIAL'].includes(form.payment_status))
+const showPaymentMethod = computed(() => ['PARTIAL',"FULL"].includes(form.payment_status))
 const isSaleFormLocked = computed(() => !form.customer_id || !form.inventory_id)
 const isSubmitDisabled = computed(() =>
-  loadingStock.value || !form.inventory_id || !form.customer_id || !form.sale_date ||
+  isLocked.value || loadingStock.value || !form.inventory_id || !form.customer_id || !form.sale_date ||
   form.items.every(i => !i.product) || form.items.some(i => i.quantity <= 0)
 )
 const fmt = (n: number) => n.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
 
 // ── Items ─────────────────────────────────────────────────────────────────────
 const addItem = () => form.items.push(EMPTY_ITEM())
-const removeItem = (i: number) => {
-  if (form.items.length > 1) form.items.splice(i, 1)
-}
+const removeItem = (i: number) => { if (form.items.length > 1) form.items.splice(i, 1) }
 
 const onProductSelect = async (item: any) => {
   item.available_stock = 0
@@ -338,34 +470,25 @@ const onProductSelect = async (item: any) => {
 }
 
 // ── Watchers ──────────────────────────────────────────────────────────────────
-watch(subtotal, v => {
-  form.subtotal = v
-  form.total = totalAmount.value
-})
+watch(subtotal, v => { form.subtotal = v; form.total = totalAmount.value })
 
 watch(() => form.payment_status, s => {
   if (s === 'FULL') form.paid_amount = totalAmount.value
   else if (s === 'PENDING') form.paid_amount = 0
   else if (s === 'PARTIAL' && !form.paid_amount) form.paid_amount = 0
 })
-watch(totalAmount, t => {
-  if (!isEdit.value && form.payment_status === 'FULL') form.paid_amount = t
-})
+watch(totalAmount, t => { if (!isEdit.value && form.payment_status === 'FULL') form.paid_amount = t })
 
 watch(() => props.sales, async (s) => {
   if (s) {
+    updateTier.value = (s as any).update_tier ?? null
     form.populate({
       inventory_id: s.inventory ?? null,
       customer_id: s.customer ?? null,
       sale_date: s.sale_date ?? today(),
       payment_method: s.payment_method ?? 'CASH',
       payment_status: s.payment_status ?? 'FULL',
-      items: s.items?.map(i => ({
-        product: i.product ?? '',
-        quantity: i.quantity ?? 1,
-        price: i.price ?? 0,
-        available_stock: 0
-      })) ?? [EMPTY_ITEM()],
+      items: s.items?.map(i => ({ product: i.product ?? '', quantity: i.quantity ?? 1, price: i.price ?? 0, available_stock: 0 })) ?? [EMPTY_ITEM()],
       subtotal: s.subtotal ?? 0,
       discount: s.discount ?? 0,
       total: s.total ?? 0,
@@ -382,6 +505,7 @@ watch(() => props.sales, async (s) => {
       }
     }
   } else {
+    updateTier.value = null
     form.reset()
     form.sale_date = today()
     form.items = [EMPTY_ITEM()]
@@ -395,26 +519,32 @@ watch(() => props.sales, async (s) => {
 const save = () => submit(async () => {
   const validItems = form.items.filter(i => i.product && i.quantity > 0)
   if (!validItems.length) throw new Error('Please add at least one product to the sale')
+  const mapItems = (items: typeof validItems) => items.map(i => ({ product: i.product, quantity: i.quantity, price: i.price }))
 
-  const mapItems = (items: typeof validItems) =>
-    items.map(i => ({ product: i.product, quantity: i.quantity, price: i.price }))
+  let payload: Record<string, any>
 
-  const payload: any = {
-    inventory: form.inventory_id,
-    customer: form.customer_id,
-    sale_date: form.sale_date,
-    items: mapItems(validItems),
-    subtotal: form.subtotal,
-    discount: form.discount,
-    total: totalAmount.value
-  }
-
-  if (!isEdit.value) {
-    payload.payment_status = form.payment_status
-    payload.payment_method = form.payment_method
-    payload.amount_paid = form.payment_status === 'FULL' ? totalAmount.value
-      : form.payment_status === 'PENDING' ? 0
-        : form.paid_amount
+  if (isEdit.value && updateTier.value?.tier === 'HEADER_ONLY') {
+    const allowed = updateTier.value.allowed_fields
+    payload = {}
+    if (allowed.includes('customer')) payload.customer = form.customer_id
+    if (allowed.includes('sale_date')) payload.sale_date = form.sale_date
+  } else {
+    payload = {
+      inventory: form.inventory_id,
+      customer: form.customer_id,
+      sale_date: form.sale_date,
+      items: mapItems(validItems),
+      subtotal: form.subtotal,
+      discount: form.discount,
+      total: totalAmount.value
+    }
+    if (!isEdit.value) {
+      payload.payment_status = form.payment_status
+      payload.payment_method = form.payment_method
+      payload.amount_paid = form.payment_status === 'FULL' ? totalAmount.value
+        : form.payment_status === 'PENDING' ? 0
+          : form.paid_amount
+    }
   }
 
   const result = isEdit.value && props.sales
@@ -428,20 +558,12 @@ const save = () => submit(async () => {
 // ── Init ──────────────────────────────────────────────────────────────────────
 onMounted(() => {
   openModal()
-  load('inventories', () => InventoryLedgerService.getAll({
-    page_size: 100,
-    ordering: 'inventory_name'
-  }), inventories)
+  load('inventories', () => InventoryLedgerService.getAll({ page_size: 100, ordering: 'inventory_name' }), inventories)
   load('customers', () => CustomerService.getAll({ page_size: 100, ordering: 'name' }), customers)
-  load('products', () => ProductCatalogService.getAll({
-    page_size: 100,
-    ordering: 'name'
-  }), products)
+  load('products', () => ProductCatalogService.getAll({ page_size: 100, ordering: 'name' }), products)
 })
 </script>
 
 <style scoped>
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
+.tabular-nums { font-variant-numeric: tabular-nums; }
 </style>
