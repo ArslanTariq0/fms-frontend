@@ -140,7 +140,7 @@ const save = () => handleSubmit(
     status: baseForm.value.status as any,
     credit_note_number: (baseForm.value as any).note_number || undefined,
     items: Object.values(formItems.value).filter(i => i.quantity > 0)
-      .map(i => ({ product: i.product, quantity: i.quantity, price: i.price }))
+      .map(i => ({ product: i.product, quantity: i.quantity, price: i.price, supplier: i.supplier }))
   }),
   'Credit note created successfully!',
   'Failed to create sale return'

@@ -73,7 +73,7 @@
       </div>
 
       <!-- ══════════════════════════════════════════════════════════════════════
-           SECTION 1 — SALE DETAILS (header fields — editable in HEADER_ONLY)
+           SECTION 1 — SALE DETAILS
            ══════════════════════════════════════════════════════════════════════ -->
       <div class="p-6 space-y-4">
         <div class="flex items-center gap-2 mb-1">
@@ -102,7 +102,6 @@
 
         <!--  Sale Date + Discount -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
           <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Sale Date <span class="text-red-500">*</span>
@@ -121,7 +120,7 @@
       </div>
 
       <!-- ══════════════════════════════════════════════════════════════════════
-           SECTION 2 — SALE ITEMS (locked independently in HEADER_ONLY)
+           SECTION 2 — SALE ITEMS
            ══════════════════════════════════════════════════════════════════════ -->
       <div class="p-6">
         <div class="flex items-center gap-2 mb-4">
@@ -138,7 +137,6 @@
         <!-- READ-ONLY items view when locked -->
         <div v-if="isEdit && !isFieldAllowed('items')"
              class="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-          <!-- Lock notice bar -->
           <div class="flex items-center gap-3 px-4 py-3 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
             <svg class="w-4 h-4 text-gray-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
               <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
@@ -147,11 +145,11 @@
               Items are locked because payments have been recorded. Changing quantities or prices would create accounting discrepancies.
             </p>
           </div>
-          <!-- Read-only table -->
           <table class="w-full text-sm">
             <thead>
             <tr class="bg-gray-100 dark:bg-gray-700/60 text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">
               <th class="text-left px-4 py-2.5 font-medium">Product</th>
+              <th class="text-left px-4 py-2.5 font-medium">Supplier</th>
               <th class="text-right px-4 py-2.5 font-medium">Stock</th>
               <th class="text-right px-4 py-2.5 font-medium">Qty</th>
               <th class="text-right px-4 py-2.5 font-medium">Unit Price</th>
@@ -162,6 +160,7 @@
             <tr v-for="(item, i) in form.items" :key="i"
                 class="bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300">
               <td class="px-4 py-3 font-medium">{{ getProductName(item.product) }}</td>
+              <td class="px-4 py-3 text-gray-500 text-xs">{{ getSupplierName(item.supplier) }}</td>
               <td class="px-4 py-3 text-right tabular-nums text-gray-400 text-xs">{{ item.available_stock ?? '—' }}</td>
               <td class="px-4 py-3 text-right tabular-nums">{{ item.quantity }}</td>
               <td class="px-4 py-3 text-right tabular-nums">Rs {{ item.price }}</td>
@@ -171,9 +170,8 @@
           </table>
         </div>
 
-        <!-- EDITABLE ItemTable (FULL tier or create mode) -->
+        <!-- EDITABLE ItemTable -->
         <div v-else>
-          <!-- Stock loading overlay — scoped only to the items table area -->
           <div v-if="loadingStock" class="relative">
             <div class="absolute inset-0 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm z-10 flex items-center justify-center rounded-xl">
               <div class="text-center">
@@ -185,15 +183,17 @@
 
           <div :class="['transition-all duration-300', isSaleFormLocked ? 'opacity-50 pointer-events-none' : '']">
             <ItemTable
-              title="Sale Items" :items="form.items" :show-stock="true" :products="products"
+              title="Sale Items"
+              :items="form.items"
+              :show-stock="true"
+              :products="products"
+              :suppliers="suppliers"
               :disabled="processing || loadingStock"
-              @add="addItem" @remove="removeItem" @product-change="onProductSelect">
-              <template #icon>
-                <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                </svg>
-              </template>
-            </ItemTable>
+              @add="addItem"
+              @remove="removeItem"
+              @product-change="onProductSelect"
+              @supplier-change="onSupplierChange"
+            />
             <p v-if="form.hasError('items')" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ form.getError('items') }}</p>
           </div>
         </div>
@@ -303,7 +303,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, watch, onMounted, computed } from 'vue'
-import type { Sales, Customer, InventoryLedger, Product } from '@/types/api'
+import type { Sales, Customer, InventoryLedger, Product, Supplier } from '@/types/api'
 import Form from '@/utils/form'
 import api from '@/api'
 import { SalesService } from '@/services/SalesOrderServices'
@@ -311,6 +311,7 @@ import { CustomerService } from '@/services/CustomerService'
 import { InventoryLedgerService } from '@/services/InventoryLedgerService'
 import { ProductCatalogService } from '@/services/ProductCatalogService'
 import { ProductInventoryService } from '@/services/ProductInventoryService'
+import { SupplierService } from '@/services/SupplierManagmentService'
 import { useModalForm } from '@/composables/useModalForm'
 import { useToast } from '@/composables/useToast'
 import AppModal from '@/components/common/AppModal.vue'
@@ -340,7 +341,8 @@ const PAYMENT_METHOD_OPTIONS = [
   { value: 'CHEQUE', label: 'Cheque' },
   { value: 'OTHER', label: 'Other' }
 ]
-const EMPTY_ITEM = () => ({ product: '', quantity: 1, price: 0, available_stock: 0 })
+// supplier is per-item now; available_stock is fetched per product+inventory+supplier
+const EMPTY_ITEM = () => ({ product: '' as number | string, supplier: null as number | null, quantity: 1, price: 0, available_stock: 0 })
 const today = () => new Date().toISOString().split('T')[0]
 
 // ── Props / emits ─────────────────────────────────────────────────────────────
@@ -354,7 +356,8 @@ const { processing, show, openModal, close, submit } = useModalForm(emit)
 const inventories = ref<InventoryLedger[]>([])
 const customers = ref<Customer[]>([])
 const products = ref<Product[]>([])
-const loadingKeys = reactive({ inventories: false, customers: false, products: false })
+const suppliers = ref<Supplier[]>([])
+const loadingKeys = reactive({ inventories: false, customers: false, products: false, suppliers: false })
 const loadingStock = ref(false)
 const dataLoading = computed(() => Object.values(loadingKeys).some(Boolean))
 
@@ -387,6 +390,12 @@ function isFieldAllowed(field: string): boolean {
 function getProductName(productId: any): string {
   const found = products.value.find((p: any) => p.id === productId || p.id === Number(productId))
   return (found as any)?.product_name ?? (found as any)?.name ?? `Product #${productId}`
+}
+
+function getSupplierName(supplierId: any): string {
+  if (!supplierId) return '—'
+  const found = suppliers.value.find((s: any) => s.id === supplierId || s.id === Number(supplierId))
+  return (found as any)?.name ?? `Supplier #${supplierId}`
 }
 
 // ── Inventory-change guard ────────────────────────────────────────────────────
@@ -442,7 +451,7 @@ const subtotal = computed(() => form.items.reduce((s, i) => s + (i.quantity || 0
 const totalAmount = computed(() => Math.max(0, subtotal.value - (parseFloat(String(form.discount)) || 0)))
 const remainingBalance = computed(() => Math.max(0, totalAmount.value - (parseFloat(String(form.paid_amount)) || 0)))
 const showAmountPaid = computed(() => ['PARTIAL'].includes(form.payment_status))
-const showPaymentMethod = computed(() => ['PARTIAL',"FULL"].includes(form.payment_status))
+const showPaymentMethod = computed(() => ['PARTIAL', 'FULL'].includes(form.payment_status))
 const isSaleFormLocked = computed(() => !form.customer_id || !form.inventory_id)
 const isSubmitDisabled = computed(() =>
   isLocked.value || loadingStock.value || !form.inventory_id || !form.customer_id || !form.sale_date ||
@@ -454,12 +463,30 @@ const fmt = (n: number) => n.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
 const addItem = () => form.items.push(EMPTY_ITEM())
 const removeItem = (i: number) => { if (form.items.length > 1) form.items.splice(i, 1) }
 
+/**
+ * Called when product changes on a row.
+ * Resets supplier and clears stock until supplier is picked.
+ */
 const onProductSelect = async (item: any) => {
   item.available_stock = 0
-  if (!form.inventory_id || !item.product) return
+  item.supplier = null
+  // Stock will be loaded once supplier is also selected (see onSupplierChange)
+}
+
+/**
+ * Called when supplier changes on a row.
+ * Fetches stock filtered by product + inventory + supplier.
+ */
+const onSupplierChange = async (item: any) => {
+  item.available_stock = 0
+  if (!form.inventory_id || !item.product || !item.supplier) return
   loadingStock.value = true
   try {
-    const res = await ProductInventoryService.getStock(Number(item.product), Number(form.inventory_id))
+    const res = await ProductInventoryService.getStock(
+      Number(item.product),
+      Number(form.inventory_id),
+      Number(item.supplier)
+    )
     item.available_stock = res.results?.[0]?.inventories?.[0]?.quantity ?? 0
     if (item.quantity > item.available_stock) item.quantity = item.available_stock
   } catch {
@@ -488,7 +515,13 @@ watch(() => props.sales, async (s) => {
       sale_date: s.sale_date ?? today(),
       payment_method: s.payment_method ?? 'CASH',
       payment_status: s.payment_status ?? 'FULL',
-      items: s.items?.map(i => ({ product: i.product ?? '', quantity: i.quantity ?? 1, price: i.price ?? 0, available_stock: 0 })) ?? [EMPTY_ITEM()],
+      items: s.items?.map(i => ({
+        product: i.product ?? '',
+        supplier: (i as any).supplier ?? null,
+        quantity: i.quantity ?? 1,
+        price: i.price ?? 0,
+        available_stock: 0
+      })) ?? [EMPTY_ITEM()],
       subtotal: s.subtotal ?? 0,
       discount: s.discount ?? 0,
       total: s.total ?? 0,
@@ -499,7 +532,9 @@ watch(() => props.sales, async (s) => {
     if (form.inventory_id && form.items.length) {
       loadingStock.value = true
       try {
-        for (const item of form.items) if (item.product) await onProductSelect(item)
+        for (const item of form.items) {
+          if (item.product && item.supplier) await onSupplierChange(item)
+        }
       } finally {
         loadingStock.value = false
       }
@@ -519,7 +554,12 @@ watch(() => props.sales, async (s) => {
 const save = () => submit(async () => {
   const validItems = form.items.filter(i => i.product && i.quantity > 0)
   if (!validItems.length) throw new Error('Please add at least one product to the sale')
-  const mapItems = (items: typeof validItems) => items.map(i => ({ product: i.product, quantity: i.quantity, price: i.price }))
+  const mapItems = (items: typeof validItems) => items.map(i => ({
+    product: i.product,
+    supplier: i.supplier ?? null,
+    quantity: i.quantity,
+    price: i.price
+  }))
 
   let payload: Record<string, any>
 
@@ -561,6 +601,7 @@ onMounted(() => {
   load('inventories', () => InventoryLedgerService.getAll({ page_size: 100, ordering: 'inventory_name' }), inventories)
   load('customers', () => CustomerService.getAll({ page_size: 100, ordering: 'name' }), customers)
   load('products', () => ProductCatalogService.getAll({ page_size: 100, ordering: 'name' }), products)
+  load('suppliers', () => SupplierService.getAll({ page_size: 100, ordering: 'name' }), suppliers)
 })
 </script>
 

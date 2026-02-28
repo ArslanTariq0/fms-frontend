@@ -3,7 +3,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * PurchaseReturnModal and SaleReturnModal are structurally identical:
  *   • fetch a preview on mount
- *   • manage a formItems map keyed by product_id
+ *   • manage a formItems map keyed by `${product_id}_${supplier_id}`
  *   • compute a returnTotal
  *   • validate max_returnable on submit
  *   • share the same status options
@@ -18,6 +18,8 @@ import { useToast } from '@/composables/useToast'
 export interface ReturnPreviewItem {
   product_id:      number
   product_name:    string
+  supplier_id:      number
+  supplier_name:    string
   unit_price:      string
   max_returnable:  number
   [key: string]:   any
@@ -30,6 +32,7 @@ export interface ReturnPreview {
 
 export interface ReturnFormItem {
   product:  number
+  supplier:  number
   quantity: number
   price:    string
 }
@@ -51,7 +54,7 @@ export function useReturnModal<T extends ReturnPreview>(
   const saving         = ref(false)
   const errorMessage   = ref('')
   const preview        = ref<T | null>(null)
-  const formItems      = ref<Record<number, ReturnFormItem>>({})
+  const formItems      = ref<Record<string, ReturnFormItem>>({})
 
   const baseForm = ref({
     return_date: today(),
@@ -61,12 +64,17 @@ export function useReturnModal<T extends ReturnPreview>(
   })
 
   // ── Helpers ─────────────────────────────────────────────────────────────────
-  function getFormItem(productId: number): ReturnFormItem {
-    if (!formItems.value[productId]) {
-      const pi = preview.value?.items.find(i => i.product_id === productId)
-      formItems.value[productId] = { product: productId, quantity: 0, price: pi?.unit_price ?? '0' }
+  function itemKey(productId: number, supplierId: number = 0): string {
+    return `${productId}_${supplierId}`
+  }
+
+  function getFormItem(productId: number, supplierId: number = 0): ReturnFormItem {
+    const key = itemKey(productId, supplierId)
+    if (!formItems.value[key]) {
+      const pi = preview.value?.items.find(i => i.product_id === productId && i.supplier_id === supplierId)
+      formItems.value[key] = { product: productId, supplier: supplierId, quantity: 0, price: pi?.unit_price ?? '0' }
     }
-    return formItems.value[productId]
+    return formItems.value[key]
   }
 
   function formatDate(d: string) {
@@ -78,7 +86,7 @@ export function useReturnModal<T extends ReturnPreview>(
   const returnTotal = computed(() => {
     if (!preview.value) return '0.00'
     const total = preview.value.items.reduce((sum, item) => {
-      const fi = formItems.value[item.product_id]
+      const fi = formItems.value[itemKey(item.product_id, item.supplier_id)]
       return fi?.quantity > 0 ? sum + fi.quantity * parseFloat(item.unit_price) : sum
     }, 0)
     return total.toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -102,7 +110,7 @@ export function useReturnModal<T extends ReturnPreview>(
   // ── Validate quantities ──────────────────────────────────────────────────────
   function validateQuantities(): boolean {
     for (const item of preview.value?.items ?? []) {
-      const fi = formItems.value[item.product_id]
+      const fi = formItems.value[itemKey(item.product_id, item.supplier_id)]
       if (fi && fi.quantity > item.max_returnable) {
         errorMessage.value = `"${item.product_name}": Max returnable is ${item.max_returnable}`
         return false
@@ -145,7 +153,9 @@ export function useReturnModal<T extends ReturnPreview>(
     try {
       preview.value = await fetchPreview()
       preview.value.items.forEach(item => {
-        formItems.value[item.product_id] = { product: item.product_id, quantity: 0, price: item.unit_price }
+        formItems.value[itemKey(item.product_id, item.supplier_id)] = {
+          product: item.product_id, supplier: item.supplier_id, quantity: 0, price: item.unit_price,
+        }
       })
     } catch {
       toast.error('Failed to load returnable items')
