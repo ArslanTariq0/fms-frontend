@@ -1,17 +1,7 @@
 <template>
   <div class="space-y-3">
 
-    <!-- ── Column hint header ── -->
-    <div
-      v-if="suppliers && suppliers.length"
-      class="hidden md:grid grid-cols-2 gap-3 px-1"
-    >
-      <span class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Product *</span>
-      <span class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Supplier *</span>
-    </div>
-    <div v-else class="hidden md:block px-1">
-      <span class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Product *</span>
-    </div>
+
 
     <!-- ── Item rows ── -->
     <div class="space-y-2 max-h-[400px] overflow-y-auto pr-0.5">
@@ -40,7 +30,17 @@
         </div>
 
         <div class="p-4 space-y-3">
-
+          <!-- ── Column hint header ── -->
+          <div
+            v-if="suppliers && suppliers.length"
+            class="hidden md:grid grid-cols-2 gap-3 px-1"
+          >
+            <span class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Product *</span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Supplier *</span>
+          </div>
+          <div v-else class="hidden md:block px-1">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Product *</span>
+          </div>
           <!-- ── Line 1: Product + Supplier ── -->
           <div :class="['grid gap-3', (suppliers && suppliers.length) ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1']">
             <div class="space-y-1">

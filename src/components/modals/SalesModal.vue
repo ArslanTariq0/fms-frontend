@@ -194,7 +194,7 @@
               @product-change="onProductSelect"
               @supplier-change="onSupplierChange"
             />
-            <p v-if="form.hasError('items')" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ form.getError('items') }}</p>
+            <p v-if="firstItemError" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ firstItemError }}</p>
           </div>
         </div>
       </div>
@@ -256,6 +256,7 @@
             <span class="text-lg font-bold text-green-700 dark:text-green-300 tabular-nums">Rs {{ fmt(totalAmount) }}</span>
           </div>
         </div>
+        <p v-if="form.hasError('total')" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ form.getError('total') }}</p>
       </div>
 
     </form>
@@ -447,6 +448,22 @@ const form = reactive(new Form(
 const isEdit = computed(() => props.isEdit || !!props.sales)
 
 // ── Computed ─────────────────────────────────────────────────────────────────
+/** Returns the very first error message found in the items[] error array. */
+const firstItemError = computed<string | null>(() => {
+  const raw = form.errors.get('items') as any
+  if (!Array.isArray(raw)) return null
+  for (const itemErr of raw) {
+    if (itemErr && typeof itemErr === 'object') {
+      const firstField = Object.keys(itemErr)[0]
+      if (firstField) {
+        const msgs = itemErr[firstField]
+        return Array.isArray(msgs) ? (msgs[0] ?? null) : String(msgs)
+      }
+    }
+  }
+  return null
+})
+
 const subtotal = computed(() => form.items.reduce((s, i) => s + (i.quantity || 0) * (i.price || 0), 0))
 const totalAmount = computed(() => Math.max(0, subtotal.value - (parseFloat(String(form.discount)) || 0)))
 const remainingBalance = computed(() => Math.max(0, totalAmount.value - (parseFloat(String(form.paid_amount)) || 0)))
