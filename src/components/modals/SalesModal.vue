@@ -273,6 +273,14 @@
     </template>
   </AppModal>
 
+  <!-- Duplicate item dialog -->
+  <DuplicateItemDialog
+    :show="showDuplicateDialog"
+    :data="duplicatePending"
+    @merge="mergeDuplicate"
+    @keep-separate="keepSeparate"
+  />
+
   <!-- Inventory-change confirmation dialog -->
   <Transition enter-active-class="transition-opacity duration-300" enter-from-class="opacity-0"
               enter-to-class="opacity-100" leave-active-class="transition-opacity duration-200"
@@ -315,12 +323,14 @@ import { ProductInventoryService } from '@/services/ProductInventoryService'
 import { SupplierService } from '@/services/SupplierManagmentService'
 import { useModalForm } from '@/composables/useModalForm'
 import { useToast } from '@/composables/useToast'
+import { useItemDuplicates } from '@/composables/useItemDuplicates'
 import AppModal from '@/components/common/AppModal.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseInput from '@/components/common/BaseInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import BaseDateInput from '@/components/common/BaseDateInput.vue'
 import ItemTable from '@/components/common/ItemTable.vue'
+import DuplicateItemDialog from '@/components/common/DuplicateItemDialog.vue'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface UpdateTier {
@@ -453,6 +463,7 @@ const firstItemError = computed<string | null>(() => {
   const raw = form.errors.get('items') as any
   if (!Array.isArray(raw)) return null
   for (const itemErr of raw) {
+    if (itemErr && typeof itemErr !== 'object') return String(itemErr)
     if (itemErr && typeof itemErr === 'object') {
       const firstField = Object.keys(itemErr)[0]
       if (firstField) {
@@ -490,13 +501,11 @@ const onProductSelect = async (item: any) => {
   // Stock will be loaded once supplier is also selected (see onSupplierChange)
 }
 
-/**
- * Called when supplier changes on a row.
- * Fetches stock filtered by product + inventory + supplier.
- */
-const onSupplierChange = async (item: any) => {
-  item.available_stock = 0
-  if (!form.inventory_id || !item.product || !item.supplier) return
+// ── Duplicate item detection ──────────────────────────────────────────────────
+const { showDuplicateDialog, duplicatePending, checkDuplicate, mergeDuplicate, dismissDuplicate } =
+  useItemDuplicates(() => form.items)
+
+async function fetchStock(item: any) {
   loadingStock.value = true
   try {
     const res = await ProductInventoryService.getStock(
@@ -511,6 +520,31 @@ const onSupplierChange = async (item: any) => {
   } finally {
     loadingStock.value = false
   }
+}
+
+function keepSeparate() {
+  const item = duplicatePending.value ? form.items[duplicatePending.value.newIndex] : null
+  dismissDuplicate(item ? () => fetchStock(item) : undefined)
+}
+
+/**
+ * Called when supplier changes on a row.
+ * Checks for duplicate product+supplier combos first, then fetches stock.
+ */
+const onSupplierChange = async (item: any, index: number) => {
+  item.available_stock = 0
+  if (!form.inventory_id || !item.product || !item.supplier) return
+
+  const isDuplicate = checkDuplicate({
+    index,
+    productId: item.product,
+    productName: getProductName(item.product),
+    supplierId: item.supplier,
+    supplierName: getSupplierName(item.supplier),
+  })
+  if (isDuplicate) return
+
+  await fetchStock(item)
 }
 
 // ── Watchers ──────────────────────────────────────────────────────────────────
@@ -550,7 +584,7 @@ watch(() => props.sales, async (s) => {
       loadingStock.value = true
       try {
         for (const item of form.items) {
-          if (item.product && item.supplier) await onSupplierChange(item)
+          if (item.product && item.supplier) await fetchStock(item)
         }
       } finally {
         loadingStock.value = false

@@ -177,7 +177,7 @@
           <ItemTable
             title="Purchase Items" :items="form.items" :show-stock="false"
             :products="products" :disabled="processing"
-            @add="addItem" @remove="removeItem" @product-change="() => {}">
+            @add="addItem" @remove="removeItem" @product-change="onProductChange">
             <template #icon>
               <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
@@ -288,7 +288,9 @@
             <span class="text-lg font-bold text-blue-700 dark:text-blue-300 tabular-nums">Rs {{ fmt(totalAmount) }}</span>
           </div>
         </div>
+        <p v-if="form.hasError('total')" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ form.getError('total') }}</p>
       </div>
+
 
     </form>
 
@@ -303,6 +305,14 @@
       </div>
     </template>
   </AppModal>
+
+  <!-- Duplicate item dialog -->
+  <DuplicateItemDialog
+    :show="showDuplicateDialog"
+    :data="duplicatePending"
+    @merge="mergeDuplicate"
+    @keep-separate="dismissDuplicate"
+  />
 </template>
 
 <script setup lang="ts">
@@ -316,6 +326,7 @@ import { InventoryLedgerService } from '@/services/InventoryLedgerService'
 import { ProductCatalogService } from '@/services/ProductCatalogService'
 import { useModalForm } from '@/composables/useModalForm'
 import { useToast } from '@/composables/useToast'
+import { useItemDuplicates } from '@/composables/useItemDuplicates'
 import AppModal from '@/components/common/AppModal.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseInput from '@/components/common/BaseInput.vue'
@@ -323,6 +334,7 @@ import BaseSelect from '@/components/common/BaseSelect.vue'
 import BaseDateInput from '@/components/common/BaseDateInput.vue'
 import ItemTable from '@/components/common/ItemTable.vue'
 import SelectableInput from '@/components/common/SelectableInput.vue'
+import DuplicateItemDialog from '@/components/common/DuplicateItemDialog.vue'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface UpdateTier {
@@ -440,6 +452,19 @@ const fmt = (n: number) => n.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
 // ── Items ─────────────────────────────────────────────────────────────────────
 const addItem = () => form.items.push(EMPTY_ITEM())
 const removeItem = (i: number) => { if (form.items.length > 1) form.items.splice(i, 1) }
+
+// ── Duplicate item detection ──────────────────────────────────────────────────
+const { showDuplicateDialog, duplicatePending, checkDuplicate, mergeDuplicate, dismissDuplicate } =
+  useItemDuplicates(() => form.items)
+
+const onProductChange = (item: any, index: number) => {
+  if (!item.product) return
+  checkDuplicate({
+    index,
+    productId: item.product,
+    productName: getProductName(item.product),
+  })
+}
 
 // ── Watchers ──────────────────────────────────────────────────────────────────
 watch(() => form.payment_status, s => {
