@@ -33,21 +33,20 @@
             <div class="flex-1 min-w-0">
               <p class="text-sm font-semibold text-amber-800 dark:text-amber-200">Purchase Partially Locked</p>
               <p class="text-xs text-amber-700 dark:text-amber-300 mt-0.5 leading-relaxed">
-                Payment activity exists on this record. <strong>Purchase items and pricing are locked</strong> to protect financial integrity.
-                You can still update the supplier, dates, and invoice details below.
+                <template v-if="updateTier.allowed_fields.includes('supplier')">
+                  Payment activity exists on this record. <strong>Purchase items and pricing are locked</strong> to protect financial integrity.
+                  You can still update the supplier, dates, and invoice details below.
+                </template>
+                <template v-else>
+                  Items from this purchase have been sold. <strong>Purchase items, pricing and supplier are locked</strong> to protect stock integrity.
+                  You can still update the dates and invoice details below.
+                </template>
               </p>
               <div class="mt-2 flex flex-wrap gap-1.5">
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-700">
+                <span v-for="label in headerAllowedPills" :key="label"
+                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-700">
                   <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                  Supplier
-                </span>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-700">
-                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                  Purchase Date
-                </span>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-700">
-                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                  Invoice Number
+                  {{ label }}
                 </span>
               </div>
             </div>
@@ -90,13 +89,15 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <SelectableInput
-            label="Supplier" v-model="form.supplier" :options="suppliers" required
-            :error="form.getError('supplier')" :loading="processing"
+          <BaseSelect
+            label="Supplier" v-model="form.supplier" :options="suppliersOptions"
+            placeholder="Select Supplier" required
+            :error="form.getError('supplier')"
             :disabled="!isFieldAllowed('supplier')" />
-          <SelectableInput
-            label="Inventory" v-model="form.inventory" :options="inventories" required
-            :error="form.getError('inventory')" :loading="processing"
+          <BaseSelect
+            label="Inventory" v-model="form.inventory" :options="inventoriesOptions"
+            placeholder="Select Inventory" required
+            :error="form.getError('inventory')"
             :disabled="!isFieldAllowed('inventory')" />
         </div>
 
@@ -333,7 +334,6 @@ import BaseInput from '@/components/common/BaseInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import BaseDateInput from '@/components/common/BaseDateInput.vue'
 import ItemTable from '@/components/common/ItemTable.vue'
-import SelectableInput from '@/components/common/SelectableInput.vue'
 import DuplicateItemDialog from '@/components/common/DuplicateItemDialog.vue'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -371,6 +371,8 @@ const inventories = ref<Inventory[]>([])
 const products = ref<ProductCatalog[]>([])
 const loadingKeys = reactive({ suppliers: false, inventories: false, products: false })
 const dataLoading = computed(() => Object.values(loadingKeys).some(Boolean))
+const suppliersOptions = computed(() => suppliers.value.map(s => ({ value: s.id, label: (s as any).name ?? 'Unknown' })))
+const inventoriesOptions = computed(() => inventories.value.map(i => ({ value: i.id, label: (i as any).inventory_name ?? 'Unknown' })))
 
 async function load<T>(key: keyof typeof loadingKeys, fetcher: () => Promise<{ results?: T[] }>, target: ReturnType<typeof ref>): Promise<void> {
   loadingKeys[key] = true
@@ -384,8 +386,17 @@ async function load<T>(key: keyof typeof loadingKeys, fetcher: () => Promise<{ r
 }
 
 // ── Update tier ───────────────────────────────────────────────────────────────
+const FIELD_LABELS: Record<string, string> = {
+  supplier: 'Supplier',
+  purchase_date: 'Purchase Date',
+  invoice_number: 'Invoice Number',
+  discount: 'Discount',
+}
 const updateTier = ref<UpdateTier | null>(null)
 const isLocked = computed(() => updateTier.value?.tier === 'LOCKED')
+const headerAllowedPills = computed(() =>
+  (updateTier.value?.allowed_fields ?? []).filter(f => f in FIELD_LABELS).map(f => FIELD_LABELS[f])
+)
 
 function isFieldAllowed(field: string): boolean {
   if (!isEdit.value) return true

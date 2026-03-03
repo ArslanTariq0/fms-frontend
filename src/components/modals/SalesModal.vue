@@ -33,17 +33,15 @@
             <div class="flex-1 min-w-0">
               <p class="text-sm font-semibold text-amber-800 dark:text-amber-200">Sale Partially Locked</p>
               <p class="text-xs text-amber-700 dark:text-amber-300 mt-0.5 leading-relaxed">
-                Payment activity exists on this record. <strong>Sale items and pricing are locked</strong> to protect financial integrity.
-                You can still update the customer, dates, and invoice details below.
+                This sale has {{ updateTier.reasons.join(' and ') }}.
+                <strong>Sale items, pricing, inventory and discount are locked</strong> to protect financial integrity.
+                Only {{ headerAllowedPills.join(', ') }} can be edited.
               </p>
               <div class="mt-2 flex flex-wrap gap-1.5">
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-700">
+                <span v-for="label in headerAllowedPills" :key="label"
+                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-700">
                   <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                  Customer
-                </span>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-700">
-                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                  Sale Date
+                  {{ label }}
                 </span>
               </div>
             </div>
@@ -387,8 +385,18 @@ const inventoriesOptions = computed(() => inventories.value.map(i => ({ value: i
 const customersOptions = computed(() => customers.value.map(c => ({ value: c.id, label: c.name ?? 'Unknown' })))
 
 // ── Update tier ───────────────────────────────────────────────────────────────
+const FIELD_LABELS: Record<string, string> = {
+  customer: 'Customer',
+  sale_date: 'Sale Date',
+  inventory: 'Inventory',
+  discount: 'Discount',
+  payment_status: 'Payment Status',
+}
 const updateTier = ref<UpdateTier | null>(null)
 const isLocked = computed(() => updateTier.value?.tier === 'LOCKED')
+const headerAllowedPills = computed(() =>
+  (updateTier.value?.allowed_fields ?? []).filter(f => f in FIELD_LABELS).map(f => FIELD_LABELS[f])
+)
 
 function isFieldAllowed(field: string): boolean {
   if (!isEdit.value) return true
