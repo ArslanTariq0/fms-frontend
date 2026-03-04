@@ -176,7 +176,7 @@
         <!-- EDITABLE ItemTable (FULL tier or create mode) -->
         <div v-else :class="['transition-all duration-300', (!form.supplier || !form.inventory) ? 'opacity-50 pointer-events-none' : '']">
           <ItemTable
-            title="Purchase Items" :items="form.items" :show-stock="false"
+            title="Purchase Items" :items="form.items" :show-stock="false" :show-expiry="true"
             :products="products" :disabled="processing"
             @add="addItem" @remove="removeItem" @product-change="onProductChange">
             <template #icon>
@@ -355,7 +355,7 @@ const PAYMENT_METHOD_OPTIONS = [
   { value: 'CHEQUE', label: 'Cheque' },
   { value: 'OTHER', label: 'Other' }
 ]
-const EMPTY_ITEM = () => ({ product: null, quantity: 1, price: 0 })
+const EMPTY_ITEM = () => ({ product: null, quantity: 1, price: 0, expiry_date: null as string | null })
 const today = () => new Date().toISOString().split('T')[0]
 
 // ── Props / emits ─────────────────────────────────────────────────────────────
@@ -490,7 +490,7 @@ watch(() => props.purchase, (p) => {
     form.populate({
       supplier: p.supplier ?? null, inventory: p.inventory ?? null,
       purchase_date: p.purchase_date ?? today(), invoice_number: p.invoice_number ?? '',
-      items: p.items?.map(i => ({ product: i.product ?? null, quantity: i.quantity ?? 1, price: Number(i.price) || 0 })) ?? [EMPTY_ITEM()],
+      items: p.items?.map(i => ({ product: i.product ?? null, quantity: i.quantity ?? 1, price: Number(i.price) || 0, expiry_date: (i as any).expiry_date ?? null })) ?? [EMPTY_ITEM()],
       discount: p.discount ?? 0, payment_method: p.payment_method ?? 'CASH',
       payment_status: p.payment_status ?? 'FULL', amount_paid: p.amount_paid ?? 0
     })
@@ -509,7 +509,7 @@ watch(() => props.purchase, (p) => {
 const save = () => submit(async () => {
   const validItems = form.items.filter(i => i.product && i.quantity > 0)
   if (!validItems.length) throw new Error('Please add at least one product.')
-  const mapItems = (items: typeof validItems) => items.map(i => ({ product: i.product, quantity: i.quantity, price: i.price }))
+  const mapItems = (items: typeof validItems) => items.map(i => ({ product: i.product, quantity: i.quantity, price: i.price, expiry_date: i.expiry_date || null }))
 
   let result: Purchase
 

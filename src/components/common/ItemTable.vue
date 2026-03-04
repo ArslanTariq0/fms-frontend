@@ -65,7 +65,7 @@
             </div>
           </div>
 
-          <!-- ── Line 2: Qty | Stock | Price | Total ── -->
+          <!-- ── Line 2: Qty | Stock | Price | (Expiry) | Total ── -->
           <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
 
             <!-- Quantity -->
@@ -133,6 +133,24 @@
             </div>
 
           </div>
+
+          <!-- ── Line 3: Expiry Date (purchase only) ── -->
+          <div v-if="showExpiry" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label class="block text-xs font-medium text-gray-500 dark:text-gray-400">
+                Expiry Date <span class="font-normal">(optional)</span>
+              </label>
+              <BaseDateInput
+                :model-value="item.expiry_date ?? null"
+                @update:model-value="item.expiry_date = $event || null"
+                :disabled="disabled"
+                :error="item.expiry_date && item.expiry_date <= todayDate ? 'Expiry date must be a future date' : undefined"
+              />
+              <p v-if="!item.expiry_date || item.expiry_date > todayDate" class="text-xs text-gray-400 dark:text-gray-500">
+                Leave blank if this product has no expiry date
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -155,6 +173,7 @@
 
 <script setup lang="ts">
 import { computed, defineComponent, ref, nextTick, onMounted, onUnmounted, h, Teleport, Transition } from 'vue'
+import BaseDateInput from '@/components/common/BaseDateInput.vue'
 
 // ── ProductDropdown — inline teleported component ────────────────────────────
 const ProductDropdown = defineComponent({
@@ -309,12 +328,17 @@ const props = defineProps<{
     quantity: number
     price: number
     available_stock?: number
+    expiry_date?: string | null
   }[]
   products:   { id: number; product_name: string }[]
   suppliers?: { id: number; name: string }[]
   showStock?:  boolean
+  showExpiry?: boolean
   disabled?:   boolean
 }>()
+
+const todayDate    = new Date().toISOString().split('T')[0]
+const tomorrowDate = (() => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().split('T')[0] })()
 
 const emit = defineEmits<{
   (e: 'add'): void
