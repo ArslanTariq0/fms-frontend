@@ -101,7 +101,7 @@
             :disabled="!isFieldAllowed('inventory')" />
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <BaseInput
             label="Invoice Number" v-model="form.invoice_number"
             placeholder="e.g. INV-2024-001"
@@ -120,7 +120,13 @@
             label="Discount (Rs.)" type="number" v-model="form.discount"
             placeholder="0.00" :min="0" step="0.01"
             :disabled="processing || !isFieldAllowed('discount')"
-            :error="form.getError('discount')" />
+            :error="form.getError('discount')"
+            @update:modelValue="onDiscountAmountChange" />
+          <BaseInput
+            label="Discount (%)" type="number" v-model="discountPercent"
+            placeholder="0.00" :min="0" :max="100" step="0.01"
+            :disabled="processing || !isFieldAllowed('discount')"
+            @update:modelValue="onDiscountPercentChange" />
         </div>
       </div>
 
@@ -448,6 +454,26 @@ const form = reactive(new Form(
 
 const isEdit = computed(() => props.isEdit || !!props.purchase)
 
+// ── Discount sync ────────────────────────────────────────────────────────────
+const discountPercent = ref(0)
+let _syncingDiscount = false
+
+function onDiscountPercentChange(pct: any) {
+  if (_syncingDiscount) return
+  _syncingDiscount = true
+  const p = parseFloat(String(pct)) || 0
+  form.discount = Math.round(subtotal.value * p / 100 * 100) / 100
+  _syncingDiscount = false
+}
+
+function onDiscountAmountChange(amt: any) {
+  if (_syncingDiscount) return
+  _syncingDiscount = true
+  const a = parseFloat(String(amt)) || 0
+  discountPercent.value = subtotal.value > 0 ? Math.round(a / subtotal.value * 10000) / 100 : 0
+  _syncingDiscount = false
+}
+
 // ── Computed ─────────────────────────────────────────────────────────────────
 const subtotal = computed(() => form.items.reduce((s, i) => s + (i.quantity || 0) * (i.price || 0), 0))
 const totalAmount = computed(() => Math.max(0, subtotal.value - (parseFloat(String(form.discount)) || 0)))
@@ -478,6 +504,14 @@ const onProductChange = (item: any, index: number) => {
 }
 
 // ── Watchers ──────────────────────────────────────────────────────────────────
+watch(subtotal, v => {
+  if (discountPercent.value > 0) {
+    _syncingDiscount = true
+    form.discount = Math.round(v * discountPercent.value / 100 * 100) / 100
+    _syncingDiscount = false
+  }
+})
+
 watch(() => form.payment_status, s => {
   if (s === 'FULL') form.amount_paid = totalAmount.value
   else if (s === 'PENDING') form.amount_paid = 0
@@ -494,6 +528,9 @@ watch(() => props.purchase, (p) => {
       discount: p.discount ?? 0, payment_method: p.payment_method ?? 'CASH',
       payment_status: p.payment_status ?? 'FULL', amount_paid: p.amount_paid ?? 0
     })
+    const disc = parseFloat(String(p.discount)) || 0
+    const sub = p.items?.reduce((acc, i) => acc + (i.quantity || 0) * (Number(i.price) || 0), 0) ?? 0
+    discountPercent.value = sub > 0 ? Math.round(disc / sub * 10000) / 100 : 0
   } else {
     updateTier.value = null
     form.reset()
@@ -501,6 +538,7 @@ watch(() => props.purchase, (p) => {
     form.items = [EMPTY_ITEM()]
     form.payment_method = 'CASH'
     form.payment_status = 'FULL'
+    discountPercent.value = 0
     selectedFiles.value = []
   }
 }, { immediate: true })

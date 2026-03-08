@@ -323,13 +323,16 @@ const handleSave = async (salesData: Partial<Sales>) => {
     if (salesData) {
       if (editMode) {
         toast.success('Sales updated successfully!')
+        closeModal()
+        handleRefresh()
       } else {
         toast.success('Sales created successfully!')
+        closeModal()
+        handleRefresh()
+        const invoiceUrl = SalesService.getInvoiceUrl((salesData as any).id)
+        window.open(invoiceUrl, '_blank', 'noopener,noreferrer')
       }
     }
-
-    closeModal()
-    handleRefresh()
   } catch (error: any) {
     console.error('Failed to save Sales:', error)
     const errorMessage = 'Failed to save Sales. Please try again.'

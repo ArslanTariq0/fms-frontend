@@ -54,12 +54,19 @@ const CATEGORY_OPTIONS = [
 const UNIT_OPTIONS = [
   { value: 'gram', label: 'Gram' },
   { value: 'kg', label: 'Kg' },
-  { value: 'halfkg', label: 'Half Kg' },
+  { value: 'half_kg', label: 'Half Kg' },
   { value: 'packet', label: 'Packet' },
   { value: '40kg', label: '40 Kg' },
   { value: 'liter', label: 'Liter' },
   { value: 'bag', label: 'Bag' },
-  { value: 'bottle', label: 'Bottle' }
+  { value: 'bottle', label: 'Bottle' },
+  { value: 'can_10lt', label: 'Can 10Lt' },
+  { value: 'can_20lt', label: 'Can 20Lt' },
+  { value: 'can_4lt', label: 'Can 4Lt' },
+  { value: 'can_3lt', label: 'Can 3Lt' },
+  { value: 'can_2lt', label: 'Can 2Lt' },
+  { value: 'can_1lt', label: 'Can 1Lt' },
+  { value: 'can', label: 'Can' },
 ]
 
 const props = defineProps<{ productCatalog?: ProductCatalog | null; isEdit?: boolean }>()

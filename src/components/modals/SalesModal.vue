@@ -99,7 +99,7 @@
         </div>
 
         <!--  Sale Date + Discount -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Sale Date <span class="text-red-500">*</span>
@@ -113,7 +113,13 @@
             label="Discount (Rs.)" type="number" v-model="form.discount"
             placeholder="0.00" :min="0" step="0.01"
             :disabled="processing || !isFieldAllowed('discount')"
-            :error="form.getError('discount')" />
+            :error="form.getError('discount')"
+            @update:modelValue="onDiscountAmountChange" />
+          <BaseInput
+            label="Discount (%)" type="number" v-model="discountPercent"
+            placeholder="0.00" :min="0" :max="100" step="0.01"
+            :disabled="processing || !isFieldAllowed('discount')"
+            @update:modelValue="onDiscountPercentChange" />
         </div>
       </div>
 
@@ -483,6 +489,25 @@ const firstItemError = computed<string | null>(() => {
   return null
 })
 
+const discountPercent = ref(0)
+let _syncingDiscount = false
+
+function onDiscountPercentChange(pct: any) {
+  if (_syncingDiscount) return
+  _syncingDiscount = true
+  const p = parseFloat(String(pct)) || 0
+  form.discount = Math.round(subtotal.value * p / 100 * 100) / 100
+  _syncingDiscount = false
+}
+
+function onDiscountAmountChange(amt: any) {
+  if (_syncingDiscount) return
+  _syncingDiscount = true
+  const a = parseFloat(String(amt)) || 0
+  discountPercent.value = subtotal.value > 0 ? Math.round(a / subtotal.value * 10000) / 100 : 0
+  _syncingDiscount = false
+}
+
 const subtotal = computed(() => form.items.reduce((s, i) => s + (i.quantity || 0) * (i.price || 0), 0))
 const totalAmount = computed(() => Math.max(0, subtotal.value - (parseFloat(String(form.discount)) || 0)))
 const remainingBalance = computed(() => Math.max(0, totalAmount.value - (parseFloat(String(form.paid_amount)) || 0)))
@@ -556,7 +581,16 @@ const onSupplierChange = async (item: any, index: number) => {
 }
 
 // ── Watchers ──────────────────────────────────────────────────────────────────
-watch(subtotal, v => { form.subtotal = v; form.total = totalAmount.value })
+watch(subtotal, v => {
+  form.subtotal = v
+  // If a percent discount is active, keep it applied to the new subtotal
+  if (discountPercent.value > 0) {
+    _syncingDiscount = true
+    form.discount = Math.round(v * discountPercent.value / 100 * 100) / 100
+    _syncingDiscount = false
+  }
+  form.total = totalAmount.value
+})
 
 watch(() => form.payment_status, s => {
   if (s === 'FULL') form.paid_amount = totalAmount.value
@@ -587,6 +621,9 @@ watch(() => props.sales, async (s) => {
       paid_amount: s.amount_paid ?? 0
     })
     prevInventoryId.value = s.inventory ?? null
+    const disc = parseFloat(String(s.discount)) || 0
+    const sub = s.items?.reduce((acc, i) => acc + (i.quantity || 0) * (parseFloat(String(i.price)) || 0), 0) ?? 0
+    discountPercent.value = sub > 0 ? Math.round(disc / sub * 10000) / 100 : 0
     await new Promise(r => setTimeout(r, 100))
     if (form.inventory_id && form.items.length) {
       loadingStock.value = true
@@ -605,6 +642,7 @@ watch(() => props.sales, async (s) => {
     form.items = [EMPTY_ITEM()]
     form.payment_method = 'CASH'
     form.payment_status = 'FULL'
+    discountPercent.value = 0
     prevInventoryId.value = null
   }
 }, { immediate: true })
