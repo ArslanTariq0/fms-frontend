@@ -1,6 +1,5 @@
 <template>
   <div ref="wrapperRef" class="relative w-full flex flex-col">
-
     <!-- Label -->
     <label v-if="label" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
       {{ label }}
@@ -26,7 +25,9 @@
       <!-- Selected value / placeholder -->
       <span
         v-if="!multiple"
-        :class="selectedLabel ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'"
+        :class="
+          selectedLabel ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'
+        "
       >
         {{ selectedLabel || placeholder }}
       </span>
@@ -68,6 +69,7 @@
     >
       <div
         v-if="isOpen"
+        @mousedown.stop
         class="absolute left-0 right-0 z-[9999] mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg shadow-2xl overflow-hidden"
         style="top: 100%"
       >
@@ -80,8 +82,12 @@
               stroke="currentColor"
               viewBox="0 0 24 24"
             >
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
             </svg>
             <input
               ref="searchInputRef"
@@ -95,7 +101,6 @@
 
         <!-- Options list -->
         <div class="overflow-y-auto max-h-48 py-1">
-
           <!-- Clear option (single, optional) -->
           <div
             v-if="!multiple && selectedLabel && !required"
@@ -103,8 +108,12 @@
             class="px-3 py-2 text-sm text-gray-400 dark:text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer flex items-center gap-2 italic"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M6 18L18 6M6 6l12 12" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
             Clear selection
           </div>
@@ -131,10 +140,19 @@
                   : 'border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-700',
               ]"
             >
-              <svg v-if="isSelected(option)" class="w-2.5 h-2.5 text-white" fill="none"
-                   stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
-                      d="M5 13l4 4L19 7" />
+              <svg
+                v-if="isSelected(option)"
+                class="w-2.5 h-2.5 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="3"
+                  d="M5 13l4 4L19 7"
+                />
               </svg>
             </span>
 
@@ -146,8 +164,12 @@
               stroke="currentColor"
               viewBox="0 0 24 24"
             >
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                    d="M5 13l4 4L19 7" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.5"
+                d="M5 13l4 4L19 7"
+              />
             </svg>
             <span v-else class="w-3.5 flex-shrink-0" />
 
@@ -156,10 +178,18 @@
 
           <!-- Empty state -->
           <div v-if="!filteredOptions.length" class="px-3 py-6 text-center">
-            <svg class="w-8 h-8 text-gray-300 dark:text-gray-600 mx-auto mb-2" fill="none"
-                 stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            <svg
+              class="w-8 h-8 text-gray-300 dark:text-gray-600 mx-auto mb-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
             </svg>
             <p class="text-xs text-gray-400 dark:text-gray-500">No results for "{{ search }}"</p>
           </div>
@@ -170,7 +200,9 @@
           v-if="multiple && selectedOptions.length > 0"
           class="px-3 py-2 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between bg-gray-50 dark:bg-gray-800/80"
         >
-          <span class="text-xs text-gray-500 dark:text-gray-400">{{ selectedOptions.length }} selected</span>
+          <span class="text-xs text-gray-500 dark:text-gray-400"
+            >{{ selectedOptions.length }} selected</span
+          >
           <button
             type="button"
             @click.stop="clearSelection"
@@ -185,9 +217,11 @@
     <!-- Error -->
     <p v-if="error" class="mt-1 text-xs text-red-600 dark:text-red-400 flex items-center gap-1">
       <svg class="w-3 h-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-        <path fill-rule="evenodd"
-              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-              clip-rule="evenodd" />
+        <path
+          fill-rule="evenodd"
+          d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+          clip-rule="evenodd"
+        />
       </svg>
       {{ error }}
     </p>
@@ -201,20 +235,20 @@ const props = defineProps({
   modelValue: [Array, String, Number],
   options: {
     type: Array,
-    required: true
+    required: true,
   },
   multiple: {
     type: Boolean,
-    default: false
+    default: false,
   },
   placeholder: {
     type: String,
-    default: 'Select option'
+    default: 'Select option',
   },
   label: String,
   required: Boolean,
   disabled: Boolean,
-  error: String
+  error: String,
 })
 
 const emit = defineEmits(['update:modelValue'])
@@ -241,9 +275,7 @@ const closeDropdown = () => {
 
 // ── Options ───────────────────────────────────────────────────────────────────
 const filteredOptions = computed(() =>
-  props.options.filter((o) =>
-    o.label.toLowerCase().includes(search.value.toLowerCase())
-  )
+  props.options.filter((o) => o.label.toLowerCase().includes(search.value.toLowerCase())),
 )
 
 const selectOption = (option) => {
@@ -265,7 +297,8 @@ const clearSelection = () => {
 }
 
 const isSelected = (option) => {
-  if (props.multiple) return Array.isArray(props.modelValue) && props.modelValue.includes(option.value)
+  if (props.multiple)
+    return Array.isArray(props.modelValue) && props.modelValue.includes(option.value)
   return props.modelValue === option.value
 }
 
@@ -274,8 +307,8 @@ const selectedOptions = computed(() => {
   return props.options.filter((o) => props.modelValue.includes(o.value))
 })
 
-const selectedLabel = computed(() =>
-  props.options.find((o) => o.value === props.modelValue)?.label ?? null
+const selectedLabel = computed(
+  () => props.options.find((o) => o.value === props.modelValue)?.label ?? null,
 )
 
 // ── Outside click ─────────────────────────────────────────────────────────────
@@ -290,7 +323,7 @@ const handleEsc = (e) => {
 }
 
 onMounted(() => {
-  document.addEventListener('mousedown', handleClickOutside)
+  document.addEventListener('click', handleClickOutside)
   document.addEventListener('keydown', handleEsc)
 })
 
