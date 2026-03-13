@@ -93,11 +93,13 @@
             label="Supplier" v-model="form.supplier" :options="suppliersOptions"
             placeholder="Select Supplier" required
             :error="form.getError('supplier')"
+            :searchApi="searchSuppliers"
             :disabled="!isFieldAllowed('supplier')" />
           <BaseSelect
             label="Inventory" v-model="form.inventory" :options="inventoriesOptions"
             placeholder="Select Inventory" required
             :error="form.getError('inventory')"
+             :searchApi="searchInventories"
             :disabled="!isFieldAllowed('inventory')" />
         </div>
 
@@ -371,14 +373,55 @@ const emit = defineEmits<{ close: []; save: [data: Purchase] }>()
 const toast = useToast()
 const { processing, show, openModal, close, submit } = useModalForm(emit)
 
-// ── Remote data ───────────────────────────────────────────────────────────────
-const suppliers = ref<Supplier[]>([])
-const inventories = ref<Inventory[]>([])
+
 const products = ref<ProductCatalog[]>([])
+
 const loadingKeys = reactive({ suppliers: false, inventories: false, products: false })
 const dataLoading = computed(() => Object.values(loadingKeys).some(Boolean))
-const suppliersOptions = computed(() => suppliers.value.map(s => ({ value: s.id, label: (s as any).name ?? 'Unknown' })))
-const inventoriesOptions = computed(() => inventories.value.map(i => ({ value: i.id, label: (i as any).inventory_name ?? 'Unknown' })))
+
+const suppliersOptions = ref<any[]>([])
+const searchSuppliers = async (query: string = '') => {
+  try {
+    const params:any = {
+      page_size: 5
+    }
+
+    if (query) {
+      params.search = query
+    }
+
+    const res = await SupplierService.getAll(params)
+
+    suppliersOptions.value = res.results.map((s:any) => ({
+      value: s.id,
+      label: s.name
+    }))
+  } catch {
+    toast.error("Failed to load suppliers")
+  }
+}
+
+const inventoriesOptions = ref<any[]>([])
+const searchInventories = async (query: string = '') => {
+  try {
+    const params:any = {
+      page_size: 5
+    }
+
+    if (query) {
+      params.search = query
+    }
+
+    const res = await InventoryLedgerService.getAll(params)
+
+    inventoriesOptions.value = res.results.map((i:any) => ({
+      value: i.id,
+      label: i.inventory_name
+    }))
+  } catch {
+    toast.error("Failed to load inventories")
+  }
+}
 
 async function load<T>(key: keyof typeof loadingKeys, fetcher: () => Promise<{ results?: T[] }>, target: ReturnType<typeof ref>): Promise<void> {
   loadingKeys[key] = true
@@ -587,8 +630,10 @@ function buildFD(fields: Record<string, any>) {
 // ── Init ──────────────────────────────────────────────────────────────────────
 onMounted(() => {
   openModal()
-  load('suppliers', () => SupplierService.getAll({ page_size: 100, ordering: 'name' }), suppliers)
-  load('inventories', () => InventoryLedgerService.getAll({ page_size: 100, ordering: 'inventory_name' }), inventories)
+ 
+   searchSuppliers()      
+  searchInventories()    
+
   load('products', () => ProductCatalogService.getAll({ page_size: 100, ordering: 'product_name' }), products)
 })
 </script>

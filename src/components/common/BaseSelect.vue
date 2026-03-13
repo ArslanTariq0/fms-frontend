@@ -229,7 +229,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick,watch } from 'vue'
 
 const props = defineProps({
   modelValue: [Array, String, Number],
@@ -249,6 +249,8 @@ const props = defineProps({
   required: Boolean,
   disabled: Boolean,
   error: String,
+  searchApi: Function
+
 })
 
 const emit = defineEmits(['update:modelValue'])
@@ -257,7 +259,11 @@ const isOpen = ref(false)
 const search = ref('')
 const wrapperRef = ref(null)
 const searchInputRef = ref(null)
-
+watch(search, (value) => {
+  if (props.searchApi) {
+    props.searchApi(value)
+  }
+})
 // ── Toggle ────────────────────────────────────────────────────────────────────
 const toggleDropdown = () => {
   if (props.disabled) return
@@ -274,9 +280,16 @@ const closeDropdown = () => {
 }
 
 // ── Options ───────────────────────────────────────────────────────────────────
-const filteredOptions = computed(() =>
-  props.options.filter((o) => o.label.toLowerCase().includes(search.value.toLowerCase())),
-)
+// const filteredOptions = computed(() =>
+//   props.options.filter((o) => o.label.toLowerCase().includes(search.value.toLowerCase())),
+// )
+const filteredOptions = computed(() => {
+  if (props.searchApi) return props.options
+
+  return props.options.filter((o) =>
+    o.label.toLowerCase().includes(search.value.toLowerCase())
+  )
+})
 
 const selectOption = (option) => {
   if (props.multiple) {

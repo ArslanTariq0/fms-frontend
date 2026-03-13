@@ -90,12 +90,15 @@
             placeholder="Select Inventory" required
             :error="form.getError('inventory') || form.getError('inventory_id')"
             :disabled="!isFieldAllowed('inventory')"
+             :searchApi="searchInventories"
             @update:modelValue="handleInventoryChange" />
           <BaseSelect
             label="Customer" v-model="form.customer_id" :options="customersOptions"
             placeholder="Select Customer" required
             :error="form.getError('customer') || form.getError('customer_id')"
+            :searchApi="searchCustomers" 
             :disabled="!isFieldAllowed('customer')" />
+            
         </div>
 
         <!--  Sale Date + Discount -->
@@ -372,7 +375,8 @@ const inventories = ref<InventoryLedger[]>([])
 const customers = ref<Customer[]>([])
 const products = ref<Product[]>([])
 const suppliers = ref<Supplier[]>([])
-const loadingKeys = reactive({ inventories: false, customers: false, products: false, suppliers: false })
+// const loadingKeys = reactive({ inventories: false, customers: false, products: false, suppliers: false })
+const loadingKeys = reactive({ products: false, suppliers: false })
 const loadingStock = ref(false)
 const dataLoading = computed(() => Object.values(loadingKeys).some(Boolean))
 
@@ -387,9 +391,38 @@ async function load<T>(key: keyof typeof loadingKeys, fetcher: () => Promise<{ r
   }
 }
 
-const inventoriesOptions = computed(() => inventories.value.map(i => ({ value: i.id, label: i.inventory_name ?? 'Unknown' })))
-const customersOptions = computed(() => customers.value.map(c => ({ value: c.id, label: c.name ?? 'Unknown' })))
+// const inventoriesOptions = computed(() => inventories.value.map(i => ({ value: i.id, label: i.inventory_name ?? 'Unknown' })))
+// const customersOptions = computed(() => customers.value.map(c => ({ value: c.id, label: c.name ?? 'Unknown' })))
+const inventoriesOptions = ref<any[]>([])
+const customersOptions = ref<any[]>([])
 
+const searchInventories = async (query: string = '') => {
+  try {
+    const params: any = { page_size: 5 }
+    if (query) params.search = query
+    const res = await InventoryLedgerService.getAll(params)
+    inventoriesOptions.value = res.results.map((i: any) => ({
+      value: i.id,
+      label: i.inventory_name ?? 'Unknown'
+    }))
+  } catch {
+    toast.error('Failed to load inventories')
+  }
+}
+
+const searchCustomers = async (query: string = '') => {
+  try {
+    const params: any = { page_size: 5 }
+    if (query) params.search = query
+    const res = await CustomerService.getAll(params)
+    customersOptions.value = res.results.map((c: any) => ({
+      value: c.id,
+      label: c.name ?? 'Unknown'
+    }))
+  } catch {
+    toast.error('Failed to load customers')
+  }
+}
 // ── Update tier ───────────────────────────────────────────────────────────────
 const FIELD_LABELS: Record<string, string> = {
   customer: 'Customer',
@@ -695,8 +728,9 @@ const save = () => submit(async () => {
 // ── Init ──────────────────────────────────────────────────────────────────────
 onMounted(() => {
   openModal()
-  load('inventories', () => InventoryLedgerService.getAll({ page_size: 100, ordering: 'inventory_name' }), inventories)
-  load('customers', () => CustomerService.getAll({ page_size: 100, ordering: 'name' }), customers)
+ 
+  searchInventories()   
+  searchCustomers()  
   load('products', () => ProductCatalogService.getAll({ page_size: 100, ordering: 'name' }), products)
   load('suppliers', () => SupplierService.getAll({ page_size: 100, ordering: 'name' }), suppliers)
 })
