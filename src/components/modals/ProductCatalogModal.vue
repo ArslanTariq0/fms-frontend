@@ -9,6 +9,8 @@
     <form @submit.prevent="save" class="space-y-5">
       <BaseInput label="Product Name" v-model="form.product_name" placeholder="Enter product name"
                  required :disabled="processing" :error="form.getError('product_name')" />
+      <BaseInput label="SKU" v-model="form.sku" placeholder="e.g. PRD-001"
+                 :disabled="processing" :error="form.getError('sku')" />
       <BaseSelect label="Category" v-model="form.product_category" :options="CATEGORY_OPTIONS"
                   placeholder="Select Category" required
                   :error="form.getError('product_category')" />
@@ -76,13 +78,14 @@ const { processing, show, openModal, close, submit } = useModalForm(emit)
 const isEdit = computed(() => props.isEdit || !!props.productCatalog)
 
 const form = reactive(new Form(
-  { product_name: '', product_category: '', unit_of_measure: '', is_active: true, quantity: 0 },
+  { product_name: '', sku: '', product_category: '', unit_of_measure: '', is_active: true, quantity: 0 },
   { resetOnSuccess: false }
 ))
 
 watch(() => props.productCatalog, (p) => p
     ? form.populate({
       product_name: p.product_name ?? '',
+      sku: p.sku ?? '',
       product_category: p.product_category ?? '',
       unit_of_measure: p.unit_of_measure ?? '',
       is_active: p.is_active ?? true,
@@ -95,6 +98,7 @@ watch(() => props.productCatalog, (p) => p
 const save = () => submit(async () => {
   const payload: any = {
     product_name: form.product_name.trim(),
+    sku: form.sku.trim() || null,
     product_category: form.product_category || null,
     unit_of_measure: form.unit_of_measure || null,
     is_active: form.is_active

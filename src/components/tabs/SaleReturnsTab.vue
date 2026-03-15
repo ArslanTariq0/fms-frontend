@@ -86,7 +86,7 @@
             </thead>
             <tbody>
             <tr v-for="item in ret.items" :key="item.id" class="border-b border-gray-100 dark:border-gray-700/50 last:border-0">
-              <td class="px-3 py-2 text-gray-800 dark:text-gray-200">{{ item.product_name }}</td>
+              <td class="px-3 py-2 text-gray-800 dark:text-gray-200">{{ item.sku ? `${item.product_name} (${item.sku})` : item.product_name }}</td>
               <td class="px-3 py-2 text-center text-gray-600 dark:text-gray-400">{{ item.quantity }}</td>
               <td class="px-3 py-2 text-right text-gray-600 dark:text-gray-400">Rs {{ item.price }}</td>
               <td class="px-3 py-2 text-right font-semibold text-gray-900 dark:text-white">

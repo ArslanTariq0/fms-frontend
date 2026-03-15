@@ -30,6 +30,7 @@ export interface ProductCatalog {
   category: 'fertilizer' | 'medicine' | 'seeds'
   unit: 'kg' | 'liter' | 'packet' | 'piece'
   price: number
+  sku?: string | null
   // Status
   is_active: boolean
   // Timestamps

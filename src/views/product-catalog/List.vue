@@ -121,8 +121,13 @@ const columns: TableColumn[] = [
   {
     key: 'product_name',
     label: 'Product Name',
-
     width: 'w-2/10',
+  },
+  {
+    key: 'sku',
+    label: 'SKU',
+    width: 'w-2/10',
+    render: (value: string | null) => value || '—',
   },
   {
     key: 'product_category',

@@ -400,6 +400,7 @@ const props = withDefaults(defineProps<{
     available_stock?: number
     expiry_date?:     string | null
   }[]
+<<<<<<< HEAD
   products?:        { id: number; product_name: string }[] | null
   suppliers?:       { id: number; name: string }[]         | null
   showStock?:       boolean
@@ -416,6 +417,14 @@ const props = withDefaults(defineProps<{
   searchProducts:  null,
   searchSuppliers: null,
 })
+=======
+  products:   { id: number; product_name: string; sku?: string | null }[]
+  suppliers?: { id: number; name: string }[]
+  showStock?:  boolean
+  showExpiry?: boolean
+  disabled?:   boolean
+}>()
+>>>>>>> fac3a16d0aa24411a657d1313a97cbc687a8b2ec
 
 const todayDate = new Date().toISOString().split('T')[0]
 
@@ -426,6 +435,7 @@ const emit = defineEmits<{
   (e: 'supplier-change', item: any, index: number): void
 }>()
 
+<<<<<<< HEAD
 // Supplier column is shown only when the parent passes the suppliers prop (even as [])
 // Pass :suppliers="undefined" or omit the prop to hide the column (e.g. PurchaseModal without supplier)
 // Pass :suppliers="suppliers" (even empty array) to show the column (e.g. SaleModal)
@@ -441,6 +451,10 @@ const suppliersForSelect = computed(() =>
     ? props.suppliers.map(s => ({ value: s.id, label: s.name }))
     : []
 )
+=======
+const productsForSelect  = computed(() => props.products.map(p => ({ value: p.id, label: p.sku ? `${p.product_name} (${p.sku})` : p.product_name })))
+const suppliersForSelect = computed(() => (props.suppliers ?? []).map(s => ({ value: s.id, label: s.name })))
+>>>>>>> fac3a16d0aa24411a657d1313a97cbc687a8b2ec
 
 const fmtLine = (n: number) => n.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
 

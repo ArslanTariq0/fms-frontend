@@ -165,7 +165,7 @@
                 <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                 <tr v-for="(item, index) in purchase.items" :key="item.id" class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
                   <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">{{ index + 1 }}</td>
-                  <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white">{{ item.product_name }}</td>
+                  <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white">{{ item.sku ? `${item.product_name} (${item.sku})` : item.product_name }}</td>
                   <td class="px-6 py-4 text-center text-sm text-gray-900 dark:text-white tabular-nums">{{ item.quantity }}</td>
                   <td class="px-6 py-4 text-center text-sm">
                       <span :class="['px-2 py-0.5 rounded-full text-xs font-medium tabular-nums',
