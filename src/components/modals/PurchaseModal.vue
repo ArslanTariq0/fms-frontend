@@ -184,7 +184,7 @@
         <!-- EDITABLE ItemTable (FULL tier or create mode) -->
         <div v-else :class="['transition-all duration-300', (!form.supplier || !form.inventory) ? 'opacity-50 pointer-events-none' : '']">
           <ItemTable
-            title="Purchase Items" :items="form.items" :show-stock="false" :show-expiry="true"
+            title="Purchase Items" :items="form.items" :search-products="searchProductsCatalog" :search-suppliers="searchSuppliers" :show-stock="false" :show-expiry="true"
             :products="products" :disabled="processing"
             @add="addItem" @remove="removeItem" @product-change="onProductChange">
             <template #icon>
@@ -400,7 +400,16 @@ const searchSuppliers = async (query: string = '') => {
     toast.error("Failed to load suppliers")
   }
 }
-
+const searchProductsCatalog = async (query: string = '') => {
+  try {
+    const params: any = { page_size: 20, ordering: 'product_name' }
+    if (query) params.search = query
+    const res = await ProductCatalogService.getAll(params)
+    products.value = res.results ?? []
+  } catch {
+    toast.error('Failed to load products')
+  }
+}
 const inventoriesOptions = ref<any[]>([])
 const searchInventories = async (query: string = '') => {
   try {
@@ -633,8 +642,7 @@ onMounted(() => {
  
    searchSuppliers()      
   searchInventories()    
-
-  load('products', () => ProductCatalogService.getAll({ page_size: 100, ordering: 'product_name' }), products)
+searchProductsCatalog()
 })
 </script>
 
