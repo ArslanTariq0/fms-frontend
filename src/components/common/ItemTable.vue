@@ -330,7 +330,7 @@ const props = defineProps<{
     available_stock?: number
     expiry_date?: string | null
   }[]
-  products:   { id: number; product_name: string }[]
+  products:   { id: number; product_name: string; sku?: string | null }[]
   suppliers?: { id: number; name: string }[]
   showStock?:  boolean
   showExpiry?: boolean
@@ -347,7 +347,7 @@ const emit = defineEmits<{
   (e: 'supplier-change', item: any, index: number): void
 }>()
 
-const productsForSelect  = computed(() => props.products.map(p => ({ value: p.id, label: p.product_name })))
+const productsForSelect  = computed(() => props.products.map(p => ({ value: p.id, label: p.sku ? `${p.product_name} (${p.sku})` : p.product_name })))
 const suppliersForSelect = computed(() => (props.suppliers ?? []).map(s => ({ value: s.id, label: s.name })))
 
 const fmtLine = (n: number) => n.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')

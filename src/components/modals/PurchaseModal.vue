@@ -456,8 +456,10 @@ function isFieldAllowed(field: string): boolean {
 }
 
 function getProductName(productId: any): string {
-  const found = products.value.find((p: any) => p.id === productId || p.id === Number(productId))
-  return (found as any)?.product_name ?? (found as any)?.name ?? `Product #${productId}`
+  const found = products.value.find((p: any) => p.id === productId || p.id === Number(productId)) as any
+  if (!found) return `Product #${productId}`
+  const name = found.product_name ?? found.name
+  return found.sku ? `${name} (${found.sku})` : name
 }
 
 // ── Attachments ───────────────────────────────────────────────────────────────
