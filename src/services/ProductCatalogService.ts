@@ -40,4 +40,9 @@ export class ProductCatalogService {
     const response = await api.patch(`${this.baseUrl}/${id}/`, data)
     return response.data
   }
+
+  static async getDetail(id: number): Promise<any> {
+    const response = await api.get(`${this.baseUrl}/${id}/`)
+    return response.data
+  }
 }

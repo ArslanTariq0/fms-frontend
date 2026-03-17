@@ -49,6 +49,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import DataTable from '@/components/common/DataTable.vue'
@@ -65,6 +66,7 @@ import BaseButton from '../../components/common/BaseButton.vue'
 import { useToast } from '@/composables/useToast'
 
 const toast = useToast()
+const router = useRouter()
 
 const currentPageTitle = ref('Product Catalogs')
 const showPermissionDenied = ref(false)
@@ -166,6 +168,12 @@ const columns: TableColumn[] = [
 ]
 
 const baseActions: TableAction[] = [
+  {
+    label: 'View',
+    icon: '👁️',
+    variant: 'default',
+    onClick: (row: ProductCatalog) => router.push({ name: 'ProductDetail', params: { id: row.id } }),
+  },
   {
     label: 'Edit',
     icon: '✏️',
