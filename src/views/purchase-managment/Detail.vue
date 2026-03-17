@@ -39,9 +39,14 @@
                 </div>
               </div>
             </div>
-            <span :class="['px-3 py-1 rounded-full text-xs font-semibold', getStatusBadgeClass(purchase.payment_status)]">
-              {{ formatPaymentStatus(purchase.payment_status) }}
-            </span>
+            <div class="flex items-center gap-2 flex-wrap mt-1">
+              <span :class="['px-3 py-1 rounded-full text-xs font-semibold', getStatusBadgeClass(purchase.payment_status)]">
+                {{ formatPaymentStatus(purchase.payment_status) }}
+              </span>
+              <span v-if="Number(purchase.total_returned_amount) > 0" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+                Partially Returned
+              </span>
+            </div>
           </div>
           <div class="text-left lg:text-right">
             <div class="text-sm text-gray-500 dark:text-gray-400 mb-1">Total Amount</div>
@@ -154,33 +159,70 @@
               <table class="w-full text-sm">
                 <thead class="bg-gray-50 dark:bg-gray-900">
                 <tr>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">#</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Product</th>
-                  <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Qty</th>
-                  <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Remaining</th>
-                  <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Unit Price</th>
-                  <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Total</th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">#</th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Product</th>
+                  <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Unit Price</th>
+                  <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Qty</th>
+                  <th class="px-4 py-3 text-center text-xs font-medium text-red-400 dark:text-red-500 uppercase">Returned</th>
+                  <th class="px-4 py-3 text-center text-xs font-medium text-gray-700 dark:text-gray-300 uppercase">Net Qty</th>
+                  <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Remaining</th>
+                  <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Orig. Total</th>
+                  <th class="px-4 py-3 text-right text-xs font-medium text-red-400 dark:text-red-500 uppercase">Returned Amt</th>
+                  <th class="px-4 py-3 text-right text-xs font-medium text-gray-700 dark:text-gray-300 uppercase">Net Total</th>
                 </tr>
                 </thead>
                 <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                <tr v-for="(item, index) in purchase.items" :key="item.id" class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                  <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">{{ index + 1 }}</td>
-                  <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white">{{ item.sku ? `${item.product_name} (${item.sku})` : item.product_name }}</td>
-                  <td class="px-6 py-4 text-center text-sm text-gray-900 dark:text-white tabular-nums">{{ item.quantity }}</td>
-                  <td class="px-6 py-4 text-center text-sm">
-                      <span :class="['px-2 py-0.5 rounded-full text-xs font-medium tabular-nums',
-                        item.remaining_quantity > 0 ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400']">
-                        {{ item.remaining_quantity || 0 }}
-                      </span>
+                <tr v-for="(item, index) in purchase.items" :key="item.id"
+                    :class="['transition-colors', item.net_quantity === 0 ? 'opacity-50 bg-gray-50 dark:bg-gray-900/50' : 'hover:bg-gray-50 dark:hover:bg-gray-700']">
+                  <td class="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">{{ index + 1 }}</td>
+                  <td :class="['px-4 py-4 text-sm font-medium', item.net_quantity === 0 ? 'line-through text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-white']">{{ item.sku ? `${item.product_name} (${item.sku})` : item.product_name }}</td>
+                  <td class="px-4 py-4 text-right text-sm text-gray-900 dark:text-white tabular-nums">Rs {{ formatCurrency(item.price) }}</td>
+                  <td class="px-4 py-4 text-center text-sm text-gray-500 dark:text-gray-400 tabular-nums">{{ item.original_quantity ?? item.quantity }}</td>
+                  <td class="px-4 py-4 text-center text-sm tabular-nums">
+                    <span :class="item.returned_quantity > 0 ? 'text-red-500 dark:text-red-400 font-medium' : 'text-gray-400 dark:text-gray-500'">
+                      {{ item.returned_quantity ?? 0 }}
+                    </span>
                   </td>
-                  <td class="px-6 py-4 text-right text-sm text-gray-900 dark:text-white tabular-nums">Rs {{ formatCurrency(item.price) }}</td>
-                  <td class="px-6 py-4 text-right text-sm font-bold text-gray-900 dark:text-white tabular-nums">Rs {{ formatCurrency(item.quantity * item.price) }}</td>
+                  <td class="px-4 py-4 text-center">
+                    <span class="px-2.5 py-0.5 rounded-full text-sm font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 tabular-nums">
+                      {{ item.net_quantity ?? item.quantity }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-4 text-center text-sm">
+                    <span :class="['px-2 py-0.5 rounded-full text-xs font-medium tabular-nums',
+                      item.remaining_quantity > 0 ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400']">
+                      {{ item.remaining_quantity || 0 }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-4 text-right text-sm text-gray-500 dark:text-gray-400 tabular-nums">Rs {{ formatCurrency(Number(item.original_total ?? (item.quantity * item.price))) }}</td>
+                  <td class="px-4 py-4 text-right text-sm tabular-nums">
+                    <span :class="Number(item.returned_amount) > 0 ? 'text-red-500 dark:text-red-400 font-medium' : 'text-gray-400 dark:text-gray-500'">
+                      {{ Number(item.returned_amount) > 0 ? `- Rs ${formatCurrency(Number(item.returned_amount))}` : '—' }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-4 text-right text-sm font-bold text-gray-900 dark:text-white tabular-nums">Rs {{ formatCurrency(Number(item.net_total ?? (item.quantity * item.price))) }}</td>
                 </tr>
                 </tbody>
                 <tfoot class="bg-gray-50 dark:bg-gray-900">
                 <tr>
-                  <td colspan="5" class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">Subtotal:</td>
-                  <td class="px-6 py-3 text-right text-sm font-bold text-gray-900 dark:text-white tabular-nums">Rs {{ formatCurrency(purchase.subtotal || purchase.total) }}</td>
+                  <td colspan="9" class="px-4 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">Subtotal:</td>
+                  <td class="px-4 py-3 text-right text-sm font-bold text-gray-900 dark:text-white tabular-nums">Rs {{ formatCurrency(Number(purchase.original_total || purchase.subtotal || purchase.total)) }}</td>
+                </tr>
+                <tr v-if="purchase.discount > 0">
+                  <td colspan="9" class="px-4 py-3 text-right text-sm font-semibold text-red-600 dark:text-red-400">Discount:</td>
+                  <td class="px-4 py-3 text-right text-sm font-bold text-red-600 dark:text-red-400 tabular-nums">- Rs {{ formatCurrency(purchase.discount) }}</td>
+                </tr>
+                <tr>
+                  <td colspan="9" class="px-4 py-3 text-right text-sm font-bold text-gray-900 dark:text-white">Invoice Total:</td>
+                  <td class="px-4 py-3 text-right text-sm font-bold text-blue-700 dark:text-blue-400 tabular-nums">Rs {{ formatCurrency(purchase.total) }}</td>
+                </tr>
+                <tr v-if="Number(purchase.total_returned_amount) > 0">
+                  <td colspan="9" class="px-4 py-3 text-right text-sm font-semibold text-red-600 dark:text-red-400">Total Returned:</td>
+                  <td class="px-4 py-3 text-right text-sm font-bold text-red-600 dark:text-red-400 tabular-nums">- Rs {{ formatCurrency(Number(purchase.total_returned_amount)) }}</td>
+                </tr>
+                <tr v-if="Number(purchase.total_returned_amount) > 0">
+                  <td colspan="9" class="px-4 py-3 text-right text-sm font-bold text-gray-900 dark:text-white border-t border-gray-300 dark:border-gray-600">Net Total:</td>
+                  <td class="px-4 py-3 text-right text-sm font-bold text-blue-700 dark:text-blue-400 tabular-nums border-t border-gray-300 dark:border-gray-600">Rs {{ formatCurrency(Number(purchase.net_total)) }}</td>
                 </tr>
                 </tfoot>
               </table>
