@@ -59,6 +59,9 @@
         <!-- Recent Purchases -->
         <RecentPurchases :data="recentPurchasesData" :loading="isLoading" />
       </div>
+
+      <!-- Expense Summary -->
+      <ExpenseSummary :data="expenseData" :loading="isLoading" />
     </div>
   </admin-layout>
 </template>
@@ -72,6 +75,7 @@ import TopSellingProductsChart from '@/components/dashboard/TopSellingProductsCh
 import MonthlyComparisonChart from '@/components/dashboard/MonthlyComparisonChart.vue'
 import RecentSales from '@/components/dashboard/RecentSales.vue'
 import RecentPurchases from '@/components/dashboard/RecentPurchases.vue'
+import ExpenseSummary from '@/components/dashboard/ExpenseSummary.vue'
 import { useToast } from '@/composables/useToast'
 import { DashboardService } from '@/services/DashboardService'
 import type { SaleData, PurchaseData } from '@/services/DashboardService'
@@ -88,7 +92,7 @@ const kpiData = ref({
   lowStockItems: { count: 0 },
   inventoryValue: { value: 0 },
   pendingPayments: { amount: 0, invoiceCount: 0 },
-  netProfitOverall: { value: 0, revenue: 0, cogs: 0 },
+  netProfitOverall: { value: 0, revenue: 0, cogs: 0, expenses: 0 },
   netProfitCurrentYear: { value: 0, year: new Date().getFullYear(), change: 0, previousValue: 0 },
   netProfitLastMonth: { value: 0, month: '' },
 })
@@ -98,6 +102,7 @@ const topProductsData = ref([])
 const monthlyComparisonData = ref({ current: [], previous: [] })
 const recentSalesData = ref([])
 const recentPurchasesData = ref([])
+const expenseData = ref(null)
 
 // Fetch dashboard data using DashboardService
 const fetchDashboardData = async () => {
@@ -126,6 +131,7 @@ const fetchDashboardData = async () => {
         value: data.kpi_data.netProfitOverall?.value || 0,
         revenue: data.kpi_data.netProfitOverall?.revenue || 0,
         cogs: data.kpi_data.netProfitOverall?.cogs || 0,
+        expenses: data.kpi_data.netProfitOverall?.expenses || 0,
       },
       netProfitCurrentYear: {
         value: data.kpi_data.netProfitCurrentYear?.value || 0,
@@ -160,6 +166,9 @@ const fetchDashboardData = async () => {
       date: sale.date,
       items: sale.items
     }))
+
+    // Map expense data
+    expenseData.value = data.expense_data ?? null
 
     // Map recent purchases with status conversion and ID formatting
     recentPurchasesData.value = (data.recent_purchases_data || []).map((purchase: PurchaseData) => ({

@@ -245,6 +245,47 @@ export interface Permission {
   model: string
 }
 
+export interface ExpenseCategory {
+  id: number
+  name: string
+  description?: string
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface ExpenseAttachment {
+  id: number
+  expense: number
+  file: string
+  label?: string
+  created_at: string
+}
+
+export interface Expense {
+  id: number
+  category: number
+  category_name: string
+  category_description?: string
+  title: string
+  amount: string
+  expense_date: string
+  payment_method: 'CASH' | 'CHEQUE' | 'CARD' | 'ONLINE' | 'OTHER'
+  reference_number?: string
+  notes?: string
+  attachments?: ExpenseAttachment[]
+  attachment_count?: number
+  created_at: string
+  updated_at: string
+}
+
+export interface ExpenseStatistics {
+  total_expenses: number
+  total_amount: string
+  by_category: { category_id: number; category_name: string; total: string; count: number }[]
+  by_payment_method: { payment_method: string; total: string; count: number }[]
+}
+
 export interface GroupedPermissions {
   [app: string]: {
     [model: string]: {

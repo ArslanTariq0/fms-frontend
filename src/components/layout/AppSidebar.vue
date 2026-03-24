@@ -194,7 +194,9 @@ import {
   InventoryIcon,
   ProductsIcon,
   SalesIcon,
-  PurchaseIcon, ReturnsIcon
+  PurchaseIcon,
+  ReturnsIcon,
+  ExpenseIcon,
 } from '../../icons'
 import { useSidebar } from '@/composables/useSidebar'
 
@@ -242,6 +244,14 @@ const menuGroups = [
         name: 'Purchases',
         icon: PurchaseIcon,
         path: '/purchases',
+      },
+      {
+        name: 'Expenses',
+        icon: ExpenseIcon,
+        subItems: [
+          { name: 'All Expenses', path: '/expenses' },
+          { name: 'Categories', path: '/expense-categories' },
+        ],
       },
       // {
       //   name: 'Returns & Adjustments',

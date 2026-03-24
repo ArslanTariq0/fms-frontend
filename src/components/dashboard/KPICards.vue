@@ -236,9 +236,19 @@
          :class="data.netProfitOverall.value >= 0 ? 'text-gray-900 dark:text-white' : 'text-red-600'">
         Rs. {{ data.netProfitOverall.value.toLocaleString() }}
       </p>
-      <div class="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 flex justify-between text-xs text-gray-400">
-        <span>Revenue: Rs. {{ data.netProfitOverall.revenue.toLocaleString() }}</span>
-        <span>COGS: Rs. {{ data.netProfitOverall.cogs.toLocaleString() }}</span>
+      <div class="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 space-y-1 text-xs">
+        <div class="flex justify-between text-gray-400">
+          <span>Revenue</span>
+          <span>Rs. {{ data.netProfitOverall.revenue.toLocaleString() }}</span>
+        </div>
+        <div class="flex justify-between text-gray-400">
+          <span>− COGS</span>
+          <span>Rs. {{ data.netProfitOverall.cogs.toLocaleString() }}</span>
+        </div>
+        <div class="flex justify-between text-orange-500 dark:text-orange-400">
+          <span>− Expenses</span>
+          <span>Rs. {{ data.netProfitOverall.expenses.toLocaleString() }}</span>
+        </div>
       </div>
     </div>
 
@@ -315,6 +325,22 @@ interface KPIData {
   pendingPayments: {
     amount: number
     invoiceCount: number
+  }
+  netProfitOverall: {
+    value: number
+    revenue: number
+    cogs: number
+    expenses: number
+  }
+  netProfitCurrentYear: {
+    value: number
+    year: number
+    change: number
+    previousValue: number
+  }
+  netProfitLastMonth: {
+    value: number
+    month: string
   }
 }
 

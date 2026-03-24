@@ -194,6 +194,25 @@ const router = createRouter({
         requiresAuth: true,
       },
     },
+    {
+      path: '/expenses',
+      name: 'Expenses',
+      component: () => import('@/views/expense-management/List.vue'),
+      meta: { title: 'Expenses', requiresAuth: true },
+    },
+    {
+      path: '/expenses/:id',
+      name: 'ExpenseDetail',
+      component: () => import('@/views/expense-management/Detail.vue'),
+      meta: { title: 'Expense Detail', requiresAuth: true },
+      props: true,
+    },
+    {
+      path: '/expense-categories',
+      name: 'ExpenseCategories',
+      component: () => import('@/views/expense-management/Categories.vue'),
+      meta: { title: 'Expense Categories', requiresAuth: true },
+    },
     // {
     //   path: '/returns-adjustments',
     //   name: 'ReturnsAdjustments',
