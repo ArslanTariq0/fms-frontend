@@ -187,18 +187,22 @@ const ProductDropdown = defineComponent({
     const searchRef  = ref<HTMLInputElement | null>(null)
     const dropPos    = ref({ top: 0, left: 0, width: 0 })
     const localOptions = ref<{ value: number | string; label: string }[]>([])
+    const labelCache   = ref(new Map<number | string, string>())
     let debounceTimer: ReturnType<typeof setTimeout> | null = null
 
-    // Mirror parent options into localOptions
+    // Mirror parent options into localOptions and populate label cache
     watch(() => props.options, v => {
+      if (Array.isArray(v)) v.forEach(o => labelCache.value.set(o.value, o.label))
       localOptions.value = Array.isArray(v) ? v : []
     }, { immediate: true })
 
-    // Label of currently selected value
-    const selectedLabel = computed(() =>
-      (Array.isArray(props.options) ? props.options : [])
-        .find(o => o.value === props.modelValue)?.label ?? null
-    )
+    // Label of currently selected value — fall back to cache if option is no longer in the list
+    const selectedLabel = computed(() => {
+      if (props.modelValue === null || props.modelValue === undefined) return null
+      return (Array.isArray(props.options) ? props.options : []).find(o => o.value === props.modelValue)?.label
+        ?? labelCache.value.get(props.modelValue)
+        ?? null
+    })
 
     // Displayed list — server mode: show as-is; client mode: filter by query
     // Always prepend selected option if it's missing from the current list
