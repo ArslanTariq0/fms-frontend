@@ -90,7 +90,7 @@
                 />
               </svg>
               <svg
-                v-else-if="item.action === 'UPDATED_FIELDS'"
+                v-else-if="item.action === 'UPDATED_FIELDS' || item.action === 'UPDATED'"
                 class="w-5 h-5 text-white"
                 fill="none"
                 stroke="currentColor"
@@ -266,7 +266,7 @@ interface HistoryItem {
 interface Props {
   historyItems: HistoryItem[]
   loading?: boolean
-  type: 'sale' | 'purchase' // Type determines which fields to check
+  type: 'sale' | 'purchase' | 'expense' // Type determines which fields to check
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -275,12 +275,13 @@ const props = withDefaults(defineProps<Props>(), {
 
 // Action styling and icons
 const getActionDotClass = (action: string) => {
-  const classes = {
+  const classes: Record<string, string> = {
     CREATED: 'bg-green-500 text-white',
     UPDATED_FIELDS: 'bg-blue-500 text-white',
+    UPDATED: 'bg-blue-500 text-white',
     ITEMS_UPDATED: 'bg-amber-500 text-white',
   }
-  return classes[action as keyof typeof classes] || 'bg-gray-500 text-white'
+  return classes[action] || 'bg-gray-500 text-white'
 }
 
 const getActionIcon = (action: string) => {
@@ -293,12 +294,13 @@ const getActionIcon = (action: string) => {
 }
 
 const getActionLabel = (action: string) => {
-  const labels = {
+  const labels: Record<string, string> = {
     CREATED: 'Created',
     UPDATED_FIELDS: 'Fields Updated',
+    UPDATED: 'Updated',
     ITEMS_UPDATED: 'Items Updated',
   }
-  return labels[action as keyof typeof labels] || action
+  return labels[action] || action
 }
 
 // Date formatting
@@ -330,7 +332,12 @@ const formatDateTime = (dateString: string) => {
 const hasChanges = (item: HistoryItem) => {
   if (item.old_items && item.new_items) return true
 
-  const fields = props.type === 'sale' ? getSaleFields() : getPurchaseFields()
+  const fields =
+    props.type === 'sale'
+      ? getSaleFields()
+      : props.type === 'purchase'
+        ? getPurchaseFields()
+        : getExpenseFields()
 
   return fields.some((field) => {
     const oldKey = `old_${field.key}`
@@ -341,7 +348,12 @@ const hasChanges = (item: HistoryItem) => {
 
 // Get field changes based on type
 const getFieldChanges = (item: HistoryItem) => {
-  const fields = props.type === 'sale' ? getSaleFields() : getPurchaseFields()
+  const fields =
+    props.type === 'sale'
+      ? getSaleFields()
+      : props.type === 'purchase'
+        ? getPurchaseFields()
+        : getExpenseFields()
 
   return fields
     .map((field) => {
@@ -385,6 +397,17 @@ const getPurchaseFields = () => [
   { key: 'subtotal', label: 'Subtotal', type: 'currency' },
   { key: 'discount', label: 'Discount', type: 'currency' },
   { key: 'total', label: 'Total', type: 'currency' },
+]
+
+// Expense-specific fields
+const getExpenseFields = () => [
+  { key: 'category_name', label: 'Category', type: 'text' },
+  { key: 'title', label: 'Title', type: 'text' },
+  { key: 'amount', label: 'Amount', type: 'currency' },
+  { key: 'expense_date', label: 'Date', type: 'date' },
+  { key: 'payment_method', label: 'Payment Method', type: 'status' },
+  { key: 'reference_number', label: 'Reference No.', type: 'text' },
+  { key: 'notes', label: 'Notes', type: 'text' },
 ]
 </script>
 

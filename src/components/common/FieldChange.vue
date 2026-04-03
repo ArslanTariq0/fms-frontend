@@ -72,9 +72,12 @@ const formatStatus = (status: string) => {
     PARTIAL: 'Partial',
     PENDING: 'Pending',
     DUE: 'Due',
+    UNPAID: 'Unpaid',
+    PAID: 'Paid',
     CASH: 'Cash',
     CARD: 'Card',
     BANK_TRANSFER: 'Bank Transfer',
+    ONLINE: 'Online / Bank Transfer',
     CHEQUE: 'Cheque',
     OTHER: 'Other',
   }

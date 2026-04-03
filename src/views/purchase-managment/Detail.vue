@@ -395,6 +395,11 @@
             />
           </div>
 
+          <!-- ─── TAB: History ───────────────────────────────── -->
+          <div v-if="activeTab === 'history'">
+            <HistoryTimeline :history-items="historyItems" :loading="historyLoading" type="purchase" />
+          </div>
+
           <!-- ─── TAB: Stock Adjustment ──────────────────────── -->
           <div v-if="activeTab === 'adjustment'">
             <div class="space-y-4">
@@ -528,7 +533,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
@@ -536,7 +541,9 @@ import BaseDateInput from '@/components/common/BaseDateInput.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import PurchaseReturnsTab from '@/components/tabs/PurchaseReturnsTab.vue'
 import StockAdjustmentModal from '@/components/modals/StockAdjustmentModal.vue'
+import HistoryTimeline from '@/components/common/HistoryTimeline.vue'
 import { PurchaseService } from '@/services/PurchaseService'
+import { PurchaseHistoryService } from '@/services/PurchaseHistoryService'
 import { useToast } from '@/composables/useToast'
 
 const toast = useToast()
@@ -545,7 +552,7 @@ const purchase = ref<any>({})
 const loading = ref(true)
 
 // ── Active tab ─────────────────────────────────────────────────────────────────
-const activeTab = ref<'items' | 'payments' | 'attachments' | 'returns' | 'adjustment'>('items')
+const activeTab = ref<'items' | 'payments' | 'attachments' | 'returns' | 'adjustment' | 'history'>('items')
 
 const tabs = computed(() => [
   {
@@ -575,6 +582,12 @@ const tabs = computed(() => [
     activeClass: 'border-orange-500 text-orange-600 dark:text-orange-400',
     badgeActiveClass: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300',
   },
+  {
+    key: 'history',
+    label: 'History',
+    activeClass: 'border-gray-500 text-gray-600 dark:text-gray-400',
+    badgeActiveClass: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300',
+  },
   // {
   //   key: 'adjustment',
   //   label: 'Stock Adjustment',
@@ -582,6 +595,22 @@ const tabs = computed(() => [
   //   badgeActiveClass: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300',
   // },
 ])
+
+// ── History ────────────────────────────────────────────────────────────────────
+const historyItems = ref<any[]>([])
+const historyLoading = ref(false)
+
+watch(activeTab, async (tab) => {
+  if (tab === 'history' && historyItems.value.length === 0) {
+    historyLoading.value = true
+    try {
+      const res = await PurchaseHistoryService.getAll({ purchase: purchase.value.id })
+      historyItems.value = res.results
+    } finally {
+      historyLoading.value = false
+    }
+  }
+})
 
 // ── Payment ────────────────────────────────────────────────────────────────────
 const showPaymentModal = ref(false)

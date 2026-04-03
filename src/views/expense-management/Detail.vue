@@ -226,6 +226,29 @@
           </div>
         </div>
 
+        <!-- ── History ────────────────────────────────────────────────── -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
+          <button
+            @click="toggleHistory"
+            class="flex items-center justify-between w-full text-left"
+          >
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+              History
+            </h2>
+            <svg
+              :class="['w-4 h-4 text-gray-400 transition-transform duration-200', historyExpanded ? 'rotate-180' : '']"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div v-if="historyExpanded" class="mt-4">
+            <HistoryTimeline :history-items="historyItems" :loading="historyLoading" type="expense" />
+          </div>
+        </div>
+
         <!-- ── Back button ──────────────────────────────────────────────── -->
         <div>
           <BaseButton variant="secondary" @click="router.push('/expenses')">
@@ -283,12 +306,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, reactive, onMounted } from 'vue'
+import { ref, computed, reactive, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import ExpenseModal from '@/components/modals/ExpenseModal.vue'
+import HistoryTimeline from '@/components/common/HistoryTimeline.vue'
+import { ExpenseHistoryService } from '@/services/ExpenseHistoryService'
 import { useToast } from '@/composables/useToast'
 import { ExpenseService, ExpenseAttachmentService } from '@/services/ExpenseService'
 import type { Expense, ExpenseAttachment } from '@/types/api'
@@ -446,6 +471,24 @@ const PAYMENT_LABELS: Record<string, string> = {
 
 const isImage = (url: string) => /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(url)
 const getFileName = (url: string) => url.split('/').pop() ?? url
+
+// ── History ─────────────────────────────────────────────────────────────────
+const historyItems = ref<any[]>([])
+const historyLoading = ref(false)
+const historyExpanded = ref(false)
+
+const toggleHistory = async () => {
+  historyExpanded.value = !historyExpanded.value
+  if (historyExpanded.value && historyItems.value.length === 0) {
+    historyLoading.value = true
+    try {
+      const res = await ExpenseHistoryService.getAll({ expense: expenseId.value })
+      historyItems.value = res.results
+    } finally {
+      historyLoading.value = false
+    }
+  }
+}
 
 onMounted(() => {
   load()

@@ -317,6 +317,11 @@
             />
           </div>
 
+          <!-- ─── TAB: History ───────────────────────────────── -->
+          <div v-if="activeTab === 'history'">
+            <HistoryTimeline :history-items="historyItems" :loading="historyLoading" type="sale" />
+          </div>
+
         </div>
       </div>
     </div>
@@ -389,14 +394,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import BaseDateInput from '@/components/common/BaseDateInput.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import SaleReturnsTab from '@/components/tabs/SaleReturnsTab.vue'
+import HistoryTimeline from '@/components/common/HistoryTimeline.vue'
 import { SalesService } from '@/services/SalesOrderServices'
+import { SalesHistoryService } from '@/services/SaleHistoryService'
 import { useToast } from '@/composables/useToast'
 
 const toast = useToast()
@@ -406,7 +413,7 @@ const loading = ref(true)
 const downloadingInvoice = ref(false)
 
 // ── Active tab ─────────────────────────────────────────────────────────────────
-const activeTab = ref<'items' | 'payments' | 'returns'>('items')
+const activeTab = ref<'items' | 'payments' | 'returns' | 'history'>('items')
 
 const tabs = computed(() => [
   {
@@ -429,7 +436,29 @@ const tabs = computed(() => [
     activeClass: 'border-purple-500 text-purple-600 dark:text-purple-400',
     badgeActiveClass: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300',
   },
+  {
+    key: 'history',
+    label: 'History',
+    activeClass: 'border-gray-500 text-gray-600 dark:text-gray-400',
+    badgeActiveClass: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300',
+  },
 ])
+
+// ── History ────────────────────────────────────────────────────────────────────
+const historyItems = ref<any[]>([])
+const historyLoading = ref(false)
+
+watch(activeTab, async (tab) => {
+  if (tab === 'history' && historyItems.value.length === 0) {
+    historyLoading.value = true
+    try {
+      const res = await SalesHistoryService.getAll({ sale: sale.value.id })
+      historyItems.value = res.results
+    } finally {
+      historyLoading.value = false
+    }
+  }
+})
 
 // ── Payment ────────────────────────────────────────────────────────────────────
 const showPaymentModal = ref(false)
