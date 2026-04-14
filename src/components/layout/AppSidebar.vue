@@ -197,6 +197,7 @@ import {
   PurchaseIcon,
   ReturnsIcon,
   ExpenseIcon,
+  ReportIcon,
 } from '../../icons'
 import { useSidebar } from '@/composables/useSidebar'
 
@@ -258,6 +259,32 @@ const menuGroups = [
       //   icon: ReturnsIcon,   // see icon snippet below
       //   path: '/returns-adjustments',
       // },
+    ],
+  },
+  {
+    title: 'Reports',
+    items: [
+      {
+        name: 'Reports',
+        icon: ReportIcon,
+        subItems: [
+          { name: 'Overview', path: '/reports' },
+          { name: 'Profit & Loss', path: '/reports/profit-loss' },
+          { name: 'Accounts Receivable', path: '/reports/receivables' },
+          { name: 'Accounts Payable', path: '/reports/payables' },
+          { name: 'Sales Report', path: '/reports/sales' },
+          { name: 'Purchase Report', path: '/reports/purchases' },
+          { name: 'Customer Ledger', path: '/reports/customer-ledger' },
+          { name: 'Supplier Ledger', path: '/reports/supplier-ledger' },
+          { name: 'Stock Status', path: '/reports/stock-status' },
+          { name: 'Stock Valuation', path: '/reports/stock-valuation' },
+          { name: 'Stock Movement', path: '/reports/stock-movement' },
+          { name: 'Expiry Report', path: '/reports/expiry' },
+          { name: 'Dead Stock', path: '/reports/dead-stock' },
+          { name: 'Product Performance', path: '/reports/product-performance' },
+          { name: 'Expense Report', path: '/reports/expenses' },
+        ],
+      },
     ],
   },
 ]

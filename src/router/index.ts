@@ -222,6 +222,98 @@ const router = createRouter({
     //     requiresAuth: true,
     //   },
     // },
+    // ── Reports ──────────────────────────────────────────────────────────────────
+    {
+      path: '/reports',
+      name: 'Reports',
+      component: () => import('@/views/reports/Index.vue'),
+      meta: { title: 'Reports', requiresAuth: true },
+    },
+    {
+      path: '/reports/profit-loss',
+      name: 'ProfitLoss',
+      component: () => import('@/views/reports/ProfitLoss.vue'),
+      meta: { title: 'Profit & Loss Report', requiresAuth: true },
+    },
+    {
+      path: '/reports/sales',
+      name: 'SalesReport',
+      component: () => import('@/views/reports/SalesReport.vue'),
+      meta: { title: 'Sales Report', requiresAuth: true },
+    },
+    {
+      path: '/reports/purchases',
+      name: 'PurchaseReport',
+      component: () => import('@/views/reports/PurchaseReport.vue'),
+      meta: { title: 'Purchase Report', requiresAuth: true },
+    },
+    {
+      path: '/reports/receivables',
+      name: 'Receivables',
+      component: () => import('@/views/reports/Receivables.vue'),
+      meta: { title: 'Accounts Receivable', requiresAuth: true },
+    },
+    {
+      path: '/reports/payables',
+      name: 'Payables',
+      component: () => import('@/views/reports/Payables.vue'),
+      meta: { title: 'Accounts Payable', requiresAuth: true },
+    },
+    {
+      path: '/reports/stock-status',
+      name: 'StockStatus',
+      component: () => import('@/views/reports/StockStatus.vue'),
+      meta: { title: 'Stock Status Report', requiresAuth: true },
+    },
+    {
+      path: '/reports/stock-valuation',
+      name: 'StockValuation',
+      component: () => import('@/views/reports/StockValuation.vue'),
+      meta: { title: 'Stock Valuation Report', requiresAuth: true },
+    },
+    {
+      path: '/reports/stock-movement',
+      name: 'StockMovement',
+      component: () => import('@/views/reports/StockMovement.vue'),
+      meta: { title: 'Stock Movement Report', requiresAuth: true },
+    },
+    {
+      path: '/reports/expiry',
+      name: 'ExpiryReport',
+      component: () => import('@/views/reports/ExpiryReport.vue'),
+      meta: { title: 'Expiry Report', requiresAuth: true },
+    },
+    {
+      path: '/reports/expenses',
+      name: 'ExpenseReport',
+      component: () => import('@/views/reports/ExpenseReport.vue'),
+      meta: { title: 'Expense Report', requiresAuth: true },
+    },
+    {
+      path: '/reports/customer-ledger',
+      name: 'CustomerLedger',
+      component: () => import('@/views/reports/CustomerLedger.vue'),
+      meta: { title: 'Customer Ledger', requiresAuth: true },
+    },
+    {
+      path: '/reports/supplier-ledger',
+      name: 'SupplierLedger',
+      component: () => import('@/views/reports/SupplierLedger.vue'),
+      meta: { title: 'Supplier Ledger', requiresAuth: true },
+    },
+    {
+      path: '/reports/product-performance',
+      name: 'ProductPerformance',
+      component: () => import('@/views/reports/ProductPerformance.vue'),
+      meta: { title: 'Product Performance Report', requiresAuth: true },
+    },
+    {
+      path: '/reports/dead-stock',
+      name: 'DeadStock',
+      component: () => import('@/views/reports/DeadStock.vue'),
+      meta: { title: 'Dead Stock Report', requiresAuth: true },
+    },
+
     {
       path: '/:pathMatch(.*)*',
       name: 'NotFound',
